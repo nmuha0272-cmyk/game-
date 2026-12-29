@@ -148,7 +148,7 @@ namespace Deepwell
 
         void WakeNow(int playerId)
         {
-            SZAudio.PlayAt("monster_shriek", Eyes, 1f, 45f);
+            SZAudio.PlayAt("creep_roar", Eyes, 1f, 55f);
             StartChase(playerId);
             _sinceSeen = -6f;  // he knows where you are for a few seconds
         }
@@ -216,7 +216,7 @@ namespace Deepwell
             _netYaw = yaw;
             if (state != Mode)
             {
-                if (state == State.Chase && Mode != State.Chase) SZAudio.PlayAt("monster_shriek", Eyes, 0.9f, 40f);
+                if (state == State.Roar || (state == State.Chase && Mode != State.Roar)) SZAudio.PlayAt("creep_roar", Eyes, 1f, 50f);
                 Mode = state;
             }
         }
@@ -438,7 +438,7 @@ namespace Deepwell
             {
                 EndStalk(State.Roar);
                 _stateTime = -0.8f;
-                SZAudio.PlayAt("monster_shriek", Eyes, 0.8f, 35f);
+                SZAudio.PlayAt("creep_roar", Eyes, 1f, 50f);
             }
         }
 
@@ -478,7 +478,7 @@ namespace Deepwell
             _target = playerId;
             var target = SZWorld.Instance.PlayerViews().Find(p => p.id == playerId);
             _lastSeen = target.alive ? target.position : transform.position;
-            if (Mode != State.Chase) SZAudio.PlayAt("monster_shriek", Eyes, 0.9f, 40f);
+            if (Mode != State.Chase && Mode != State.Roar) SZAudio.PlayAt("creep_roar", Eyes, 1f, 50f);
             if (SZNet.IsAuthority) SZWorld.Instance.TenseUntil = Time.time + 30f;  // 30 seconds of tense silence
             SetState(State.Chase);
         }

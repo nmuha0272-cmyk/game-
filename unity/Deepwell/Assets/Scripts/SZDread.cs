@@ -46,13 +46,15 @@ namespace Deepwell
             Figure(me);
             if (!live || me.HidingIn != null || Time.time < _nextScare) return;
             _nextScare = Time.time + Random.Range(28f, 55f);
-            switch (Random.Range(0, 7))
+            switch (Random.Range(0, 9))
             {
                 case 0: StartCoroutine(Knocks()); break;
                 case 1: SoundAt("monster_breath", 1.4f, 180f + Random.Range(-30f, 30f), 1f); break;
                 case 2: SoundAt("skitter", 6f, Random.Range(-150f, 150f), 1f); break;
                 case 3: StartCoroutine(Crash()); break;
                 case 4: StartCoroutine(LightsDie(me)); break;
+                case 5:
+                case 6: SoundAt("creep_roar_far", 14f, Random.Range(70f, 290f), 1f); break;  // it's awake, somewhere
                 default: ShowFigure(me); break;
             }
         }

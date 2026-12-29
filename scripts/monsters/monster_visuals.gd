@@ -41,6 +41,7 @@ var _look_yaw := 0.0
 var _creep: CreepRig = null
 
 const JUMP_SCARE_SOUND := preload("res://assets/audio/monster_screech.wav")
+const CREEP_ROAR := preload("res://assets/audio/creep_roar.wav")
 const NECK_CRACK := preload("res://assets/audio/neck_crack.wav")
 const SKITTER := preload("res://assets/audio/skitter.wav")
 var _crack: AudioStreamPlayer3D
@@ -59,6 +60,9 @@ func _ready() -> void:
 			_crawl.visible = false
 		_rig = null
 		body.add_child(_creep)
+		shriek.stream = CREEP_ROAR  # its own voice
+		shriek.volume_db = 8.0
+		shriek.unit_size = 14.0
 	elif _rig:
 		for part in ["Sculpt", "HeadPivot"]:
 			if body.has_node(part):
@@ -181,7 +185,7 @@ func play_jump_scare() -> void:
 	if camera == null:
 		return
 	if _creep:
-		_creep_bite(camera)
+		add_child(CreepJumpScare.new())  # cleans itself up
 		return
 	if _rig:
 		_grab_and_slash(camera)
@@ -216,57 +220,6 @@ func play_jump_scare() -> void:
 	light.queue_free()
 	layer.queue_free()
 	await get_tree().create_timer(1.5).timeout
-	if is_instance_valid(sound):
-		sound.queue_free()
-
-
-## The Creep's jump scare: its open mouth comes at your face, it bites down
-## and shakes you, claw marks rip across the screen... and black.
-func _creep_bite(camera: Camera3D) -> void:
-	var beast := CreepRig.new()
-	camera.add_child(beast)  # it already faces you
-	beast.play("Bite", 1.25, 0.0, 1.7)
-	var light := OmniLight3D.new()
-	light.light_color = Color(0.9, 0.9, 1.0)
-	light.light_energy = 1.6
-	light.omni_range = 3.0
-	light.position = Vector3(0.15, -0.3, -0.2)
-	camera.add_child(light)
-	var sound := _scare_sound(camera, 0.7)
-	var layer := _scare_layer()
-	var flash := _red_flash(layer, 0.35)
-	var camera_rest := camera.position
-	var t := 0.0
-	var slashed := false
-	while t < 1.7 and is_instance_valid(beast):
-		var dt := get_process_delta_time()
-		t += dt
-		var lunge := clampf(t / 0.18, 0.0, 1.0)
-		var held := clampf((t - 0.2) / 0.4, 0.0, 1.0)
-		var shake := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * (0.015 + 0.03 * held)
-		# Keep its head right in front of the camera, whatever the body does.
-		beast.position = Vector3(0, 0.12, lerpf(-2.4, -1.05, lunge)) - beast.head_position() + shake
-		camera.position = camera_rest + Vector3(0, 0.45 * held, 0)
-		camera.rotation.z = sin(t * 11.0) * 0.08 * held
-		flash.color.a = maxf(flash.color.a - dt * 1.2, 0.0)
-		if t > 1.2 and not slashed:
-			slashed = true
-			_claw_marks(layer)
-			flash.color = Color(0.75, 0.0, 0.0, 0.85)
-			_scare_sound(camera, 1.5).volume_db = 10.0
-		await get_tree().process_frame
-	var black := ColorRect.new()
-	black.color = Color.BLACK
-	black.set_anchors_preset(Control.PRESET_FULL_RECT)
-	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(black)
-	if is_instance_valid(beast):
-		beast.queue_free()
-	light.queue_free()
-	camera.position = camera_rest
-	camera.rotation.z = 0.0
-	await get_tree().create_timer(1.6).timeout
-	layer.queue_free()
 	if is_instance_valid(sound):
 		sound.queue_free()
 
@@ -399,7 +352,7 @@ func _process(delta: float) -> void:
 	_update_folding(delta)
 	_update_crawl(delta)
 	if monster.state != _last_state:
-		_on_state_changed(monster.state)
+		_on_state_changed(monster.state, _last_state)
 		_last_state = monster.state
 
 	_update_head(delta)
@@ -443,16 +396,18 @@ func _process(delta: float) -> void:
 	breath.volume_db = lerpf(breath.volume_db, 2.0 if chasing else (-40.0 if sneaking else -6.0), delta * 2.0)
 
 
-func _on_state_changed(new_state: int) -> void:
+func _on_state_changed(new_state: int, old_state: int) -> void:
 	match new_state:
 		Monster.State.CHASE:
-			shriek.pitch_scale = 1.0
-			shriek.play()
+			# The Creep already roared while it stared: let that roar ring out.
+			if not (_creep and old_state == Monster.State.STARE):
+				shriek.pitch_scale = randf_range(1.05, 1.2) if _creep else 1.0
+				shriek.play()
 		Monster.State.STARE:
 			breath.pitch_scale = 0.6
 			breath.volume_db = 4.0
 			if _creep:  # the roar
-				shriek.pitch_scale = 0.6
+				shriek.pitch_scale = randf_range(0.92, 1.0)
 				shriek.play()
 		Monster.State.STUNNED:
 			screech.play()

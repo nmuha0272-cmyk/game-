@@ -18,6 +18,7 @@ const BREATH := preload("res://assets/audio/monster_breath.wav")
 const SKITTER := preload("res://assets/audio/skitter.wav")
 const CREAK := preload("res://assets/audio/metal_creak.wav")
 const CLANK := preload("res://assets/audio/distant_clank.wav")
+const FAR_ROAR := preload("res://assets/audio/creep_roar_far.wav")
 const STINGER := preload("res://assets/audio/stinger.wav")
 ## How close (meters) a monster has to be before you hear your heart.
 const HEART_RANGE := 22.0
@@ -164,7 +165,7 @@ void fragment() {
 # ------------------------------------------------------------------ the scares
 
 func _random_scare() -> void:
-	var options := ["knocks", "breath", "lights", "crash", "figure", "figure", "skitter"]
+	var options := ["knocks", "breath", "lights", "crash", "figure", "figure", "skitter", "roar", "roar"]
 	match options.pick_random():
 		"knocks": _knocks()
 		"breath": _breath()
@@ -172,6 +173,7 @@ func _random_scare() -> void:
 		"crash": _crash()
 		"figure": _show_figure()
 		"skitter": _skitter()
+		"roar": _sound_at(FAR_ROAR, 16.0, randf_range(70.0, 290.0), 8.0)  # it's awake, somewhere
 
 
 ## A sound at a spot around the player (distance meters, angle: 0 = ahead, 180 = behind).

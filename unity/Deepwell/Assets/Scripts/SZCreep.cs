@@ -195,39 +195,21 @@ namespace Deepwell
 
         // ---------------------------------------------------------------- the jump scare
 
-        // It caught YOU: its open mouth comes at your face and bites.
+        // It caught YOU. (See SZCreepScare.cs.)
         public static void JumpScare(Camera cam)
         {
             if (cam == null) return;
-            var creep = Create(cam.transform);
-            if (creep == null) return;
-            creep.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);  // face the camera
-            creep.StartCoroutine(creep.Bite());
+            var stage = new GameObject("CreepJumpScare");
+            var creep = Create(stage.transform);
+            if (creep == null)
+            {
+                Destroy(stage);
+                return;
+            }
+            stage.AddComponent<SZCreepScare>().Begin(creep);
         }
 
-        IEnumerator Bite()
-        {
-            Play("Bite", 1.25f, loop: false, from: 1.7f, blend: 0f);
-            var glow = new GameObject("BiteLight").AddComponent<Light>();
-            glow.transform.SetParent(transform.parent, false);
-            glow.transform.localPosition = new Vector3(0.15f, -0.3f, 0.2f);
-            glow.type = LightType.Point;
-            glow.color = new Color(0.9f, 0.9f, 1f);
-            glow.range = 3f;
-            glow.intensity = 1.6f;
-            SZAudio.Play2D("monster_screech", 1f);
-            for (float t = 0f; t < 1.3f; t += Time.deltaTime)
-            {
-                float lunge = Mathf.Clamp01(t / 0.18f);
-                float shake = 0.015f + 0.03f * Mathf.Clamp01((t - 0.2f) / 0.4f);
-                // Keep its head right in front of the camera, whatever its body does.
-                var head = transform.parent.InverseTransformPoint(HeadPosition) - transform.localPosition;
-                transform.localPosition = new Vector3(Random.Range(-shake, shake), 0.12f + Random.Range(-shake, shake),
-                    Mathf.Lerp(2.4f, 1.05f, lunge)) - head;
-                yield return null;
-            }
-            Destroy(glow.gameObject);
-            Destroy(gameObject);
-        }
+        // For the jump scare: play part of an animation right now.
+        public void Act(string clip, float speed, float from) => Play(clip, speed, loop: false, from: from, blend: 0f);
     }
 }
