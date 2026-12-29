@@ -19,3 +19,7 @@ __pycache__/
 /assets/models/creep/
 # Eli's phone (we don't know its license yet). Without it the phone is a plain box.
 /assets/models/phone/
+# The driving car: we do not know its license yet. Without it the box car is used.
+/assets/models/cars/car.*
+# (Unity copy of the private car)
+/unity/Deepwell/Assets/Resources/Car/

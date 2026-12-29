@@ -122,7 +122,7 @@ namespace Deepwell
             foreach (var pair in SlotGroups)
             {
                 var id = pair.Key.Substring(0, pair.Key.LastIndexOf('_')).ToLowerInvariant();
-                if (!SZAssets.Has(id)) continue;
+                if (!SZAssets.CanReplace(id)) continue;
                 var renderers = new List<Renderer>();
                 foreach (var t in pair.Value) renderers.AddRange(t.GetComponentsInChildren<Renderer>());
                 if (renderers.Count == 0) continue;

@@ -135,11 +135,19 @@ namespace Deepwell
             return itemId;
         }
 
+        // An Asset Slot, or a model of our own, can stand in for this level object.
+        public static bool CanReplace(string id) => Has(id) || OwnModel(id) != null;
+
         public static bool Has(string id)
         {
             var slot = Slots != null ? Slots.Find(id) : null;
             return slot != null && slot.prefab != null;
         }
+
+        // The team's real car (Resources/Car/car.glb, private: not on GitHub). Used
+        // for the one parked at the gate. The home screen keeps its box car, whose
+        // seats fit the people, unless you put a car in the Asset Slots yourself.
+        static GameObject OwnModel(string id) => id == "car" ? Resources.Load<GameObject>("Car/car") : null;
 
         // The game's own small item models (Resources/ItemPack, real size, lying flat).
         public static GameObject SpawnPack(string itemId, Transform parent)
@@ -298,10 +306,17 @@ namespace Deepwell
         // car): sitting where it stood, as big as it was. Null if the slot is empty.
         public static GameObject Replace(string id, Bounds where, Quaternion facing, Transform parent)
         {
-            if (!Has(id)) return null;
+            bool own = !Has(id);
+            if (own && OwnModel(id) == null) return null;
             var anchor = new GameObject("Replaced " + id).transform;
             anchor.SetParent(parent, false);
             anchor.SetPositionAndRotation(new Vector3(where.center.x, where.min.y, where.center.z), facing);
+            if (own)
+            {
+                var car = UnityEngine.Object.Instantiate(OwnModel(id), anchor);  // real size, standing on the ground
+                SZGraphics.NotSoShiny(car, 0.4f, 0.7f);
+                return car;
+            }
             return Spawn(id, anchor, onGround: true, size: Mathf.Max(where.size.x, where.size.y, where.size.z));
         }
 

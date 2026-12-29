@@ -191,11 +191,13 @@ const MIRROR_POS := Vector3(0.0, 1.62, -0.6)
 ## assets/models/cars/ named volvo_s90, audi_rs_q8 or car (.glb, .gltf or .fbx)
 ## and the car scenes use it instead of the box car. Until then the box car is
 ## the placeholder. If it sits wrong, change these:
-const CAR_MODEL_NAMES := ["car", "volvo_s90", "audi_rs_q8"]
-const CAR_MODEL_TYPES := ["glb", "gltf", "fbx", "blend"]
 const CAR_MODEL_TURN := 180.0  # degrees: set it to 0.0 if the car faces backwards
-const CAR_MODEL_LENGTH := 5.0  # meters long (a real S90 is 4.96, an RS Q8 5.01)
-const CAR_MODEL_OFFSET := Vector3(0.0, 0.0, 0.2)  # move it (meters): x right, y up, z back
+const CAR_MODEL_LENGTH := 5.3  # meters long (a little big, so the people fit)
+const CAR_MODEL_OFFSET := Vector3(0.0, 0.0, -0.1)  # move it (meters): x right, y up, z back
+## The real car's seats are lower than the box car's: Eli, Cole and the cameras
+## inside the car all move by this much.
+const REAL_CABIN_SHIFT := Vector3(0.0, -0.2, 0.0)
+const REAL_MIRROR_POS := Vector3(0.0, 1.585, -0.3)
 
 var state := State.MENU
 var hovered := ""
@@ -205,6 +207,8 @@ var taken: Array[String] = []  # picked by somebody else
 var _time := 0.0
 var _car: Node3D  # holds both cars, the people and the mirror (it bobs on the road)
 var _placeholder_car: Node3D
+var _cabin_shift := Vector3.ZERO  # REAL_CABIN_SHIFT when the real car is there
+var _mirror_pos := MIRROR_POS
 var _hero_car: Node3D
 var _roof: Node3D
 var _trunk_lid: Node3D
@@ -281,6 +285,7 @@ var _sign: Node3D
 var _hover_light: SpotLight3D
 ## Gear in the trunk: character id -> Array of {"node": Node3D, "home": Vector3, "rot": Vector3}.
 var _gear := {}
+var _in_trunk: Array[Node] = []  # everything lying in the trunk
 var _gear_taken := {}  # character id -> true while they hold it
 
 const MENU_CAM_TARGET := Vector3(0.0, 1.05, 0.2)
@@ -303,7 +308,9 @@ func _ready() -> void:
 	_build_car_details()
 	for id: String in CHARACTER_ORDER:
 		_build_character(id)
+	var before := _car.get_children()
 	_build_trunk_gear()
+	_in_trunk = _car.get_children().filter(func(n: Node) -> bool: return not n in before)
 	_build_mirror()
 	_build_camera()
 	_build_ui()
@@ -331,6 +338,10 @@ func _process(delta: float) -> void:
 					node.position.x = float(node.get_meta("side")) * randf_range(5.5, 20.0)
 	if _sign and _sign.visible:
 		_sign.position.z += _speed * delta
+
+	for car: Node3D in [_hero_car, _placeholder_car]:
+		if car.visible and car.has_node("RealCar"):
+			(car.get_node("RealCar") as RealCar).roll(_speed * delta)
 
 	var driving := _speed > 0.5
 	var shake := 1.0 if driving else 0.12
@@ -627,7 +638,7 @@ func _enter_scene(scene: String) -> void:
 			var root: Node3D = _figures[id]["root"]
 			root.visible = id in ["eli", "cole"]
 			root.rotation.y = 0.0
-			root.position = CHARACTERS[id]["seat"]
+			root.position = _seat(id)
 			_set_figure_mode(id, "seat")
 		_turn_head("cole", -0.5, 0.01)  # Cole looks out of his window
 		_set_trunk_open(false)
@@ -647,7 +658,7 @@ func _enter_scene(scene: String) -> void:
 			_stop_turn(id)
 			var root: Node3D = _figures[id]["root"]
 			root.visible = true
-			root.position = CHARACTERS[id]["seat"]
+			root.position = _seat(id)
 			root.rotation.y = 0.0
 			_set_figure_mode(id, "seat")
 			_turn_head(id, 0.0, 0.01)
@@ -730,6 +741,9 @@ func _catch_up_meeting(index: int) -> void:
 ## The red tail lights (hidden while the camera looks out of the trunk).
 func _set_taillights(on: bool) -> void:
 	for car: Node3D in [_hero_car, _placeholder_car]:
+		if car.has_node("RealCar"):
+			(car.get_node("RealCar") as RealCar).set_taillights(on)
+			continue
 		for part in car.get_children():
 			if part is MeshInstance3D and part.material_override is StandardMaterial3D:
 				var m := part.material_override as StandardMaterial3D
@@ -864,17 +878,17 @@ func _update_camera(delta: float) -> void:
 		var shot := _current_shot()
 		if ROAD_SHOTS.has(shot):
 			var data: Array = ROAD_SHOTS[shot]
-			pos = _car.to_global(data[0])
-			look = _car.to_global(data[1])
+			pos = _car.to_global(data[0] + _cabin_shift)
+			look = _car.to_global(data[1] + _cabin_shift)
 			fov = data[2]
 		elif shot == "eli" or shot == "cole":
 			var c: Dictionary = CHARACTERS[shot]
-			pos = _car.to_global(c["talk_cam"] + _face_lift(shot))
-			look = _car.to_global(c["talk_look"] + _face_lift(shot))
+			pos = _car.to_global(c["talk_cam"] + _face_lift(shot) + _cabin_shift)
+			look = _car.to_global(c["talk_look"] + _face_lift(shot) + _cabin_shift)
 			fov = 46.0
 		else:
-			pos = _car.to_global(ROAD_SHOTS["windshield"][0])
-			look = _car.to_global(ROAD_SHOTS["windshield"][1])
+			pos = _car.to_global(ROAD_SHOTS["windshield"][0] + _cabin_shift)
+			look = _car.to_global(ROAD_SHOTS["windshield"][1] + _cabin_shift)
 		speed = 7.0
 	elif state == State.MEETING:
 		var shot := _current_shot()
@@ -995,7 +1009,7 @@ func _set_state(new_state: State) -> void:
 		_stop_turn(id)
 		var root: Node3D = _figures[id]["root"]
 		root.visible = id in ["eli", "cole"]
-		root.position = CHARACTERS[id]["seat"]
+		root.position = _seat(id)
 		root.rotation = Vector3.ZERO
 		_set_figure_mode(id, "seat")
 	_turn_head("cole", -0.25, 0.01)
@@ -1289,7 +1303,7 @@ func _build_car_details() -> void:
 		_wipers.append(arm)
 	# Mateo's dog tag hanging from the rear-view mirror.
 	_dog_tag = Node3D.new()
-	_dog_tag.position = MIRROR_POS + Vector3(0.0, -0.05, 0.0)
+	_dog_tag.position = _mirror_pos + Vector3(0.0, -0.05, 0.0)
 	_hero_car.add_child(_dog_tag)
 	var chain := _mat(Color(0.6, 0.6, 0.6), 0.3)
 	_box(_dog_tag, Vector3(0.004, 0.13, 0.004), Vector3(0, -0.065, 0), chain)
@@ -1308,9 +1322,13 @@ func _build_car_details() -> void:
 		sleeve.position = Vector3(x + (-0.03 if x < -0.3 else 0.03), 1.24, -0.43)
 		sleeve.rotation_degrees = Vector3(-75, 0, 0)
 		_hands.add_child(sleeve)
+	if _hero_car.has_node("RealCar"):
+		_hands.position = Vector3(0.0, -0.15, -0.08)
+		for wiper in _wipers:
+			wiper.hide()  # (the model has its own)
 	# The duffel bag on the back seat.
 	_duffel = _capsule(0.15, 0.7, _mat(Color(0.2, 0.22, 0.12), 0.9))
-	_duffel.position = Vector3(0.35, 1.12, 1.0)
+	_duffel.position = Vector3(0.35, 1.12, 1.0) + _cabin_shift
 	_duffel.rotation_degrees = Vector3(0, 0, 90)
 	_hero_car.add_child(_duffel)
 
@@ -1560,7 +1578,7 @@ func _set_figure_mode(id: String, mode: String) -> void:
 ## you picked; the mirror shows that picture, flipped like a real mirror.
 func _build_mirror() -> void:
 	var mirror := Node3D.new()
-	mirror.position = MIRROR_POS
+	mirror.position = _mirror_pos
 	_car.add_child(mirror)
 	var black := _mat(Color(0.04, 0.04, 0.04))
 	_box(mirror, Vector3(0.3, 0.1, 0.03), Vector3.ZERO, black)
@@ -1591,7 +1609,7 @@ func _update_mirror(delta: float) -> void:
 		return
 	_last_selected = selected
 	var who := selected if selected != "" else "eli"
-	var from: Vector3 = _car.to_global(MIRROR_POS)
+	var from: Vector3 = _car.to_global(_mirror_pos)
 	var face: Vector3 = (_figures[who]["root"] as Node3D).global_position + Vector3.UP * 1.5
 	var target := Transform3D().looking_at(face - from)
 	target.origin = from
@@ -1894,54 +1912,43 @@ func _build_cars() -> void:
 	_show_hero_car(false)
 	for car: Node3D in [_hero_car, _placeholder_car]:
 		_swap_in_real_car(car)
+	if _hero_car.has_node("RealCar"):
+		_cabin_shift = REAL_CABIN_SHIFT
+		_mirror_pos = REAL_MIRROR_POS
+		if _hero_car.has_node("DashPhone"):
+			(_hero_car.get_node("DashPhone") as Node3D).position = Vector3(0.0, 1.31, -0.84)
 
 
 ## If the real car model is there, it replaces the boxes (the lights stay).
 func _swap_in_real_car(car: Node3D) -> void:
-	var scene: PackedScene = null
-	for car_name: String in CAR_MODEL_NAMES:
-		for type: String in CAR_MODEL_TYPES:
-			var path := "res://assets/models/cars/%s.%s" % [car_name, type]
-			if scene == null and ResourceLoader.exists(path):
-				scene = load(path) as PackedScene
-	if scene == null:
+	var real := RealCar.make(CAR_MODEL_TURN, CAR_MODEL_LENGTH, CAR_MODEL_OFFSET)
+	if real == null:
 		return
-	var model := scene.instantiate() as Node3D
-	if model == null:
-		return
+	real.name = "RealCar"
+	var boxes: Array[Node3D] = []
 	for child in car.get_children():
-		if child is GeometryInstance3D and not child.has_meta("keep_trunk"):
-			child.visible = false
-	var holder := Node3D.new()
-	holder.name = "RealCar"
-	car.add_child(holder)
-	holder.add_child(model)
-	# Lay it along the car (its longest side front to back), then turn and size it.
-	var box := _model_box(model, holder)
-	if box.size.x > box.size.z:
-		model.rotation.y = PI / 2.0
-		box = _model_box(model, holder)
-	model.rotation.y += deg_to_rad(CAR_MODEL_TURN)
-	box = _model_box(model, holder)
-	var length := maxf(box.size.z, 0.001)
-	model.scale *= CAR_MODEL_LENGTH / length
-	box = _model_box(model, holder)
-	model.position += Vector3(-box.get_center().x, -box.position.y, -box.get_center().z) + CAR_MODEL_OFFSET
+		if child is GeometryInstance3D or child in [_trunk_lid, _trunk_lid_placeholder]:
+			boxes.append(child)
+	car.set_meta("boxes", boxes)
+	car.add_child(real)
+	_show_boxes(car, false)
 
 
-## The model's size and place, measured in the holder's own space.
-func _model_box(model: Node3D, holder: Node3D) -> AABB:
-	var box := AABB()
-	var first := true
-	var to_holder := holder.global_transform.affine_inverse()
-	for part in model.find_children("*", "VisualInstance3D", true, false):
-		var b: AABB = (to_holder * (part as VisualInstance3D).global_transform) * (part as VisualInstance3D).get_aabb()
-		if first:
-			box = b
-			first = false
-		else:
-			box = box.merge(b)
-	return box
+## Where someone sits (Eli and Cole) or waits (Nora and Walter).
+func _seat(id: String) -> Vector3:
+	var seat: Vector3 = CHARACTERS[id]["seat"]
+	return seat + _cabin_shift if seat.z < 1.0 else seat
+
+
+## Character select looks out of the trunk from the inside: that's still the
+## box car (you only see its trunk and lid). Everywhere else: the real one.
+func _show_boxes(car: Node3D, boxes: bool) -> void:
+	var real := car.get_node_or_null("RealCar") as Node3D
+	if real == null:
+		return
+	real.visible = not boxes
+	for box: Node3D in car.get_meta("boxes"):
+		box.visible = boxes
 
 
 func _show_hero_car(hero: bool) -> void:
@@ -1955,6 +1962,11 @@ func _set_trunk_open(open: bool) -> void:
 		_trunk_lid.rotation_degrees.x = angle
 	if _trunk_lid_placeholder:
 		_trunk_lid_placeholder.rotation_degrees.x = angle
+	for car: Node3D in [_hero_car, _placeholder_car]:
+		if car:
+			_show_boxes(car, open)
+	for thing in _in_trunk:  # shut: nothing pokes out through the real car
+		(thing as Node3D).visible = open
 
 
 func _build_hero_car() -> void:
@@ -2013,6 +2025,7 @@ func _build_hero_car() -> void:
 	# Eli's phone, propped up in the middle of the dashboard: Mateo's last text.
 	if ResourceLoader.exists(Items.INFO.eli_phone.model):
 		var phone := Items.make_mesh("eli_phone")
+		phone.name = "DashPhone"
 		phone.position = Vector3(0.0, 1.255, -0.66)
 		phone.rotation_degrees = Vector3(15, 0, 4)
 		_car.add_child(phone)
@@ -2125,7 +2138,7 @@ func _build_placeholder_car() -> void:
 func _build_character(id: String) -> void:
 	var c: Dictionary = CHARACTERS[id]
 	var root := Node3D.new()
-	root.position = c["seat"]
+	root.position = _seat(id)
 	var holder := Node3D.new()  # bobbing happens on root, seat offset on holder
 	root.add_child(holder)
 	_car.add_child(root)

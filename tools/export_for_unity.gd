@@ -46,6 +46,9 @@ func _initialize() -> void:
 func _run() -> void:
 	var level: Node3D = load(LEVEL).instantiate()
 	level.set_script(null)  # don't run the chapter's game logic
+	var team_car := level.get_node_or_null("Exterior/TeamCar")
+	if team_car:
+		team_car.set_script(null)  # the box car: the real model is private (.gitignore)
 	root.add_child(level)
 	for i in 6:
 		await process_frame  # let the CSG shapes build their meshes

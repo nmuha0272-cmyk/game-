@@ -1,0 +1,87 @@
+class_name RealCar
+extends Node3D
+## The team's car as a real model instead of boxes: the opening drive and the
+## one parked outside the gate. Its wheels roll and its trunk opens, when the
+## model has nodes called Wheel_... and TrunkLid (tools/convert_car.py makes
+## one like that).
+##
+## The model goes in assets/models/cars/, named car, volvo_s90 or audi_rs_q8.
+## Without one, make() gives null and the box car stays.
+
+const FOLDER := "res://assets/models/cars/"
+const NAMES := ["car", "volvo_s90", "audi_rs_q8"]
+const TYPES := ["glb", "gltf", "fbx", "blend"]
+
+var lid: Node3D
+var _wheels: Array[Node3D] = []
+var _wheel_radius := 0.37
+var _tail: Array[StandardMaterial3D] = []
+
+
+## turn: degrees (180 = the model faces the other way). length: meters.
+static func make(turn := 180.0, length := 5.3, offset := Vector3(0, 0, 0.2)) -> RealCar:
+	var scene: PackedScene = null
+	for car_name: String in NAMES:
+		for type: String in TYPES:
+			var path := FOLDER + "%s.%s" % [car_name, type]
+			if scene == null and ResourceLoader.exists(path):
+				scene = load(path) as PackedScene
+	if scene == null:
+		return null
+	var model := scene.instantiate() as Node3D
+	if model == null:
+		return null
+	var car := RealCar.new()
+	car.add_child(model)
+	car._set_up(model, turn, length, offset)
+	return car
+
+
+func _set_up(model: Node3D, turn: float, length: float, offset: Vector3) -> void:
+	# Lay it along the car (its longest side front to back), then turn and size it.
+	var box := _size_of(model)
+	if box.size.x > box.size.z:
+		model.rotation.y = PI / 2.0
+	model.rotation.y += deg_to_rad(turn)
+	box = _size_of(model)
+	model.scale *= length / maxf(box.size.z, 0.001)
+	box = _size_of(model)
+	model.position += Vector3(-box.get_center().x, -box.position.y, -box.get_center().z) + offset
+
+	lid = model.find_child("TrunkLid", true, false) as Node3D
+	for node in model.find_children("Wheel_*", "MeshInstance3D", true, false):
+		_wheels.append(node)
+		_wheel_radius = maxf((node as MeshInstance3D).get_aabb().size.y * 0.5 * model.scale.y, 0.1)
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := (node as MeshInstance3D).mesh
+		for i in mesh.get_surface_count():
+			var material := mesh.surface_get_material(i) as StandardMaterial3D
+			if material and material.resource_name == "car_tail" and not material in _tail:
+				_tail.append(material)
+
+
+## The model drove this many meters: turn the wheels to match.
+func roll(meters: float) -> void:
+	for wheel in _wheels:
+		wheel.rotate_object_local(Vector3.RIGHT, meters / _wheel_radius)
+
+
+func set_taillights(on: bool) -> void:
+	for material in _tail:
+		material.emission_enabled = on
+
+
+## The model's size and place in this node's space (works outside the tree).
+func _size_of(model: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for part: VisualInstance3D in model.find_children("*", "VisualInstance3D", true, false):
+		var place := Transform3D.IDENTITY
+		var node: Node = part
+		while node != self and node is Node3D:
+			place = (node as Node3D).transform * place
+			node = node.get_parent()
+		var b := place * part.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box

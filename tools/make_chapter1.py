@@ -315,7 +315,7 @@ TC_SEAT=SR(sc.sub("StandardMaterial3D", albedo_color=col(0.12,0.09,0.07), roughn
 TC_HEAD=SR(sc.sub("StandardMaterial3D", albedo_color=col(1,1,0.9), emission_enabled="true", emission=col(1,0.95,0.8), emission_energy_multiplier="3.0"))
 TC_TAIL=SR(sc.sub("StandardMaterial3D", albedo_color=col(0.5,0.02,0.02), emission_enabled="true", emission=col(1,0.05,0.03), emission_energy_multiplier="2.0"))
 TC="Exterior/TeamCar"
-sc.node("TeamCar","StaticBody3D","Exterior",transform=xform((-5.5,0,38.0),90))  # road outside the gate
+sc.node("TeamCar","StaticBody3D","Exterior",transform=xform((-5.5,0,38.0),90),script=ER(SC("res://scripts/environment/team_car.gd")))  # road outside the gate
 sc.node("CollisionShape3D","CollisionShape3D",TC,transform=xform((0,0.95,0.2)),shape=SR(sc.sub("BoxShape3D",size=v3(2.0,1.3,4.8))))
 def tbox(name,size,pos,mat,parent=TC,pitch=0):
     mi(name,parent,pos,mesh("BoxMesh",size=v3(*size)),mat,pitch=pitch)
