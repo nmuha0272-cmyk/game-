@@ -22,11 +22,14 @@ uniform sampler2D ceiling_rough : filter_linear_mipmap, repeat_enable;
 uniform float ground_scale = 0.25;
 uniform float floor_scale = 0.3;
 uniform float wall_scale = 0.35;
-uniform float ceiling_scale = 0.3;
+uniform float ceiling_scale = 0.22;
 // Above this height an upward face counts as "outside".
 uniform float surface_height = -0.5;
 uniform vec3 underground_tint : source_color = vec3(0.85, 0.9, 0.85);
-uniform float normal_strength = 1.0;
+uniform float normal_strength = 0.85;
+// Ceilings are smooth old plaster: strong bumps up there look like TV static.
+uniform float ceiling_bumps = 0.25;
+uniform vec3 ceiling_tint : source_color = vec3(0.62, 0.62, 0.6);
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -73,9 +76,12 @@ void fragment() {
 		}
 	} else {
 		vec2 uv = world_pos.xz * ceiling_scale;
-		alb_y = texture(ceiling_albedo, uv).rgb;
+		alb_y = texture(ceiling_albedo, uv).rgb * ceiling_tint;
+		// Damp patches, bigger than the texture, so it never looks tiled.
+		alb_y *= 0.7 + 0.6 * texture(ceiling_albedo, uv * 0.13).g;
 		r_y = texture(ceiling_rough, uv).r;
 		tn_y = unpack(texture(ceiling_normal, uv).rgb);
+		tn_y.xy *= ceiling_bumps;
 	}
 
 	vec3 albedo = alb_x * w.x + alb_y * w.y + alb_z * w.z;

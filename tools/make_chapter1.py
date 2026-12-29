@@ -101,6 +101,25 @@ def prop(name,parent,model,pos,yaw=0,scale=(1,1,1),mat=None,collide=None,roll=0)
         else:
             sh=sc.sub("CylinderShape3D",radius=str(collide[1]),height=str(collide[2])); c=collide[3]
         sc.node("CollisionShape3D","CollisionShape3D",me,transform=xform(c),shape=SR(sh))
+def setp(name,parts,pos,yaw=0,scale=1.0,collide=None,parent="Underground",shadow=True):
+    """Sculpted furniture (tools/make_set_dressing.py): parts = [(mesh, material, (x,y,z) offset)...].
+    collide = (size, center) of one simple box you bump into."""
+    sc.node(name,"StaticBody3D" if collide else "Node3D",parent,transform=xform(pos,yaw))
+    me=f"{parent}/{name}"
+    for k,part in enumerate(parts):
+        m,mat=part[0],part[1]; off=part[2] if len(part)>2 else (0,0,0); turn=part[3] if len(part)>3 else 0
+        sc.node(f"{m}{k}","MeshInstance3D",me,transform=sxform(off,turn,(scale,)*3),mesh=ER(sc.ext("ArrayMesh",f"res://assets/models/set/{m}.obj")),
+                **({} if shadow else {"cast_shadow":"0"}),**{"surface_material_override/0":mat})
+    if collide:
+        sc.node("CollisionShape3D","CollisionShape3D",me,transform=xform(collide[1]),shape=SR(sc.sub("BoxShape3D",size=v3(*collide[0]))))
+def cloth(c,rough=1.0):
+    return SR(sc.sub("StandardMaterial3D",albedo_color=col(*c),normal_enabled="true",normal_scale="0.6",
+        normal_texture=ER(sc.ext("Texture2D","res://assets/textures/eli_canvas_normal.jpg")),roughness=str(rough),cull_mode="2",uv1_scale=v3(3,3,3)))
+SHEET=cloth((0.70,0.68,0.60)); WOOL=cloth((0.17,0.20,0.12)); WOOL2=cloth((0.12,0.14,0.21)); TICKING=cloth((0.50,0.46,0.37)); BAG=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.035,0.035,0.04),roughness="0.35",cull_mode="2"))
+STEEL=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.52,0.55,0.57),roughness="0.32",metallic="0.85")); CORPSE=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.50,0.47,0.44),roughness="0.6"))
+FOLDERS=[SR(sc.sub("StandardMaterial3D",albedo_color=col(*c),roughness="0.95",cull_mode="2")) for c in [(0.62,0.50,0.30),(0.45,0.40,0.27),(0.34,0.13,0.10),(0.28,0.33,0.30),(0.55,0.52,0.45)]]
+BOXFILE=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.42,0.31,0.19),roughness="1.0")); SHEETS=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.72,0.69,0.58),roughness="1.0",cull_mode="2"))
+RUBBLE_M=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.34,0.33,0.31),roughness="1.0")); WIRES=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.03,0.03,0.035),roughness="0.5"))
 def barrel(name,parent,x,y,z):
     prop(name,parent,"barrel",(x,y,z),random.uniform(0,360),collide=("cyl",0.32,0.9,(0,0.45,0)))
 def crate(name,parent,x,y,z,size,yaw=0):
@@ -979,9 +998,20 @@ for r,(z,gaps) in enumerate([(-86.5,[(70.5,72.5)]),(-89.5,[(66,68),(76,78)]),(-9
     segs.append((cur,78.8))
     for k,(a,b) in enumerate(segs):
         if b-a > 0.3:
-            BX(f"Shelf{r}_{k}",U,a,b,-9,-6.9,z-0.3,z+0.3,DWOOD)
-            for j,y in enumerate([-8.4,-7.7,-7.1]):
-                BX(f"Files{r}_{k}_{j}",U,a+0.1,b-0.1,y,y+0.3,z-0.25,z+0.25,PAPER,collide=False)
+            # open shelves: boards, uprights, a thin back, and years of folders on both sides
+            sc.node(f"Shelf{r}_{k}","StaticBody3D",U,transform=xform(((a+b)/2,-7.95,z)))
+            sc.node("CollisionShape3D","CollisionShape3D",f"{U}/Shelf{r}_{k}",shape=SR(sc.sub("BoxShape3D",size=v3(b-a,2.1,0.6))))
+            for j,y in enumerate([-8.93,-8.33,-7.73,-7.13,-6.9]): mi(f"Board{r}_{k}_{j}",U,((a+b)/2,y,z),mesh("BoxMesh",size=v3(round(b-a,2),0.035,0.6)),DWOOD)
+            mi(f"ShelfBack{r}_{k}",U,((a+b)/2,-7.95,z),mesh("BoxMesh",size=v3(round(b-a,2),2.1,0.02)),DWOOD)
+            m=max(1,round((b-a)/1.03)); step=(b-a)/m
+            for q in range(m+1): mi(f"Upright{r}_{k}_{q}",U,(min(b-0.02,max(a+0.02,a+q*step)),-7.95,z),mesh("BoxMesh",size=v3(0.04,2.1,0.6)),DWOOD)
+            for q in range(m):
+                for j,y in enumerate([-8.912,-8.312,-7.712]):
+                    for side in (0,1):
+                        roll_=random.random(); at=(a+(q+0.5)*step,y,z+(0.15 if side==0 else -0.15))
+                        if roll_<0.12: continue
+                        if roll_<0.3: setp(f"BoxFile{r}_{k}_{q}{j}{side}",[("box_file",BOXFILE,(-0.24,0,0),random.uniform(-8,8)),("box_file",BOXFILE,(0.2,0,0),random.uniform(-8,8))],at,0 if side==0 else 180,scale=0.82,shadow=False)
+                        else: setp(f"Folders{r}_{k}_{q}{j}{side}",[(f"folders_{random.randrange(3)}",random.choice(FOLDERS))],at,0 if side==0 else 180,scale=min(1.0,(step-0.06)/0.98),shadow=False)
 BX("KeyDesk",U,71,73,-9,-8.1,-95.6,-94.6,DWOOD)
 item("keycard_red",(72,-8.0,-95.1))
 inst("lpersonal","FatherLetter","Lore",(71.4,-8.1,-95),10,entry=ER(LORE("personal_son_father_letter")))
@@ -1250,7 +1280,7 @@ inst("locker","OfficeLocker0",St,(-9.4,0,-14.3),90)
 inst("locker","OfficeLocker1",St,(9.4,0,-3.5),-90)
 # --- Better looking rooms: the tunnels (puddles, cables, junction boxes, warning stripes)
 for k,(x,z,w,d) in enumerate([(8.5,-50,1.8,2.6),(9.6,-58,1.2,1.6),(9,-70.5,2.2,1.4),(20,-68.2,3,1.2),(36,-72,2.5,2),(55,-66,3,1.4),(70,-63,2,2.5)]):
-    mi(f"Puddle{k}",U,(x,-8.985,z),mesh("PlaneMesh",size=f"Vector2({w}, {d})"),WATER,yaw=random.uniform(0,40),shadow=False)
+    sc.node(f"Puddle{k}","MeshInstance3D",U,transform=sxform((x,-8.985,z),(k*67)%360,(max(w,d)*1.25,1,min(w,d)*1.35) if k%2 else (min(w,d)*1.35,1,max(w,d)*1.2)),mesh=ER(sc.ext("ArrayMesh","res://assets/models/set/puddle.obj")),cast_shadow="0",**{"surface_material_override/0":WATER})
 for k,(x,z) in enumerate([(7.1,-48),(10.9,-54),(7.1,-63),(10.9,-72)]):
     BX(f"JunctionBox{k}",U,x-0.08 if x<9 else x-0.02,x+0.02 if x<9 else x+0.08,-7.9,-7.4,z-0.25,z+0.25,METAL,collide=False)
     mi(f"DropCable{k}",U,(x,-6.9,z),mesh("CylinderMesh",top_radius="0.015",bottom_radius="0.015",height="1.0",radial_segments="4",rings="1"),BLACK,shadow=False)
@@ -1301,7 +1331,7 @@ pipe("BypassPipeN1",(11.1,-6.75,-56.85),(18.9,-6.75,-56.85)); pipe("BypassPipeN2
 pipe("BypassPipeE1",(18.85,-6.75,-64.4),(18.85,-6.75,-56.9)); pipe("BypassPipeE2",(17.3,-6.5,-65.2),(17.3,-6.5,-56.8),0.06)
 pipe("BypassPipeS1",(11.1,-6.75,-65.15),(18.9,-6.75,-65.15)); pipe("BypassPipeS2",(11.1,-6.45,-64.4),(18.9,-6.45,-64.4),0.11,RUST)
 for k,(x,z,w,d) in enumerate([(15.5,-57.7,1.6,1.2),(18.0,-62.5,1.2,2.2),(13.0,-64.3,1.8,1.1),(21.9,-57.6,1.4,1.0)]):
-    mi(f"BypassPuddle{k}",U,(x,-8.985,z),mesh("PlaneMesh",size=f"Vector2({w}, {d})"),WATER,shadow=False)
+    sc.node(f"BypassPuddle{k}","MeshInstance3D",U,transform=sxform((x,-8.985,z),(k*67)%360,(max(w,d)*1.25,1,min(w,d)*1.35) if k%2 else (min(w,d)*1.35,1,max(w,d)*1.2)),mesh=ER(sc.ext("ArrayMesh","res://assets/models/set/puddle.obj")),cast_shadow="0",**{"surface_material_override/0":WATER})
 sc.node("BypassDrips","AudioStreamPlayer3D","Sound",transform=xform((16,-7,-61)),unit_size="5.0",script=ER(S_RAND),
         sounds=f'Array[AudioStream]([{ER(DRIP)}, {ER(DRIP)}, {ER(DRIP)}, {ER(CREAK)}])',area_size=v3(8,1,8),min_delay="1.5",max_delay="4.0")
 # supply room: a locker to hide in, shelves, batteries and a note
@@ -1411,7 +1441,7 @@ for k,(x,z) in enumerate([(44,-56),(44,-50.5),(50.5,-48.9),(53.1,-45),(53.5,-38.
 pipe("ObsPipeA",(44.75,-6.7,-58.8),(44.75,-6.7,-48.2)); pipe("ObsPipeB",(43.3,-6.7,-48.15),(53.8,-6.7,-48.15),0.06,BLACK)
 pipe("ObsPipeC",(53.85,-6.6,-49.6),(53.85,-6.6,-40.1),0.08)
 for k,(x,z,w,d) in enumerate([(44,-54,1.2,1.6),(51.5,-48.9,1.5,1.2),(53.1,-42.5,1.2,1.4)]):
-    mi(f"ObsPuddle{k}",U,(x,-8.985,z),mesh("PlaneMesh",size=f"Vector2({w}, {d})"),WATER,shadow=False)
+    sc.node(f"ObsPuddle{k}","MeshInstance3D",U,transform=sxform((x,-8.985,z),(k*67)%360,(max(w,d)*1.25,1,min(w,d)*1.35) if k%2 else (min(w,d)*1.35,1,max(w,d)*1.2)),mesh=ER(sc.ext("ArrayMesh","res://assets/models/set/puddle.obj")),cast_shadow="0",**{"surface_material_override/0":WATER})
 # the plate, the booth door, and the button inside
 inst("plate","BoothPlate","Puzzles",(45.6,-9,-48.9),0,solo_linger="12.0")
 label("PlateSign",U,(45.6,-7.0,-48.05),180,"TWO-MAN RULE\nSTAND ON THE PLATE TO HOLD THE BOOTH OPEN",size=0.0026,font=28,color=(0.95,0.8,0.3))
@@ -1474,7 +1504,7 @@ for k,(x,z) in enumerate([(76,-55),(76,-46.5),(73,-50.8),(67.75,-49.5),(76.5,-40
     light(f"CommsTube{k}","Lights",(x,-6.5,z),color=(0.85,0.95,0.9),energy=0.5,rng=4.5,flicker=[0.6,0.85,0.4,0.3,0.7][k],fixture="tube")
 pipe("CommsPipe1",(76.85,-6.7,-57.8),(76.85,-6.7,-44.2)); pipe("CommsPipe2",(71.1,-6.75,-50.0),(75.1,-6.75,-50.0),0.06,BLACK)
 for k,(x,z,w,d) in enumerate([(76,-52,1.2,1.8),(68.5,-46,1.6,1.2)]):
-    mi(f"CommsPuddle{k}",U,(x,-8.985,z),mesh("PlaneMesh",size=f"Vector2({w}, {d})"),WATER,shadow=False)
+    sc.node(f"CommsPuddle{k}","MeshInstance3D",U,transform=sxform((x,-8.985,z),(k*67)%360,(max(w,d)*1.25,1,min(w,d)*1.35) if k%2 else (min(w,d)*1.35,1,max(w,d)*1.2)),mesh=ER(sc.ext("ArrayMesh","res://assets/models/set/puddle.obj")),cast_shadow="0",**{"surface_material_override/0":WATER})
 # the radio room: the radio on its desk, racks of dead equipment, the log, a tape machine
 BX("RadioDesk",NPROP,65.9,69.6,-9,-8.1,-53.95,-53.2,DWOOD)
 inst("radio","CommsRadio","Puzzles",(67.75,-8.1,-53.6),0,rotate_every="25.0")
@@ -1522,7 +1552,7 @@ light("BoilerGlow","Lights",(43,-6.0,-92),color=(1,0.6,0.22),energy=0.9,rng=9,fl
 pipe("BoilerPipeH1",(43.25,-6.7,-77.8),(43.25,-6.7,-84.2)); pipe("BoilerPipeH2",(32.2,-6.7,-84.15),(43.2,-6.7,-84.15),0.12,RUST)
 pipe("GaugePipe",(33.65,-6.75,-86),(33.65,-6.75,-91.8),0.06,BLACK)
 for k,(x,z,w,d) in enumerate([(42.5,-82,1.2,1.8),(35,-84.9,1.8,1.2),(32.9,-91,1.2,1.4),(44,-89,2,1.6)]):
-    mi(f"BoilerPuddle{k}",U,(x,-8.985,z),mesh("PlaneMesh",size=f"Vector2({w}, {d})"),WATER,shadow=False)
+    sc.node(f"BoilerPuddle{k}","MeshInstance3D",U,transform=sxform((x,-8.985,z),(k*67)%360,(max(w,d)*1.25,1,min(w,d)*1.35) if k%2 else (min(w,d)*1.35,1,max(w,d)*1.2)),mesh=ER(sc.ext("ArrayMesh","res://assets/models/set/puddle.obj")),cast_shadow="0",**{"surface_material_override/0":WATER})
 # two big boilers with pipes to the ceiling
 for k,z in enumerate([-90.3,-94.6]):
     sc.node(f"Boiler{k}","CSGCylinder3D",NPROP,transform=xform((40.4,-7.6,z)),radius="1.15",height="2.8",sides="16",use_collision="true",material=RUST)
@@ -1570,7 +1600,7 @@ for k,(x,z) in enumerate([(48.5,-72.5),(51.1,-77),(52.5,-84),(58,-84),(57,-92)])
     light(f"MorgueTube{k}","Lights",(x,-6.5,z),color=(0.75,0.9,1),energy=0.45,rng=4.5,flicker=[0.5,0.9,0.3,0.6,0.4][k],fixture="tube")
 pipe("MorguePipe",(46.1,-6.7,-71.75),(51.9,-6.7,-71.75),0.06,BLACK); pipe("MorguePipeS",(51.85,-6.7,-72.5),(51.85,-6.7,-79.8))
 for k,(x,z,w,d) in enumerate([(51.1,-75,1.2,1.6),(55.5,-86,1.8,1.2)]):
-    mi(f"MorguePuddle{k}",U,(x,-8.985,z),mesh("PlaneMesh",size=f"Vector2({w}, {d})"),WATER,shadow=False)
+    sc.node(f"MorguePuddle{k}","MeshInstance3D",U,transform=sxform((x,-8.985,z),(k*67)%360,(max(w,d)*1.25,1,min(w,d)*1.35) if k%2 else (min(w,d)*1.35,1,max(w,d)*1.2)),mesh=ER(sc.ext("ArrayMesh","res://assets/models/set/puddle.obj")),cast_shadow="0",**{"surface_material_override/0":WATER})
 sc.node("ColdKeypad",None,"Puzzles",instance=X["keypad"],transform=xform((58.6,-7.6,-87.97),0))
 inst("door","ColdDoor","Puzzles",(56,-9,-88.5),0,puzzle_controlled="true")
 gate("ColdGate","Puzzles",["../ColdKeypad"],["../ColdDoor"],msg="The cold room door unseals with a hiss of freezing air.")
@@ -1581,14 +1611,15 @@ for k in range(9):
     r,c=k//3,k%3
     label(f"DrawerNo{k}",U,(60.38,-7.0-r*0.8,-86.5+c*2.2),-90,str(k+1),size=0.004,font=40,color=(0.8,0.8,0.75))
 for k,x in enumerate([53.5,57.0]):
-    BX(f"AutopsyTable{k}",NPROP,x-0.5,x+0.5,-9,-8.1,-85.0,-83.0,WHITE)
-    BX(f"Sheet{k}",U,x-0.42,x+0.42,-8.1,-7.85,-84.9,-83.2,PAPER,collide=False)
+    # Somebody under a sheet. One arm has slipped out.
+    setp(f"AutopsyTable{k}",[("steel_table",STEEL),("body_sheet",SHEET,(0,0.885,-0.03))]+([("hanging_arm",CORPSE,(0.47,0.86,-0.1),90)] if k==0 else []),(x,-9,-84.0),0,
+         collide=((0.95,1.1,2.05),(0,0.55,0)),parent=NPROP)
 inst("locker","MorgueLocker",U,(49.35,-9,-86),90)
-inst("lfile","MorgueLedger","Lore",(57.5,-8.1,-83.0),15,entry=ER(LORE("file_morgue_ledger")))
+inst("lfile","MorgueLedger","Lore",(58.4,-8.97,-83.3),15,entry=ER(LORE("file_morgue_ledger")))
 item("flare",(50.0,-8.9,-81.0))
 # the four toe tags (each shows one digit of the cold room code)
-TAG=[((53.5,-7.83,-83.15),0,"Puzzles"),((60.36,-7.4,-83.2),-90,"Puzzles"),((50.23,-7.6,-77.5),90,"Puzzles"),((44.6,-8.6,-89.6),0,"Puzzles")]
-BX("BodyBag",U,44.0,45.2,-9,-8.75,-90.6,-89.8,BLACK,collide=False)
+TAG=[((53.5,-7.95,-82.90),0,"Puzzles"),((60.36,-7.4,-83.2),-90,"Puzzles"),((50.23,-7.6,-77.5),90,"Puzzles"),((44.6,-8.6,-89.6),0,"Puzzles")]
+setp("BodyBag",[("body_sheet",BAG)],(44.6,-9,-90.2),90)
 for k,(pos,yaw,par) in enumerate(TAG):
     sc.node(f"ToeTag{k}","Label3D",par,node_paths=["source"],transform=xform(pos,yaw),pixel_size="0.0022",text=S(""),font_size="32",
             modulate=col(0.3,0.25,0.2),outline_size="0",script=ER(S_CODE),source=NP("../ColdKeypad"),digit=str(k),template=S(f"TOE TAG {k+1} of 4\\n%s"))
@@ -1656,15 +1687,17 @@ for n,c,sz in [("DormSlot",(12.5,-7.65,-52),(5,2.7,2)),
 label("DormSign",U,(10.9,-6.9,-55),-90,"DORM WING\nAUX POWER  ->",size=0.003,font=32,color=(0.85,0.8,0.6))
 # eight metal bunks, two rows deep, most of them stripped
 for k,(x,z) in enumerate([(15.6,-54.6),(15.6,-49.4),(21.0,-54.6),(21.0,-49.4)]):
-    BX(f"DormBed{k}",U,x-0.9,x+0.9,-9,-8.4,z-0.95,z+0.95,METAL)
-    BX(f"DormBedMat{k}",U,x-0.85,x+0.85,-8.4,-8.3,z-0.85,z+0.85,PAPER,collide=False)
-    BX(f"DormBedPost{k}",U,x-0.92,x-0.84,-9,-6.9,z-0.97,z-0.89,METAL,collide=False)
-    BX(f"DormBedPost2{k}",U,x+0.84,x+0.92,-9,-6.9,z-0.97,z-0.89,METAL,collide=False)
+    for s,dx in enumerate((-0.47,0.47)):   # two iron beds side by side, slept in once
+        j=k*2+s
+        parts=[("bed_frame",METAL),("mattress",TICKING,(0,0,0),[0,0,0,0,7,0,0,0][j])]
+        if j not in (4,): parts.append(("pillow",TICKING,(0.02*(j%3-1),0,-0.74),[4,-9,2,14,0,-5,8,-2][j]))
+        if j not in (1,4): parts.append(("blanket",WOOL if j%2 else WOOL2,(0,0,0.02)))
+        setp(f"DormBed{j}",parts,(x+dx,-9,z),180 if z>-52 else 0,collide=((0.9,0.6,1.95),(0,0.3,0)))
 # One hiding locker in the dorm's utility room. (Two more used to stand in
 # the middle of the dorm's narrow passages and blocked the way in.)
 inst("locker","DormLocker2",U,(24.2,-9,-55),0)
-inst("lfile","DormLog","Lore",(16.5,-8.4,-50.4),0,entry=ER(LORE("file_dorm_log")))
-inst("lfile","DormScrawl","Lore",(19.5,-8.4,-53.4),180,entry=ER(LORE("personal_dorm_scrawl")))
+inst("lfile","DormLog","Lore",(16.07,-8.4,-49.9),0,entry=ER(LORE("file_dorm_log")))
+inst("lfile","DormScrawl","Lore",(20.53,-8.4,-54.1),180,entry=ER(LORE("personal_dorm_scrawl")))
 item("battery",(20.4,-8.9,-50.0)); item("flare",(24.4,-8.9,-52))
 light("DormBunkLight",U,(18,-6.7,-52),energy=0.55,rng=7,flicker=0.55)
 # the wiring card (the aux breaker sequence) pinned to the bunk-room wall
@@ -1736,6 +1769,24 @@ inst("lfile","ReyesFile","Lore",(76.2,-8.2,-79.6),80,entry=ER(LORE("file_vigil_r
 light("StonesLamp","Lights",(76.3,-7.0,-79.6),color=(1,0.7,0.28),energy=0.9,rng=5,flicker=0.1)
 item("backpack",(74.4,-8.8,-81.0)); item("medkit",(75.2,-8.85,-81.1)); item("ammo_12ga",(74.4,-8.85,-78.0)); item("ammo_9mm",(75.0,-8.85,-77.9))
 
+# ============================================================ MESS AND FURNITURE (so no room feels empty)
+random.seed(516)
+for k,(x,z) in enumerate([(9.8,-37.2),(6.2,-43.2),(8.0,-49.0),(10.2,-65.8),(15,-68.4),(26,-67.6),(17.4,-49.9),(20,-52.6),(27.8,-55.2),(32.5,-62),(40.5,-72.2),(43.8,-66),(36,-75.4),
+                          (53,-66.3),(61,-65.7),(66,-64),(74.5,-66),(78,-71),(72,-78),(68,-85.2),(74,-88),(70,-91),(77,-93.8),(17.8,-39),(22.5,-44.8),(30,-92),(44.5,-94.5),(52,-81.2),(66.5,-47.5),(70,-51.5),(47.2,-51.8),(54.5,-39.5)]):
+    setp(f"Papers{k}",[("papers",SHEETS)],(x,-8.992,z),random.uniform(0,360),scale=random.uniform(0.7,1.1),shadow=False)
+for k,(x,z,sz) in enumerate([(4.6,-37.8,0.9),(13.4,-40.2,0.8),(10.5,-47.2,0.8),(7.5,-58.2,1.1),(10.4,-58.3,1.2),(7.4,-64.4,1.0),(10.5,-73.9,0.8),(5.0,-85.2,1.1),(13.2,-77.0,0.9),(29.4,-68.7,0.7),
+                             (31,-59.8,1.0),(45.2,-60.2,0.9),(45.3,-76.2,1.1),(63.4,-66.6,0.6),(64.8,-73.2,1.0),(79.2,-59,0.9),(65.8,-95.2,1.1),(78.2,-85.2,0.9),(17,-37.6,0.9),(25,-46.2,0.8),(38.6,-87.6,0.9),(47.4,-92.5,0.9),(49.6,-80.6,0.9),(60,-88.9,0.5)]):
+    setp(f"Rubble{k}",[("rubble",RUBBLE_M)],(x,-9,z),random.uniform(0,360),scale=sz,shadow=False)
+for k,(x,z,yaw) in enumerate([(10.3,-62.9,70),(34.2,-60.0,10),(13.0,-85.0,40),(78.6,-73.4,20),(46.8,-87.8,80)]): setp(f"Planks{k}",[("planks",WOOD)],(x,-9,z),yaw,shadow=False)
+for k,(x,y,z) in enumerate([(8.2,-6.3,-54.6),(9.9,-6.3,-68.6),(22,-6.3,-68.3),(17.6,-6.3,-50.6),(36.5,-5.0,-64.5),(41.8,-5.0,-70.3),(57.4,-6.3,-66.4),(69.5,-5.0,-64.2),(75.4,-5.0,-68.8),(70.8,-5.0,-87.9),(19.6,-5.0,-43.4),(55.2,-6.3,-81.4),(6.0,-6.3,-41.6)]):
+    setp(f"Cables{k}",[("cables",WIRES)],(x,y,z),random.uniform(0,360),shadow=False)
+for k,(x,y,z,yaw,n) in enumerate([(31.6,-5.3,-61.5,0,7),(65.2,-5.3,-58.6,0,7),(30.4,-5.3,-75.5,90,7),(16.8,-5.3,-37.4,0,4),(65.4,-5.3,-95.5,0,6)]):
+    for q in range(n): setp(f"Duct{k}_{q}",[("duct",METAL)],(x+(q*2 if yaw==0 else 0)+(1 if yaw==0 else 0),y,z+(q*2 if yaw else 0)+(1 if yaw else 0)),yaw,shadow=False)
+for k,(x,y,z,yaw) in enumerate([(18,-9,-48.12,0),(-5,0,-15.75,0),(5.5,0,-0.35,0),(-17.8,0,-4,90)]): setp(f"Radiator{k}",[("radiator",STEEL if y<0 else WHITE)],(x,y,z),yaw,parent=U if y<0 else St)
+# lab glass on the benches, some of it still full
+for k,(x,z,yaw) in enumerate([(77.1,-62.5,0),(78.6,-62.4,20),(77.6,-69.5,180),(65.6,-65.9,90),(67.2,-66.1,75)]): setp(f"LabGlass{k}",[("lab_glass",GLASS if k%2 else GOO),("test_rack",WOOD)],(x,-8.1,z),yaw,shadow=False)
+for k,(x,z) in enumerate([(-5.2,-6.8),(-3.2,-12.4),(5.6,-10.6),(-13.6,-4.8),(7.4,-3.4)]): setp(f"StationPapers{k}",[("papers",SHEETS)],(x,0.03,z),random.uniform(0,360),scale=0.9,parent=St,shadow=False)
+
 # ============================================================ LITTLE THINGS (Retro Horror - Puzzle Item Pack by josuecandela, CC-BY-4.0)
 def pack(name,model,pos,yaw=0,pitch=0,roll=0,size=1.0):
     vals=xform(pos,yaw,pitch,roll)
@@ -1745,7 +1796,7 @@ def pack(name,model,pos,yaw=0,pitch=0,roll=0,size=1.0):
 pack("LighterMateo","lighter_chrome",(27.3,-8.99,-45.55),25); pack("UsbMateo","usb_red",(27.95,-8.995,-45.6),-30)
 pack("WheelA","valve",(38.2,-7.72,-91.85),0,0,-90); pack("WheelB","valve",(26.7,-7.72,-90.45),0,0,-90); pack("WheelC","valve",(24.35,-8.3,-76.4),0,0,90,1.2)
 pack("GearPump","gear",(17.3,-8.96,-74.6),20,0,0,1.6); pack("CrankPower","crank",(17.6,-8.98,-46.2),70); pack("GearPower","gear",(18.0,-8.96,-46.5),0)
-pack("LighterDorm","lighter_brass",(16.0,-8.285,-54.2),10); pack("UsbObs","usb_blue",(47.3,-8.19,-54.6),40)
+pack("LighterDorm","lighter_brass",(16.07,-8.38,-54.0),10); pack("UsbObs","usb_blue",(47.3,-8.19,-54.6),40)
 pack("CardObs","keycard_security",(47.6,-8.19,-54.45),-20)
 
 # ============================================================ STAINS (blood, rust, grime: Decals on walls and floors)
@@ -1785,7 +1836,7 @@ for tex,pos,w,h,side,spin in [
     ("blood_hand",(16.6,-7.8,-69),0.32,0.48,"+z",0),("blood_hand",(17.4,-7.85,-69),0.32,0.48,"+z",0),("blood_hand",(18.3,-8.1,-69),0.32,0.48,"+z",0),
     ("blood_splat_b",(38,-9,-61),2.2,2.2,"floor",15),("blood_drag",(38,-9,-59.4),1.1,2.4,"floor",4),("blood_drip",(35.2,-7.4,-59),1.7,2.1,"-z",0),
     ("blood_splat_a",(56,-9,-66.2),1.4,1.4,"floor",50),("blood_drip",(61,-7.6,-67),1.4,1.9,"+z",0),("blood_splat_b",(74,-9,-70),2.0,2.0,"floor",120),
-    ("blood_drip",(64,-7.6,-71.5),1.8,2.2,"+x",0)]:
+    ("blood_drip",(64,-7.6,-71.5),1.8,2.2,"+x",0),("blood_splat_a",(53.5,-7.98,-84.3),0.75,0.75,"floor",70),("blood_splat_b",(53.95,-9,-84.0),1.1,1.1,"floor",0),("blood_drag",(55.3,-9,-85.6),0.9,2.4,"floor",70)]:
     decal(tex,pos,w,h,side,spin)
 # A worn band of paint along the walls, in the room's color.
 def paint_band(side,fixed,a,b,tint):
