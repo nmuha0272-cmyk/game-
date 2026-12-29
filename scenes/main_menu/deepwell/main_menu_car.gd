@@ -235,6 +235,8 @@ var _station: Node3D
 var _gas_station: Node3D
 var _station_lamp: OmniLight3D
 var _trees: Array[Node3D] = []
+var _forest: ForestRoad
+var _flat_ground: Array[Node3D] = []  # only seen where the forest isn't (the gas station)
 var _fade: ColorRect
 var _arrival_label: Label
 var _arrived := false
@@ -347,6 +349,10 @@ func _process(delta: float) -> void:
 				node.position.z -= ROAD_LENGTH
 				if node.has_meta("side"):
 					node.position.x = float(node.get_meta("side")) * randf_range(5.5, 20.0)
+	if _forest and _forest.visible:
+		_forest.move(_speed * delta)
+	for flat in _flat_ground:
+		flat.visible = not _forest.visible
 	if _sign and _sign.visible:
 		_sign.position.z += _speed * delta
 
@@ -1753,11 +1759,11 @@ func _build_environment() -> void:
 	env.background_color = Color(0.015, 0.02, 0.03)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.25, 0.3, 0.4)
-	env.ambient_light_energy = 0.25
+	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.05, 0.06, 0.08)
-	env.fog_density = 0.03
+	env.fog_density = 0.022
 	# (the graphics settings switch this kind of fog on: keep it thin, or it hides the forest)
 	env.volumetric_fog_density = 0.011
 	env.volumetric_fog_albedo = Color(0.62, 0.7, 0.82)
@@ -1836,25 +1842,19 @@ func _build_road_and_forest() -> void:
 		_box(self, Vector3(0.1, 0.02, 260.0), Vector3(x, 0.01, -100), edge)
 
 	# Trees on both sides of the road.
-	var leafy := LeafyTrees.make_all()
+	if LeafyTrees.ready_to_use():
+		_forest = ForestRoad.new()
+		add_child(_forest)
+		_trees.append(_forest)
+		_flat_ground = [ground, road]
 	var trunk_mat := _mat(Color(0.05, 0.035, 0.025))
 	var needle_mat := _mat(Color(0.02, 0.05, 0.03))
-	for i in 110:
+	for i in (0 if _forest else 70):
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var tree := Node3D.new()
 		tree.set_meta("side", side)
 		tree.position = Vector3(side * randf_range(5.5, 20.0) + 0.9, 0, 30.0 - randf() * ROAD_LENGTH)
 		var height := randf_range(7.0, 13.0)
-		if not leafy.is_empty():
-			var real := MeshInstance3D.new()
-			real.mesh = leafy[i % leafy.size()]
-			real.rotation.y = randf() * TAU
-			real.scale = Vector3.ONE * randf_range(0.85, 1.25)
-			tree.add_child(real)
-			add_child(tree)
-			_scrollers.append(tree)
-			_trees.append(tree)
-			continue
 		var trunk := MeshInstance3D.new()
 		var trunk_mesh := CylinderMesh.new()
 		trunk_mesh.top_radius = 0.12
@@ -2193,12 +2193,14 @@ func _build_hero_car() -> void:
 		_box(_car, Vector3(0.32, 0.14, 0.04), Vector3(x, 0.9, -2.31), head_mat)
 		_box(_car, Vector3(0.3, 0.1, 0.04), Vector3(x, 0.92, 2.61), tail_mat)
 		var beam := SpotLight3D.new()
-		beam.position = Vector3(x, 0.9, -2.4)
+		beam.position = Vector3(x, 0.8, -2.95)  # in front of the bumper, or the car is in its own way
 		beam.rotation_degrees.x = -4.0
 		beam.light_color = Color(1, 0.94, 0.8)
-		beam.light_energy = 4.0
-		beam.spot_range = 45.0
-		beam.spot_angle = 28.0
+		beam.light_energy = 34.0
+		beam.spot_range = 60.0
+		beam.spot_angle = 36.0
+		beam.spot_attenuation = 0.8
+		beam.shadow_enabled = x < 0.0
 		_car.add_child(beam)
 	var dome := OmniLight3D.new()
 	dome.position = Vector3(0, 1.45, 0.35)

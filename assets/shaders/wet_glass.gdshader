@@ -65,14 +65,14 @@ float since_wiped(vec2 q, vec2 pivot) {
 }
 
 void fragment() {
-	bool front = facing.z > 0.35 && spot.z > 0.1;
+	bool front = abs(facing.z) > 0.3 && spot.z > 0.1;  // (some files have the glass inside out)
 	// Flatten the glass: along the car for the side windows, across for front and back.
 	vec2 p = abs(facing.x) > 0.6 ? vec2(spot.z, spot.y) : vec2(spot.x, spot.y * lay);
 	float grow = 1.0;
 	if (front && wiping) {
 		float ago = min(since_wiped(vec2(spot.x, (spot.y - pivots.y) * lay), vec2(pivots.x, 0.0)),
 				since_wiped(vec2(spot.x, (spot.y - pivots.w) * lay), vec2(pivots.z, 0.0)));
-		grow = smoothstep(0.02, 0.55, ago);
+		grow = smoothstep(0.03, 0.85, ago);
 	}
 	float dir = front ? speed * 2.0 - 1.0 : -1.0;
 	dir = dir > 0.0 ? 1.0 : -1.0;
@@ -85,7 +85,7 @@ void fragment() {
 	// Each bead shows the view upside down: bright below (the lit road), dark above.
 	float shine = smoothstep(0.1, 0.9, -lean.y) * amount;
 	ALBEDO = mix(tint.rgb, vec3(0.10, 0.115, 0.13), amount);
-	EMISSION = vec3(0.35, 0.40, 0.46) * shine * 0.22;
+	EMISSION = vec3(0.35, 0.40, 0.46) * shine * 0.15;
 	ROUGHNESS = 0.04;
 	SPECULAR = 0.6;
 	ALPHA = clamp(tint.a + amount * 0.26 + shine * 0.25, 0.0, 0.85);
