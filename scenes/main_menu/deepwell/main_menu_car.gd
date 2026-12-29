@@ -365,6 +365,7 @@ func _process(delta: float) -> void:
 		_road_fill.visible = state == State.MENU or state == State.TALK
 
 	_animate_figures()
+	_update_faces(delta)
 
 	if state == State.TALK or state == State.MEETING:
 		_update_steps(delta)
@@ -376,6 +377,27 @@ func _process(delta: float) -> void:
 	_update_camera(delta)
 	if _select_ui:
 		_select_ui.modulate.a = move_toward(_select_ui.modulate.a, 1.0, delta * 4.0)
+
+
+## Whoever has the line moves their mouth (and nods a little); the rest listen.
+func _update_faces(delta: float) -> void:
+	var speaker := ""
+	if (state == State.TALK or state == State.MEETING) and _line_shown and _step >= 0 and _steps[_step].has("line"):
+		var line: Dictionary = _steps[_step]["line"]
+		var talking := _voice.playing or _step_time - float(line.get("pause", 0.0)) < str(line.get("text", "")).length() * 0.06
+		if talking:
+			speaker = str(line.get("speaker", ""))
+	for id: String in _figures:
+		var data: Dictionary = _figures[id]
+		if not data.get("posed", false):
+			continue
+		var target := PoseShader.babble(_time) * 0.75 if id == speaker else 0.0
+		var talk := lerpf(data.get("talk", 0.0), target, minf(delta * 22.0, 1.0))
+		data["talk"] = talk
+		var nod := Vector2(sin(_time * 1.3) * 3.0, sin(_time * 2.7) * 2.0) if id == speaker else Vector2.ZERO
+		var head: Vector2 = (data.get("head", Vector2.ZERO) as Vector2).lerp(nod, minf(delta * 3.0, 1.0))
+		data["head"] = head
+		PoseShader.set_face(data.get("model"), talk if talk > 0.02 else 0.0, head)
 
 
 func _animate_figures() -> void:
