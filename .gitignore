@@ -32,3 +32,7 @@ __pycache__/
 /assets/models/rain/
 # Bark and branch pictures someone sent us (license not known yet). Without them: simple pines.
 /assets/textures/forest_dl/
+# Bloody handprint pictures and filing cabinets someone sent us (license not known yet).
+# Without them: our own drawn handprint and simple cabinets.
+/assets/textures/hands_dl/
+/assets/models/cabinets/

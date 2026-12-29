@@ -17,3 +17,4 @@
 - Monster, gore and car sound effects: www.fesliyanstudios.com
 - Phone, flashlight and footstep sound effects: "Rupert Spore"
 - Morgue table with body bag ("Surgical medical table"): maker not known yet
+- Filing cabinets (repainted) and four bloody handprint pictures (darkened): makers not known yet

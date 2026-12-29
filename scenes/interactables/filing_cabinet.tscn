@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Material" path="res://assets/materials/rusty_metal.tres" id="rusty_metal"]
 [ext_resource type="Script" path="res://scripts/interactables/heavy_object.gd" id="1_heavy"]
+[ext_resource type="Script" path="res://scripts/environment/model_prop.gd" id="2_look"]
 
 [sub_resource type="BoxShape3D" id="Shape_cabinet"]
 size = Vector3(0.9, 1.5, 0.6)
@@ -32,16 +33,20 @@ script = ExtResource("1_heavy")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("Shape_cabinet")
 
-[node name="Mesh" type="MeshInstance3D" parent="."]
+[node name="Look" type="Node3D" parent="."]
+script = ExtResource("2_look")
+model = "res://assets/models/cabinets/cabinet_pair.glb"
+
+[node name="Mesh" type="MeshInstance3D" parent="Look"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 mesh = SubResource("Mesh_cabinet")
 surface_material_override/0 = ExtResource("rusty_metal")
 
-[node name="Line1" type="MeshInstance3D" parent="."]
+[node name="Line1" type="MeshInstance3D" parent="Look"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.3)
 mesh = SubResource("Mesh_drawer_line")
 
-[node name="Line2" type="MeshInstance3D" parent="."]
+[node name="Line2" type="MeshInstance3D" parent="Look"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.3)
 mesh = SubResource("Mesh_drawer_line")
 

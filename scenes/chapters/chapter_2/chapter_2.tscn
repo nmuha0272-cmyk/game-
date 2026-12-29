@@ -1,4 +1,4 @@
-[gd_scene load_steps=148 format=3]
+[gd_scene load_steps=149 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/puzzles/hold_switch.tscn" id="1_x"]
 [ext_resource type="PackedScene" path="res://scenes/puzzles/vent_cover.tscn" id="2_x"]
@@ -73,9 +73,10 @@
 [ext_resource type="Resource" path="res://lore/file_radio_log.tres" id="96_x"]
 [ext_resource type="Resource" path="res://lore/file_director_memo.tres" id="97_x"]
 [ext_resource type="ArrayMesh" path="res://assets/models/prop_cabinet.obj" id="98_x"]
-[ext_resource type="Resource" path="res://lore/personal_guard_logbook.tres" id="104_x"]
-[ext_resource type="Resource" path="res://lore/personal_son_dogtag.tres" id="113_x"]
-[ext_resource type="Resource" path="res://lore/file_levelb_intake.tres" id="114_x"]
+[ext_resource type="Script" path="res://scripts/environment/model_prop.gd" id="100_x"]
+[ext_resource type="Resource" path="res://lore/personal_guard_logbook.tres" id="105_x"]
+[ext_resource type="Resource" path="res://lore/personal_son_dogtag.tres" id="114_x"]
+[ext_resource type="Resource" path="res://lore/file_levelb_intake.tres" id="115_x"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_63"]
 albedo_color = Color(0.22, 0.27, 0.3, 1)
@@ -218,31 +219,25 @@ radial_segments = 10
 rings = 1
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_99"]
-size = Vector3(0.6, 1.35, 0.65)
+size = Vector3(0.48, 1.435, 0.7)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_100"]
-size = Vector3(0.6, 1.35, 0.65)
+[sub_resource type="BoxShape3D" id="BoxShape3D_101"]
+size = Vector3(0.48, 1.1, 0.7)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_101"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_102"]
 albedo_color = Color(1, 0.85, 0.6, 1)
 emission_enabled = true
 emission = Color(1, 0.85, 0.6, 1)
 emission_energy_multiplier = 4.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_102"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_103"]
 albedo_color = Color(0.8, 0.9, 1, 1)
 emission_enabled = true
 emission = Color(0.8, 0.9, 1, 1)
 emission_energy_multiplier = 4.0
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_103"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_104"]
 size = Vector3(2.4, 3, 2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_105"]
-albedo_color = Color(1, 0.75, 0.5, 1)
-emission_enabled = true
-emission = Color(1, 0.75, 0.5, 1)
-emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_106"]
 albedo_color = Color(1, 0.75, 0.5, 1)
@@ -286,10 +281,10 @@ emission_enabled = true
 emission = Color(1, 0.75, 0.5, 1)
 emission_energy_multiplier = 4.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_115"]
-albedo_color = Color(1, 0.12, 0.06, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_113"]
+albedo_color = Color(1, 0.75, 0.5, 1)
 emission_enabled = true
-emission = Color(1, 0.12, 0.06, 1)
+emission = Color(1, 0.75, 0.5, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_116"]
@@ -310,54 +305,54 @@ emission_enabled = true
 emission = Color(1, 0.12, 0.06, 1)
 emission_energy_multiplier = 4.0
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_119"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_119"]
+albedo_color = Color(1, 0.12, 0.06, 1)
+emission_enabled = true
+emission = Color(1, 0.12, 0.06, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_120"]
 size = Vector3(4, 3.5, 0.4)
 
-[sub_resource type="BoxMesh" id="BoxMesh_120"]
+[sub_resource type="BoxMesh" id="BoxMesh_121"]
 size = Vector3(4, 3.5, 0.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_121"]
-size = Vector3(3.5, 3, 2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_122"]
-size = Vector3(0.8, 0.8, 0.8)
+size = Vector3(3.5, 3, 2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_123"]
-size = Vector3(0.9, 0.9, 0.9)
+size = Vector3(0.8, 0.8, 0.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_124"]
-size = Vector3(0.7, 0.7, 0.7)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_125"]
-size = Vector3(0.8, 0.8, 0.8)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_126"]
 size = Vector3(0.9, 0.9, 0.9)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_127"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_125"]
+size = Vector3(0.7, 0.7, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_126"]
 size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_127"]
+size = Vector3(0.9, 0.9, 0.9)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_128"]
 size = Vector3(0.8, 0.8, 0.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_129"]
-size = Vector3(0.9, 0.9, 0.9)
+size = Vector3(0.8, 0.8, 0.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_130"]
+size = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_131"]
 size = Vector3(0.7, 0.7, 0.7)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_131"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_132"]
 top_radius = 0.09
 bottom_radius = 0.09
 height = 31.00
 radial_segments = 10
 rings = 1
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_132"]
-albedo_color = Color(1, 0.05, 0.02, 1)
-emission_enabled = true
-emission = Color(1, 0.05, 0.02, 1)
-emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_133"]
 albedo_color = Color(1, 0.05, 0.02, 1)
@@ -407,28 +402,34 @@ emission_enabled = true
 emission = Color(1, 0.05, 0.02, 1)
 emission_energy_multiplier = 4.0
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_141"]
-size = Vector3(2.4, 2.8, 2)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_141"]
+albedo_color = Color(1, 0.05, 0.02, 1)
+emission_enabled = true
+emission = Color(1, 0.05, 0.02, 1)
+emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_142"]
 size = Vector3(2.4, 2.8, 2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_143"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_143"]
+size = Vector3(2.4, 2.8, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_144"]
 albedo_color = Color(0.6, 1, 0.7, 1)
 emission_enabled = true
 emission = Color(0.6, 1, 0.7, 1)
 emission_energy_multiplier = 4.0
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_144"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_145"]
 size = Vector3(2.4, 2.8, 0.2)
 
-[sub_resource type="BoxMesh" id="BoxMesh_145"]
+[sub_resource type="BoxMesh" id="BoxMesh_146"]
 size = Vector3(2.4, 2.8, 0.15)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_146"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_147"]
 size = Vector3(7.4, 3, 7.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_147"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_148"]
 size = Vector3(4, 3, 1.5)
 
 [node name="Chapter2" type="Node3D"]
@@ -1061,27 +1062,31 @@ entry = ExtResource("97_x")
 
 [node name="RadioCabinet0" type="StaticBody3D" parent="Level/NavProps"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.4, 0, -38.5)
+script = ExtResource("100_x")
+model = "res://assets/models/cabinets/cabinet_4.glb"
 
 [node name="Mesh" type="MeshInstance3D" parent="Level/NavProps/RadioCabinet0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1.06, 0, 0, 0, 1, 0, 0, 0)
 mesh = ExtResource("98_x")
 surface_material_override/0 = ExtResource("56_x")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Level/NavProps/RadioCabinet0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7175, 0)
 shape = SubResource("BoxShape3D_99")
 
 [node name="RadioCabinet1" type="StaticBody3D" parent="Level/NavProps"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.4, 0, -37.4)
+script = ExtResource("100_x")
+model = "res://assets/models/cabinets/cabinet_3.glb"
 
 [node name="Mesh" type="MeshInstance3D" parent="Level/NavProps/RadioCabinet1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 0.82, 0, 0, 0, 1, 0, 0, 0)
 mesh = ExtResource("98_x")
 surface_material_override/0 = ExtResource("56_x")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Level/NavProps/RadioCabinet1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
-shape = SubResource("BoxShape3D_100")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_101")
 
 [node name="RadioLamp" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.9, -37)
@@ -1091,12 +1096,12 @@ shadow_enabled = true
 omni_range = 7
 script = ExtResource("30_x")
 brokenness = 0.25
-fixture_material = SubResource("StandardMaterial3D_101")
+fixture_material = SubResource("StandardMaterial3D_102")
 
 [node name="Bulb" type="MeshInstance3D" parent="Lights/RadioLamp"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_101")
+surface_material_override/0 = SubResource("StandardMaterial3D_102")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/RadioLamp"]
@@ -1119,12 +1124,12 @@ shadow_enabled = true
 omni_range = 5
 script = ExtResource("30_x")
 brokenness = 0.5
-fixture_material = SubResource("StandardMaterial3D_102")
+fixture_material = SubResource("StandardMaterial3D_103")
 
 [node name="Bulb" type="MeshInstance3D" parent="Lights/BoothLamp"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_102")
+surface_material_override/0 = SubResource("StandardMaterial3D_103")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/BoothLamp"]
@@ -1155,7 +1160,7 @@ script = ExtResource("34_x")
 order = 1
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Checkpoints/RadioRoom"]
-shape = SubResource("BoxShape3D_103")
+shape = SubResource("BoxShape3D_104")
 
 [node name="Spawn1" type="Marker3D" parent="Checkpoints/RadioRoom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, -1.5, 0)
@@ -1200,7 +1205,7 @@ use_collision = true
 
 [node name="GuardLogbook" parent="Lore" instance=ExtResource("17_x")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.45, 0.9, -55)
-entry = ExtResource("104_x")
+entry = ExtResource("105_x")
 
 [node name="BedW1_0_0.45" type="CSGBox3D" parent="Level/NavProps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.9, 0.51, -59.6)
@@ -1305,12 +1310,12 @@ shadow_enabled = true
 omni_range = 5
 script = ExtResource("30_x")
 brokenness = 0.7
-fixture_material = SubResource("StandardMaterial3D_105")
+fixture_material = SubResource("StandardMaterial3D_106")
 
 [node name="Bulb" type="MeshInstance3D" parent="Lights/RoomBulbW1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_105")
+surface_material_override/0 = SubResource("StandardMaterial3D_106")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/RoomBulbW1"]
@@ -1428,12 +1433,12 @@ shadow_enabled = true
 omni_range = 5
 script = ExtResource("30_x")
 brokenness = 0.7
-fixture_material = SubResource("StandardMaterial3D_106")
+fixture_material = SubResource("StandardMaterial3D_107")
 
 [node name="Bulb" type="MeshInstance3D" parent="Lights/RoomBulbE1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_106")
+surface_material_override/0 = SubResource("StandardMaterial3D_107")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/RoomBulbE1"]
@@ -1551,12 +1556,12 @@ shadow_enabled = true
 omni_range = 5
 script = ExtResource("30_x")
 brokenness = 0.95
-fixture_material = SubResource("StandardMaterial3D_107")
+fixture_material = SubResource("StandardMaterial3D_108")
 
 [node name="Bulb" type="MeshInstance3D" parent="Lights/RoomBulbW2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_107")
+surface_material_override/0 = SubResource("StandardMaterial3D_108")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/RoomBulbW2"]
@@ -1674,12 +1679,12 @@ shadow_enabled = true
 omni_range = 5
 script = ExtResource("30_x")
 brokenness = 0.95
-fixture_material = SubResource("StandardMaterial3D_108")
+fixture_material = SubResource("StandardMaterial3D_109")
 
 [node name="Bulb" type="MeshInstance3D" parent="Lights/RoomBulbE2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_108")
+surface_material_override/0 = SubResource("StandardMaterial3D_109")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/RoomBulbE2"]
@@ -1797,12 +1802,12 @@ shadow_enabled = true
 omni_range = 5
 script = ExtResource("30_x")
 brokenness = 0.7
-fixture_material = SubResource("StandardMaterial3D_109")
+fixture_material = SubResource("StandardMaterial3D_110")
 
 [node name="Bulb" type="MeshInstance3D" parent="Lights/RoomBulbW3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_109")
+surface_material_override/0 = SubResource("StandardMaterial3D_110")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/RoomBulbW3"]
@@ -1920,12 +1925,12 @@ shadow_enabled = true
 omni_range = 5
 script = ExtResource("30_x")
 brokenness = 0.7
-fixture_material = SubResource("StandardMaterial3D_110")
+fixture_material = SubResource("StandardMaterial3D_111")
 
 [node name="Bulb" type="MeshInstance3D" parent="Lights/RoomBulbE3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_110")
+surface_material_override/0 = SubResource("StandardMaterial3D_111")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/RoomBulbE3"]
@@ -2043,12 +2048,12 @@ shadow_enabled = true
 omni_range = 5
 script = ExtResource("30_x")
 brokenness = 0.95
-fixture_material = SubResource("StandardMaterial3D_111")
+fixture_material = SubResource("StandardMaterial3D_112")
 
 [node name="Bulb" type="MeshInstance3D" parent="Lights/RoomBulbW4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_111")
+surface_material_override/0 = SubResource("StandardMaterial3D_112")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/RoomBulbW4"]
@@ -2166,12 +2171,12 @@ shadow_enabled = true
 omni_range = 5
 script = ExtResource("30_x")
 brokenness = 0.95
-fixture_material = SubResource("StandardMaterial3D_112")
+fixture_material = SubResource("StandardMaterial3D_113")
 
 [node name="Bulb" type="MeshInstance3D" parent="Lights/RoomBulbE4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_112")
+surface_material_override/0 = SubResource("StandardMaterial3D_113")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/RoomBulbE4"]
@@ -2196,11 +2201,11 @@ outline_size = 4
 
 [node name="DogTag" parent="Lore" instance=ExtResource("17_x")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.9, 0.6, -65.6)
-entry = ExtResource("113_x")
+entry = ExtResource("114_x")
 
 [node name="IntakeLog" parent="Lore" instance=ExtResource("15_x")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.9, 0.6, -59.6)
-entry = ExtResource("114_x")
+entry = ExtResource("115_x")
 
 [node name="fuse_322" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.9, 1.8, -68.6)
@@ -2273,7 +2278,7 @@ script = ExtResource("31_x")
 [node name="Bulb" type="MeshInstance3D" parent="Lights/HallRed0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_115")
+surface_material_override/0 = SubResource("StandardMaterial3D_116")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/HallRed0"]
@@ -2299,7 +2304,7 @@ script = ExtResource("31_x")
 [node name="Bulb" type="MeshInstance3D" parent="Lights/HallRed1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_116")
+surface_material_override/0 = SubResource("StandardMaterial3D_117")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/HallRed1"]
@@ -2325,7 +2330,7 @@ script = ExtResource("31_x")
 [node name="Bulb" type="MeshInstance3D" parent="Lights/HallRed2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_117")
+surface_material_override/0 = SubResource("StandardMaterial3D_118")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/HallRed2"]
@@ -2351,7 +2356,7 @@ script = ExtResource("31_x")
 [node name="Bulb" type="MeshInstance3D" parent="Lights/HallRed3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_118")
+surface_material_override/0 = SubResource("StandardMaterial3D_119")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/HallRed3"]
@@ -2384,11 +2389,11 @@ sound = NodePath("Sound")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Puzzles/BlastDoor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
-shape = SubResource("BoxShape3D_119")
+shape = SubResource("BoxShape3D_120")
 
 [node name="Mesh" type="MeshInstance3D" parent="Puzzles/BlastDoor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
-mesh = SubResource("BoxMesh_120")
+mesh = SubResource("BoxMesh_121")
 surface_material_override/0 = ExtResource("56_x")
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="Puzzles/BlastDoor"]
@@ -2428,7 +2433,7 @@ script = ExtResource("34_x")
 order = 2
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Checkpoints/Dormitory"]
-shape = SubResource("BoxShape3D_121")
+shape = SubResource("BoxShape3D_122")
 
 [node name="Spawn1" type="Marker3D" parent="Checkpoints/Dormitory"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -1.5, 0)
@@ -2452,7 +2457,7 @@ surface_material_override/0 = ExtResource("54_x")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Level/NavProps/TunnelCrate0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("BoxShape3D_122")
+shape = SubResource("BoxShape3D_123")
 
 [node name="TunnelCrate1" type="StaticBody3D" parent="Level/NavProps"]
 transform = Transform3D(0.98359, 0, 0.1804, 0, 1, 0, -0.1804, 0, 0.98359, -0.6, 0.45, -104)
@@ -2464,7 +2469,7 @@ surface_material_override/0 = ExtResource("54_x")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Level/NavProps/TunnelCrate1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("BoxShape3D_123")
+shape = SubResource("BoxShape3D_124")
 
 [node name="TunnelCrate2" type="StaticBody3D" parent="Level/NavProps"]
 transform = Transform3D(0.90312, 0, 0.42939, 0, 1, 0, -0.42939, 0, 0.90312, 0.5, 0.35, -109)
@@ -2476,7 +2481,7 @@ surface_material_override/0 = ExtResource("54_x")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Level/NavProps/TunnelCrate2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("BoxShape3D_124")
+shape = SubResource("BoxShape3D_125")
 
 [node name="TunnelCrate3" type="StaticBody3D" parent="Level/NavProps"]
 transform = Transform3D(0.80698, 0, 0.59058, 0, 1, 0, -0.59058, 0, 0.80698, 8, 0.4, -111.6)
@@ -2488,7 +2493,7 @@ surface_material_override/0 = ExtResource("54_x")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Level/NavProps/TunnelCrate3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("BoxShape3D_125")
+shape = SubResource("BoxShape3D_126")
 
 [node name="TunnelCrate4" type="StaticBody3D" parent="Level/NavProps"]
 transform = Transform3D(0.8203, 0, 0.57193, 0, 1, 0, -0.57193, 0, 0.8203, 16, 0.45, -112.5)
@@ -2500,7 +2505,7 @@ surface_material_override/0 = ExtResource("54_x")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Level/NavProps/TunnelCrate4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("BoxShape3D_126")
+shape = SubResource("BoxShape3D_127")
 
 [node name="TunnelCrate5" type="StaticBody3D" parent="Level/NavProps"]
 transform = Transform3D(0.92107, 0, 0.38941, 0, 1, 0, -0.38941, 0, 0.92107, 23, 0.4, -111.5)
@@ -2512,7 +2517,7 @@ surface_material_override/0 = ExtResource("54_x")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Level/NavProps/TunnelCrate5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("BoxShape3D_127")
+shape = SubResource("BoxShape3D_128")
 
 [node name="TunnelCrate6" type="StaticBody3D" parent="Level/NavProps"]
 transform = Transform3D(0.99302, 0, 0.11797, 0, 1, 0, -0.11797, 0, 0.99302, 30.6, 0.4, -118)
@@ -2524,7 +2529,7 @@ surface_material_override/0 = ExtResource("54_x")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Level/NavProps/TunnelCrate6"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("BoxShape3D_128")
+shape = SubResource("BoxShape3D_129")
 
 [node name="TunnelCrate7" type="StaticBody3D" parent="Level/NavProps"]
 transform = Transform3D(0.95901, 0, 0.28336, 0, 1, 0, -0.28336, 0, 0.95901, 29.4, 0.45, -125)
@@ -2536,7 +2541,7 @@ surface_material_override/0 = ExtResource("54_x")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Level/NavProps/TunnelCrate7"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("BoxShape3D_129")
+shape = SubResource("BoxShape3D_130")
 
 [node name="TunnelCrate8" type="StaticBody3D" parent="Level/NavProps"]
 transform = Transform3D(0.7688, 0, 0.63949, 0, 1, 0, -0.63949, 0, 0.7688, 30.5, 0.35, -131)
@@ -2548,7 +2553,7 @@ surface_material_override/0 = ExtResource("54_x")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Level/NavProps/TunnelCrate8"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("BoxShape3D_130")
+shape = SubResource("BoxShape3D_131")
 
 [node name="T1Pipe" type="MeshInstance3D" parent="Level"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1, 2.5, -102)
@@ -2557,7 +2562,7 @@ surface_material_override/0 = ExtResource("56_x")
 
 [node name="T2Pipe" type="MeshInstance3D" parent="Level"]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 15.5, 2.5, -111.1)
-mesh = SubResource("CylinderMesh_131")
+mesh = SubResource("CylinderMesh_132")
 surface_material_override/0 = ExtResource("56_x")
 
 [node name="AlarmLights" type="Node3D" parent="Lights"]
@@ -2573,7 +2578,7 @@ script = ExtResource("31_x")
 [node name="Bulb" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_132")
+surface_material_override/0 = SubResource("StandardMaterial3D_133")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm0"]
@@ -2599,7 +2604,7 @@ script = ExtResource("31_x")
 [node name="Bulb" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_133")
+surface_material_override/0 = SubResource("StandardMaterial3D_134")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm1"]
@@ -2625,7 +2630,7 @@ script = ExtResource("31_x")
 [node name="Bulb" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_134")
+surface_material_override/0 = SubResource("StandardMaterial3D_135")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm2"]
@@ -2651,7 +2656,7 @@ script = ExtResource("31_x")
 [node name="Bulb" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_135")
+surface_material_override/0 = SubResource("StandardMaterial3D_136")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm3"]
@@ -2677,7 +2682,7 @@ script = ExtResource("31_x")
 [node name="Bulb" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_136")
+surface_material_override/0 = SubResource("StandardMaterial3D_137")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm4"]
@@ -2703,7 +2708,7 @@ script = ExtResource("31_x")
 [node name="Bulb" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_137")
+surface_material_override/0 = SubResource("StandardMaterial3D_138")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm5"]
@@ -2729,7 +2734,7 @@ script = ExtResource("31_x")
 [node name="Bulb" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm6"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_138")
+surface_material_override/0 = SubResource("StandardMaterial3D_139")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm6"]
@@ -2755,7 +2760,7 @@ script = ExtResource("31_x")
 [node name="Bulb" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm7"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_139")
+surface_material_override/0 = SubResource("StandardMaterial3D_140")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm7"]
@@ -2781,7 +2786,7 @@ script = ExtResource("31_x")
 [node name="Bulb" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm8"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_140")
+surface_material_override/0 = SubResource("StandardMaterial3D_141")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/AlarmLights/Alarm8"]
@@ -2808,7 +2813,7 @@ script = ExtResource("36_x")
 message = ""
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/ChaseTrigger"]
-shape = SubResource("BoxShape3D_141")
+shape = SubResource("BoxShape3D_142")
 
 [node name="Sound" type="AudioStreamPlayer" parent="Triggers/ChaseTrigger"]
 stream = ExtResource("46_x")
@@ -2830,7 +2835,7 @@ script = ExtResource("34_x")
 order = 3
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Checkpoints/BlastTunnel"]
-shape = SubResource("BoxShape3D_142")
+shape = SubResource("BoxShape3D_143")
 
 [node name="Spawn1" type="Marker3D" parent="Checkpoints/BlastTunnel"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.4, 0)
@@ -2883,7 +2888,7 @@ omni_range = 8
 [node name="Bulb" type="MeshInstance3D" parent="Lights/LiftLight"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("SphereMesh_86")
-surface_material_override/0 = SubResource("StandardMaterial3D_143")
+surface_material_override/0 = SubResource("StandardMaterial3D_144")
 cast_shadow = 0
 
 [node name="Cage" type="MeshInstance3D" parent="Lights/LiftLight"]
@@ -2907,11 +2912,11 @@ sound = NodePath("Sound")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Puzzles/EscapeGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
-shape = SubResource("BoxShape3D_144")
+shape = SubResource("BoxShape3D_145")
 
 [node name="Mesh" type="MeshInstance3D" parent="Puzzles/EscapeGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
-mesh = SubResource("BoxMesh_145")
+mesh = SubResource("BoxMesh_146")
 surface_material_override/0 = ExtResource("57_x")
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="Puzzles/EscapeGate"]
@@ -2924,7 +2929,7 @@ script = ExtResource("75_x")
 gate = NodePath("../../Puzzles/EscapeGate")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/EscapeZone"]
-shape = SubResource("BoxShape3D_146")
+shape = SubResource("BoxShape3D_147")
 
 [node name="PatrolPoints" type="Node3D" parent="Monsters"]
 
@@ -2967,7 +2972,7 @@ monster = NodePath("../../Monsters/TheWired")
 message = "The lights gutter and die. The Wired is in the walls. FIND THE FUSES. HIDE."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/DormChase"]
-shape = SubResource("BoxShape3D_147")
+shape = SubResource("BoxShape3D_148")
 
 [node name="Sound" type="AudioStreamPlayer" parent="Triggers/DormChase"]
 stream = ExtResource("46_x")
@@ -3021,14 +3026,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -0.5)
 [node name="Spawn4" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -0.5)
 
-[node name="TeamMonitor" type="Node" parent="."]
-script = ExtResource("33_x")
-[node name="pouch_200" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="pouch_489" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 0.2, -87.5)
 script = ExtResource("28_x")
 item_id = "pouch"
 
-[node name="backpack_201" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="backpack_490" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.2, -87.6)
 script = ExtResource("28_x")
 item_id = "backpack"
+
+[node name="TeamMonitor" type="Node" parent="."]
+script = ExtResource("33_x")

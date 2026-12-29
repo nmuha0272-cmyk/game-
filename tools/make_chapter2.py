@@ -98,6 +98,13 @@ def prop(name,parent,model,pos,yaw=0,scale=(1,1,1),mat=None,collide=None,roll=0)
         else:
             sh=sc.sub("CylinderShape3D",radius=str(collide[1]),height=str(collide[2])); c=collide[3]
         sc.node("CollisionShape3D","CollisionShape3D",me,transform=xform(c),shape=SR(sh))
+def cabinet(name,parent,pos,yaw=0,drawers=4,roll=0,collide=True):
+    """A filing cabinet with 2, 3 or 4 drawers (a downloaded model; without it the old one we made).
+    yaw 0 = the drawers face +z."""
+    old_tall={2:0.57,3:0.82,4:1.06}[drawers]; tall={2:0.77,3:1.1,4:1.435}[drawers]
+    prop(name,parent,"cabinet",pos,yaw,scale=(1,old_tall,1),collide=("box",(0.48,tall,0.7),(0,tall/2,0)) if collide else None,roll=roll)
+    root=next(n for n in reversed(sc.nodes) if n[0]==name)
+    root[6].update(script=ER(sc.ext("Script","res://scripts/environment/model_prop.gd")),model=S(f"res://assets/models/cabinets/cabinet_{drawers}.glb"))
 def barrel(name,parent,x,y,z):
     prop(name,parent,"barrel",(x,y,z),random.uniform(0,360),collide=("cyl",0.32,0.9,(0,0.45,0)))
 def crate(name,parent,x,y,z,size,yaw=0):
@@ -240,7 +247,7 @@ inst("lfile","RadioLog","Lore",(-1.6,0.9,-39.3),-10,entry=ER(LORE("file_radio_lo
 BX("MemoDesk",NP_,-7.9,-6.9,0,0.85,-34,-31.5,DWOOD)
 inst("lfile","DirectorMemo","Lore",(-7.4,0.85,-32.6),80,entry=ER(LORE("file_director_memo")))
 for k,(x,z) in enumerate([(-7.4,-38.5),(-7.4,-37.4)]):
-    prop(f"RadioCabinet{k}",NP_,"cabinet",(x,0,z),90,collide=("box",(0.6,1.35,0.65),(0,0.675,0)))
+    cabinet(f"RadioCabinet{k}",NP_,(x,0,z),90,4-k)
 light("RadioLamp","Lights",(-3,2.9,-37),color=(1,0.85,0.6),energy=0.6,rng=7,flicker=0.25)
 light("BoothLamp","Lights",(7.5,2.6,-35),color=(0.8,0.9,1),energy=0.4,rng=5,flicker=0.5)
 item("battery",(3.2,0.2,-31)); item("flare",(-7.5,0.2,-30.6))
@@ -348,6 +355,8 @@ sc.node("PlayerSpawner","MultiplayerSpawner",".",node_paths=["spawn_points"],spa
 sc.node("SpawnPoints","Node3D",".")
 for k,(x,z) in enumerate([(-3.5,-2),(-2,-2),(-3.5,-0.5),(-2,-0.5)]):
     sc.node(f"Spawn{k+1}","Marker3D","SpawnPoints",transform=xform((x,0,z),0))
+# pack upgrades
+item("pouch",(8.3,0.2,-87.5)); item("backpack",(-4.8,0.2,-87.6))
 sc.node("TeamMonitor","Node",".",script=ER(S_TEAM))
 sc.write("scenes/chapters/chapter_2/chapter_2.tscn")
 print("chapter 2 written,", len(sc.nodes), "nodes")

@@ -101,6 +101,13 @@ def prop(name,parent,model,pos,yaw=0,scale=(1,1,1),mat=None,collide=None,roll=0)
         else:
             sh=sc.sub("CylinderShape3D",radius=str(collide[1]),height=str(collide[2])); c=collide[3]
         sc.node("CollisionShape3D","CollisionShape3D",me,transform=xform(c),shape=SR(sh))
+def cabinet(name,parent,pos,yaw=0,drawers=4,roll=0,collide=True):
+    """A filing cabinet with 2, 3 or 4 drawers (a downloaded model; without it the old one we made).
+    yaw 0 = the drawers face +z."""
+    old_tall={2:0.57,3:0.82,4:1.06}[drawers]; tall={2:0.77,3:1.1,4:1.435}[drawers]
+    prop(name,parent,"cabinet",pos,yaw,scale=(1,old_tall,1),collide=("box",(0.48,tall,0.7),(0,tall/2,0)) if collide else None,roll=roll)
+    root=next(n for n in reversed(sc.nodes) if n[0]==name)
+    root[6].update(script=ER(sc.ext("Script","res://scripts/environment/model_prop.gd")),model=S(f"res://assets/models/cabinets/cabinet_{drawers}.glb"))
 def setp(name,parts,pos,yaw=0,scale=1.0,collide=None,parent="Underground",shadow=True,**props):
     """Sculpted furniture (tools/make_set_dressing.py): parts = [(mesh, material, (x,y,z) offset)...].
     collide = (size, center) of one simple box you bump into."""
@@ -417,8 +424,8 @@ desk("TapeDesk",-9.4,-7.6,-10.1,-8.7); desk("EngineerDesk",-4.8,-3.2,-11.4,-10.6
 desk("FileDesk",-5.8,-4.2,-5.4,-4.6); desk("BreakTable",5.2,6.8,-3.6,-2.4)
 chair("ChairEng",-4,-10,180); chair("ChairFile",-5,-4,0); chair("ChairTipped",-7,-7,40,tipped=True)
 chair("ChairBreak1",4.8,-2.0,180)  # (out of the closet door's way); chair("ChairBreak2",6.7,-2,200,tipped=True)
-for k,z in enumerate([-2.2,-2.9,-3.6]):
-    prop(f"Cabinet{k}",St,"cabinet",(-9.5,0,z),-90,collide=("box",(0.6,1.35,0.65),(0,0.675,0)))
+for k,(z,drawers) in enumerate([(-2.1,4),(-2.6,3),(-3.1,4),(-3.6,2)]):
+    cabinet(f"Cabinet{k}",St,(-9.48,0,z),90+(0,2,-1,3)[k],drawers)
 BX("Bookshelf",St,2.2,2.6,0,2.0,-14.5,-12.5,DWOOD)
 for k,y in enumerate([0.5,1.0,1.5]):
     BX(f"Books{k}",St,2.25,2.55,y,y+0.3,-14.4,-12.6+(-0.4 if k==1 else 0),CAR,collide=False)
@@ -481,7 +488,7 @@ for k,(x,w) in enumerate([(-8.5,2.5),(-3.5,1.4),(4.2,1.8),(8.6,2.2)]):
 mi("GroundGrimeFront",St,(0,0.6,0.32),mesh("QuadMesh",size="Vector2(20.4, 0.5)"),GRIME,shadow=False)
 # Drainpipes at the front corners.
 for k,x in enumerate([-9.7,9.7]):
-    mi(f"Drainpipe{k}",St,(x,(H+0.6)/2,0.42),mesh("CylinderMesh",top_radius="0.06",bottom_radius="0.06",height=str(H+0.6),radial_segments="8",rings="1"),METAL,shadow=False)
+    mi(f"Drainpipe{k}",St,(x,(H+0.6)/2,0.5),mesh("CylinderMesh",top_radius="0.06",bottom_radius="0.06",height=str(H+0.6),radial_segments="8",rings="1"),METAL,shadow=False)
     mi(f"DrainShoe{k}",St,(x,0.12,0.55),mesh("BoxMesh",size=v3(0.14,0.12,0.3)),METAL,shadow=False)
     mi(f"DrainStain{k}",St,(x,0.02,0.85),mesh("PlaneMesh",size="Vector2(0.7, 0.9)"),GRIME,shadow=False)
 # An electric meter and a cable running up the east side, and an old fuel tank.
@@ -659,7 +666,7 @@ for k in range(90):
 for k,(x,z,w,d) in enumerate([(-6,-12,3,2.5),(5,-12,3,3),(6,-1.5,2.5,1.5),(-7,-2,2,2.5)]):
     plane(f"Dust{k}",(x,0.021,z),w,d,DUST,yaw=random.uniform(0,40))
 # A filing cabinet that fell over (the drawers spilled papers).
-prop("FallenCabinet",DEC,"cabinet",(-8.2,0.33,-15.3),20,roll=90)
+cabinet("FallenCabinet",DEC,(-8.2,0.25,-15.3),20,3,roll=90,collide=False)
 for k in range(6):
     mi(f"SpilledPaper{k}",DEC,(-7.4+random.uniform(-0.6,0.6),0.026,-14.8+random.uniform(-0.6,0.6)),mesh("PlaneMesh",size="Vector2(0.21, 0.29)"),PAPER,yaw=random.uniform(0,360),shadow=False)
 
@@ -695,59 +702,20 @@ for k in range(18):
 # Something got the janitor here, not long ago: a fresh trail from the
 # director's door to the stairwell door, a pool, handprints, his arm (still
 # holding the closet key) and a leg. Cole says it: the blood is fresh.
-BLOOD=flat((0.5,0.02,0.02),0.95,rough=0.06,metal=0.1,cull=True); BLOOD_DARK=flat((0.28,0.0,0.0),0.92,rough=0.1,cull=True)
-SPLAT=flat((0.55,0.03,0.03),0.9,rough=0.08,cull=True); SKIN=flat((0.62,0.47,0.4),rough=0.7); SLEEVE=flat((0.2,0.24,0.3))
+BLOOD=flat((0.5,0.02,0.02),0.95,rough=0.06,metal=0.1,cull=True)
+SKIN=flat((0.62,0.47,0.4),rough=0.7); SLEEVE=flat((0.2,0.24,0.3))
 random.seed(13)
-def blob(name,pos,r,mat,wall=False,yaw=0):
-    """A round splat of blood (on the floor, or on the back wall when wall=True)."""
-    r=max(0.01,round(r*50)/50)
-    m=mesh("CylinderMesh",top_radius=f"{r:g}",bottom_radius=f"{r:g}",height="0.002",radial_segments="14",rings="1")
-    mi(name,DEC,pos,m,mat,yaw=yaw,pitch=90 if wall else 0,shadow=False)
-def splat(name,x,y,z,size,wall=False,drips=0):
-    """A splash: one big splat, smaller ones round it, and drips running down (on a wall)."""
-    blob(name,(x,y,z),size,SPLAT,wall)
-    for j in range(7):
-        a=random.uniform(0,math.tau); d=size*random.uniform(0.9,2.2)
-        dx,dy=math.cos(a)*d,math.sin(a)*d
-        if wall: blob(f"{name}S{j}",(x+dx,y+dy*0.8,z+0.001),size*random.uniform(0.12,0.35),SPLAT,True)
-        else: blob(f"{name}S{j}",(x+dx,y+0.0005,z+dy),size*random.uniform(0.12,0.35),SPLAT)
-    for j in range(drips):
-        length=random.uniform(0.25,0.9); dx=random.uniform(-size*0.8,size*0.8)
-        quad(f"{name}D{j}",(x+dx,y-size*0.5-length/2,z+0.002),random.uniform(0.012,0.025),length,BLOOD_DARK)
-        blob(f"{name}DE{j}",(x+dx,y-size*0.5-length,z+0.003),0.02,BLOOD_DARK,True)
-# The drag trail: smeared streaks from the director's door to the stairwell door.
-for k in range(22):
-    t=k/21; x=3.0+t*(8.4-3.0); z=-10.0+t*(-14.8+10.0)
-    yaw=-48+random.uniform(-6,6)
-    for j,off in enumerate((-0.12,0.0,0.12)):
-        ox,oz=math.cos(math.radians(yaw+90))*off,-math.sin(math.radians(yaw+90))*off
-        quad(f"Smear{k}_{j}",(x+ox,0.022+k*0.0002+j*0.0001,z+oz),random.uniform(0.16,0.28),random.uniform(0.3,0.45),
-             BLOOD if (k+j)%3 else BLOOD_DARK,pitch=-90,yaw=yaw+random.uniform(-4,4))
-blob("BloodPool",(8.4,0.026,-14.6),0.6,BLOOD); blob("BloodPoolB",(8.0,0.027,-14.9),0.42,BLOOD); blob("BloodPoolC",(8.8,0.0275,-14.3),0.3,BLOOD_DARK)
-blob("BloodPool2",(4.3,0.026,-11.5),0.32,BLOOD); blob("BloodPool2B",(4.5,0.027,-11.3),0.2,BLOOD)
-for k in range(14):
-    splat(f"FloorSplat{k}",random.uniform(3.5,8.8),0.028+k*0.0001,random.uniform(-15.2,-10.5),random.uniform(0.03,0.08))
-# Splashes, drips and bloody handprints on the back wall and the stairwell door frame.
-for k,(x,y,size,drips) in enumerate([(6.5,1.45,0.22,5),(7.4,0.75,0.14,3),(5.1,1.95,0.09,2)]):
-    splat(f"WallSplat{k}",x,y,-15.84,size,wall=True,drips=drips)
-for k,(x,y,roll) in enumerate([(7.1,1.25,10),(7.45,1.05,-15),(6.8,0.85,25),(7.6,1.5,-5)]):
-    quad(f"Handprint{k}",(x,y,-15.835),0.11,0.13,BLOOD_DARK,roll=roll)
-    for f in range(4):
-        quad(f"Handprint{k}F{f}",(x-0.045+f*0.03,y+0.1,-15.834),0.022,0.08,BLOOD_DARK,roll=roll)
-    quad(f"Handprint{k}T",(x+0.07,y+0.02,-15.834),0.022,0.06,BLOOD_DARK,roll=roll-50)
-    quad(f"Handprint{k}Drag",(x,y-0.25,-15.836),0.08,0.35,BLOOD_DARK,roll=roll)
-splat("DeskSplat",6.0,0.781,-9.8,0.08)
+# (The blood itself is painted on as stains: see JANITOR_BLOOD further down.)
+for _ in range(670): random.random()  # keeps the scattered things below where they were
 # The janitor's arm, still in its sleeve, holding his brass key.
 mi("SeveredArm",DEC,(6.6,0.06,-13.4),mesh("CapsuleMesh",radius="0.05",height="0.62",radial_segments="8",rings="2"),SLEEVE,pitch=90,yaw=35)
 mi("SeveredHand",DEC,(6.43,0.05,-13.18),mesh("BoxMesh",size=v3(0.08,0.035,0.1)),SKIN,yaw=35)
 mi("ArmWound",DEC,(6.78,0.06,-13.66),mesh("CylinderMesh",top_radius="0.052",bottom_radius="0.052",height="0.02",radial_segments="8",rings="1"),BLOOD,pitch=90,yaw=35)
-blob("ArmPool",(6.75,0.026,-13.7),0.24,BLOOD)
 item("brass_key",(6.35,0.08,-13.05))
 # A leg by the stairwell door, one boot still on.
 mi("SeveredLeg",DEC,(9.1,0.08,-13.6),mesh("CapsuleMesh",radius="0.07",height="0.85",radial_segments="8",rings="2"),SLEEVE,pitch=90,yaw=-70)
 mi("Boot",DEC,(8.75,0.09,-13.48),mesh("BoxMesh",size=v3(0.12,0.12,0.26)),BLACK,yaw=20)
 mi("LegWound",DEC,(9.48,0.08,-13.73),mesh("CylinderMesh",top_radius="0.072",bottom_radius="0.072",height="0.02",radial_segments="8",rings="1"),BLOOD,pitch=90,yaw=-70)
-blob("LegPool",(9.5,0.026,-13.8),0.28,BLOOD)
 stinger("FreshBlood",(4.2,1,-10.2),(3,2,3),msg="COLE: Nobody touch it. This blood is fresh... whatever did this is still in here.")
 
 emit_batches()
@@ -1823,6 +1791,15 @@ def decal(tex,pos,w,h,side,spin=0,tint=None):
     sc.node(f"Stain{STAINS[0]}","Decal","Stains",transform=xform(pos,yaw,pitch),size=v3(w,0.5,h),texture_albedo=TEXD(tex),
             distance_fade_enabled="true",distance_fade_begin="18.0",distance_fade_length="6.0",upper_fade="0.05",lower_fade="0.05",cull_mask="1",**({"modulate":col(*tint)} if tint else {}))
 sc.node("Stains","Node3D",".")
+def hand(kind,pos,side,spin=0,tall=0.42):
+    """A wet bloody handprint (kind 1-4; 3 = a hand that got dragged). spin turns it, counterclockwise.
+    Uses a downloaded picture when it's there, else the one we drew."""
+    decal("blood_hand",pos,tall,tall,side); name,*_,props=sc.nodes[-1]
+    t=lambda *a,**k:[float(v) for v in xform(*a,**k)[len("Transform3D("):-1].split(",")][:9]
+    A=t(yaw={"+z":0,"+x":90,"-z":180,"-x":-90}[side],roll=spin); C=t(pitch=90)
+    m=[sum(A[r*3+k]*C[k*3+c] for k in range(3)) for r in range(3) for c in range(3)]
+    props["transform"]="Transform3D("+", ".join(f"{v:g}" for v in [*m,*pos])+")"
+    props.update(script=ER(SC("res://scripts/environment/downloaded_decal.gd")),picture=S(f"res://assets/textures/hands_dl/hand_{kind}"))
 # walls that every long room gets: rust running down from the pipes, damp, cracks
 def dirty_wall(side,fixed,a,b,step=3.2):
     t=a+random.uniform(0.4,1.4)
@@ -1843,15 +1820,29 @@ for k,z in enumerate([-64.6,-67.0,-69.4,-71.8,-74.2,-76.6]):
     decal("blood_drag",(9.2+0.25*math.sin(k*1.7),-9,z),1.0,2.6,"floor",random.uniform(-7,7))
 for tex,pos,w,h,side,spin in [
     ("blood_splat_b",(9.2,-9,-79.5),2.4,2.4,"floor",40),("blood_splat_a",(12.4,-9,-82),1.6,1.6,"floor",0),("blood_drip",(14,-7.7,-83.6),1.8,2.2,"-x",0),
-    ("blood_hand",(7.6,-7.7,-75),0.34,0.5,"+z",0),("blood_hand",(11,-7.6,-73.6),0.32,0.48,"-x",0),("blood_hand",(11,-7.95,-73.0),0.32,0.48,"-x",0),
+    
     ("blood_drip",(7,-7.6,-70.6),1.5,1.9,"+x",0),("blood_splat_a",(8.4,-9,-55.4),1.3,1.3,"floor",20),
-    ("blood_splat_b",(10.6,-9,-38.6),1.7,1.7,"floor",80),("blood_hand",(4,-7.8,-42.6),0.32,0.48,"+x",0),
+    ("blood_splat_b",(10.6,-9,-38.6),1.7,1.7,"floor",80),
     ("blood_drip",(22.5,-7.6,-54.3),1.5,2.0,"-x",0),("blood_splat_a",(21,-8.29,-54.6),1.1,1.1,"floor",10),("blood_drag",(18.6,-9,-52.4),1.0,3.0,"floor",80),
-    ("blood_hand",(16.6,-7.8,-69),0.32,0.48,"+z",0),("blood_hand",(17.4,-7.85,-69),0.32,0.48,"+z",0),("blood_hand",(18.3,-8.1,-69),0.32,0.48,"+z",0),
+    
     ("blood_splat_b",(38,-9,-61),2.2,2.2,"floor",15),("blood_drag",(38,-9,-59.4),1.1,2.4,"floor",4),("blood_drip",(35.2,-7.4,-59),1.7,2.1,"-z",0),
     ("blood_splat_a",(56,-9,-66.2),1.4,1.4,"floor",50),("blood_drip",(61,-7.6,-67),1.4,1.9,"+z",0),("blood_splat_b",(74,-9,-70),2.0,2.0,"floor",120),
     ("blood_drip",(64,-7.6,-71.5),1.8,2.2,"+x",0),("blood_splat_a",(53.5,-7.98,-84.3),0.75,0.75,"floor",70),("blood_splat_b",(53.95,-9,-84.0),1.1,1.1,"floor",0),("blood_drag",(55.3,-9,-85.6),0.9,2.4,"floor",70)]:
     decal(tex,pos,w,h,side,spin)
+# JANITOR_BLOOD: the fresh trail in the office, from the director's door to the stairwell door.
+FRESH=(0.62,0.4,0.4)
+for k in range(5):
+    t=k/4; decal("blood_drag",(3.3+t*4.6,0.02,-10.4-t*3.9),0.95,2.0,"floor",50+(4,-6,3,-3,5)[k],tint=FRESH)
+for tex,pos,w,h,side,spin in [("blood_splat_b",(8.3,0.02,-14.55),2.1,2.1,"floor",30),("blood_splat_a",(8.75,0.02,-14.0),1.3,1.3,"floor",200),("blood_splat_a",(4.3,0.02,-11.4),1.2,1.2,"floor",70),
+    ("blood_splat_a",(6.75,0.02,-13.7),0.9,0.9,"floor",120),("blood_splat_b",(9.45,0.02,-13.8),1.0,1.0,"floor",10),("blood_splat_a",(6.0,0.02,-12.0),0.7,0.7,"floor",310),("blood_splat_a",(6.0,0.78,-9.8),0.5,0.5,"floor",15),
+    ("blood_drip",(6.35,1.2,-15.85),1.5,1.9,"+z",0),("blood_drip",(7.35,0.72,-15.85),0.9,1.2,"+z",0),("blood_splat_a",(5.2,1.75,-15.85),0.9,0.9,"+z",0)]:
+    decal(tex,pos,w,h,side,spin,tint=FRESH)
+# Handprints. Upstairs: the janitor held on to the wall before the stairwell door.
+for h in [(1,(7.05,1.32,-15.85),"+z",8),(4,(7.5,1.12,-15.85),"+z",-14),(2,(6.75,0.82,-15.85),"+z",24),(3,(7.75,1.5,-15.85),"+z",30)]: hand(*h)
+# Downstairs: someone was dragged to the cell and grabbed at the walls the whole way.
+for h in [(1,(7.6,-7.7,-75),"+z",0),(4,(11,-7.55,-73.6),"-x",-8),(2,(11,-7.95,-73.0),"-x",16),(3,(11,-7.85,-71.7),"-x",20,0.5),(3,(11,-8.05,-70.3),"-x",28,0.5),
+          (2,(7,-7.75,-68.6),"+x",-12),(3,(7,-7.95,-67.3),"+x",35,0.4),(4,(7,-7.6,-72.3),"+x",6),
+          (1,(4,-7.8,-42.6),"+x",-6),(2,(16.6,-7.8,-69),"+z",10),(1,(17.4,-7.85,-69),"+z",-9),(3,(18.3,-8.1,-69),"+z",25,0.5)]: hand(*h)
 # A worn band of paint along the walls, in the room's color.
 def paint_band(side,fixed,a,b,tint):
     n=max(1,round((b-a)/4.0)); step=(b-a)/n
