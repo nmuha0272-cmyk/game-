@@ -6,7 +6,7 @@ extends Node3D
 ##           the back. The camera drifts slowly around the outside. The title
 ##           and buttons (main_menu.tscn) are on the left.
 ## TALK:     Cutscene 1, "The Road": Eli and Cole talk in the car (rain, wipers,
-##           Mateo's dog tag swinging from the mirror). A sign for PINE HOLLOW
+##           Ethan's dog tag swinging from the mirror). A sign for PINE HOLLOW
 ##           GAS comes up and Eli turns off the road.
 ## MEETING:  Cutscene 2, "The Meeting": the car pulls into a closed gas station
 ##           where Nora and Walter are waiting. Eli and Cole get out, they talk,
@@ -105,14 +105,14 @@ const CHARACTERS := {
 		"seat": Vector3(-0.38, 0.0, -0.1),
 		"color": Color(0.38, 0.23, 0.12),
 		"size": 1.0,
-		"about": "21. College student and Army Reserve soldier. His older twin brother Mateo walked into Blackwater two weeks ago and never came out. Eli is going in after him.",
+		"about": "21. College student and Army Reserve soldier. His older twin brother Ethan walked into Blackwater two weeks ago and never came out. Eli is going in after him.",
 		"abilities": [
 			"SENSE: hold to see nearby monsters through walls for 3 seconds (20s cooldown).",
 			"MILITARY TRAINING: steadier aim and faster reloads. Reads Morse code and military maps.",
 			"MENTOR BOND: works better when Cole is close by.",
 		],
 		"quote": "\"He's my big brother. He'd come for me.\"",
-		"items": "Flashlight, phone and Mateo's dog tag",
+		"items": "Flashlight, phone and Ethan's dog tag",
 	},
 	"cole": {
 		"talk_cam": Vector3(-0.3, 1.52, -0.66),
@@ -257,6 +257,7 @@ var _step := -1
 var _step_time := 0.0
 var _step_length := 0.0
 var _line_shown := false
+var _mouths: Dictionary = {}  # voice clip id -> how open the mouth is, 24 times a second
 var _skip_hold := 0.0
 var _skip_voted := false
 var _skip_votes := 0
@@ -314,6 +315,8 @@ func _ready() -> void:
 	_build_mirror()
 	_build_camera()
 	_build_ui()
+	var mouths: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/voice_mouths.json"))
+	_mouths = mouths if mouths is Dictionary else {}
 	_build_steps()
 	_set_state(State.MENU)
 
@@ -391,7 +394,14 @@ func _update_faces(delta: float) -> void:
 		var data: Dictionary = _figures[id]
 		if not data.get("posed", false):
 			continue
-		var target := PoseShader.babble(_time) * 0.75 if id == speaker else 0.0
+		var target := 0.0
+		if id == speaker:
+			target = PoseShader.babble(_time) * 0.75
+			# A real recording: the mouth follows the sound (tools/clean_voice.py).
+			var shapes: Array = _mouths.get(str(_steps[_step]["line"].get("id", "")), [])
+			if _voice.playing and not shapes.is_empty():
+				var at := int(_voice.get_playback_position() * 24.0)
+				target = float(shapes[at]) if at < shapes.size() else 0.0
 		var talk := lerpf(data.get("talk", 0.0), target, minf(delta * 22.0, 1.0))
 		data["talk"] = talk
 		var nod := Vector2(sin(_time * 1.3) * 3.0, sin(_time * 2.7) * 2.0) if id == speaker else Vector2.ZERO
@@ -1178,7 +1188,7 @@ func _build_trunk_gear() -> void:
 	_box(_car, Vector3(2.06, 0.02, 1.0), Vector3(0.0, 0.785, 2.12), _mat(Color(0.05, 0.045, 0.045), 0.95))  # trunk mat
 
 	_gear = {"eli": [], "cole": [], "nora": [], "walter": []}
-	# Eli: a flashlight and Mateo's dog tag.
+	# Eli: a flashlight and Ethan's dog tag.
 	_add_gear("eli", _cylinder(0.025, 0.24, black, lens), Vector3(-0.38, y + 0.025, 2.42), Vector3(90, 0, 20))
 	var tag := Node3D.new()
 	_box(tag, Vector3(0.03, 0.004, 0.045), Vector3.ZERO, silver)
@@ -1306,7 +1316,7 @@ func _return_gear(id: String) -> void:
 
 # ------------------------------------------------------------------ The car on the road
 
-## Rain, wipers, Mateo's dog tag on the mirror, Eli's hands on the wheel, the
+## Rain, wipers, Ethan's dog tag on the mirror, Eli's hands on the wheel, the
 ## duffel bag in the back seat and the gas station sign.
 func _build_car_details() -> void:
 	var black := _mat(Color(0.03, 0.03, 0.03), 0.6)
@@ -1323,7 +1333,7 @@ func _build_car_details() -> void:
 		blade.rotation_degrees.z = 0.0
 		arm.rotation_degrees.z = 0.0
 		_wipers.append(arm)
-	# Mateo's dog tag hanging from the rear-view mirror.
+	# Ethan's dog tag hanging from the rear-view mirror.
 	_dog_tag = Node3D.new()
 	_dog_tag.position = _mirror_pos + Vector3(0.0, -0.05, 0.0)
 	_hero_car.add_child(_dog_tag)
@@ -1331,7 +1341,7 @@ func _build_car_details() -> void:
 	_box(_dog_tag, Vector3(0.004, 0.13, 0.004), Vector3(0, -0.065, 0), chain)
 	_box(_dog_tag, Vector3(0.022, 0.034, 0.003), Vector3(0, -0.145, 0), _mat(Color(0.42, 0.43, 0.44), 0.3))
 	var stamp := Label3D.new()
-	stamp.text = "REYES\nMATEO J.\nO POS"
+	stamp.text = "REYES\nETHAN J.\nO POS"
 	stamp.font_size = 40
 	stamp.pixel_size = 0.00012
 	stamp.outline_size = 0
@@ -2058,7 +2068,7 @@ func _build_hero_car() -> void:
 
 	# Dashboard with a faint green glow, steering wheel, and seats.
 	_box(_car, Vector3(1.8, 0.22, 0.4), Vector3(0, 1.08, -0.82), dash)
-	# Eli's phone, propped up in the middle of the dashboard: Mateo's last text.
+	# Eli's phone, propped up in the middle of the dashboard: Ethan's last text.
 	if ResourceLoader.exists(Items.INFO.eli_phone.model):
 		var phone := Items.make_mesh("eli_phone")
 		phone.name = "DashPhone"

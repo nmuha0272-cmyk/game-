@@ -1728,27 +1728,27 @@ inst("lpersonal","FriendsCamera","Lore",(9.65,-3.95,-25.7),200,entry=ER(LORE("pe
 # pack upgrades: a pouch out by the informant's car, a backpack on the stairwell landing
 item("pouch",(-6.8,0.2,41)); item("backpack",(7.6,-3.8,-24))
 
-# ============================================================ MATEO'S TRAIL (optional puzzle + hidden room)
-# Eli's older twin came through here two weeks ago and left a chalk M with a
+# ============================================================ ETHAN'S TRAIL (optional puzzle + hidden room)
+# Eli's older twin came through here two weeks ago and left a chalk E with a
 # number at four places on the way down. Together they open the keypad in the
 # dorm's back room, where he hid: supplies, and his last note.
 for n,c,sz in [("HideoutDoorSlot",(27.6,-7.475,-47.9),(2,3.05,0.9)),("Hideout",(27.6,-7.65,-46.3),(2.8,2.7,2.6))]:
     B(n,R,c,sz,ROCK,collide=False,op=2)
 inst("door","HideoutDoor","Puzzles",(26.6,-9,-47.9),0,puzzle_controlled="true")
 inst("keypad","HideoutKeypad","Puzzles",(25.6,-7.6,-48.03),180)
-gate("HideoutGate","Puzzles",["../HideoutKeypad"],["../HideoutDoor"],msg="The door Mateo locked behind him opens.")
+gate("HideoutGate","Puzzles",["../HideoutKeypad"],["../HideoutDoor"],msg="The door Ethan locked behind him opens.")
 CHALK=(0.85,0.87,0.9)
-label("HideoutChalk",U,(25.6,-6.95,-48.02),180,"M  1 2 3 4\n(the chalk, little brother)",size=0.0028,font=36,color=CHALK,outline="0")
+label("HideoutChalk",U,(25.6,-6.95,-48.02),180,"E  1 2 3 4\n(the chalk, little brother)",size=0.0028,font=36,color=CHALK,outline="0")
 for k,(pos,yaw) in enumerate([((9.96,-2.7,-27.3),-90),((4.05,-7.3,-39.2),90),((7.05,-7.7,-53.4),90),((19.8,-7.4,-55.96),0)]):
     sc.node(f"ChalkM{k+1}","Label3D","Puzzles",node_paths=["source"],transform=xform(pos,yaw,0,[-4,3,-2,5][k]),pixel_size="0.006",text=S(""),font_size="48",
-            modulate=col(*CHALK),outline_size="0",shaded="true",script=ER(S_CODE),source=NP("../HideoutKeypad"),digit=str(k),template=S(f"M\n{k+1}:  %s"))
+            modulate=col(*CHALK),outline_size="0",shaded="true",script=ER(S_CODE),source=NP("../HideoutKeypad"),digit=str(k),template=S(f"E\n{k+1}:  %s"))
 # his camp
 mi("HideoutBedroll",U,(28.45,-8.94,-46.4),mesh("BoxMesh",size=v3(0.75,0.1,1.9)),SR(sc.sub("StandardMaterial3D",albedo_color=col(0.16,0.2,0.12),roughness="1.0")),shadow=False)
 mi("HideoutJacket",U,(28.45,-8.83,-45.75),mesh("BoxMesh",size=v3(0.42,0.13,0.32)),SR(sc.sub("StandardMaterial3D",albedo_color=col(0.24,0.27,0.17),roughness="1.0")),yaw=8)
 label("HideoutName",U,(28.45,-8.755,-45.75),0,"REYES",size=0.0022,font=32,color=(0.75,0.75,0.6),outline="0"); sc.nodes[-1][6]["transform"]=xform((28.45,-8.755,-45.75),8,-90)
 label("HideoutTally",U,(28.96,-7.5,-46.3),-90,"| | |\nDAY 3",size=0.005,font=40,color=CHALK,outline="0")
 label("HideoutWall",U,(27.6,-7.3,-45.03),180,"KEEP LOOKING\nBEHIND YOU",size=0.006,font=48,color=CHALK,outline="0")
-inst("lpersonal","MateoNote","Lore",(27.6,-8.95,-45.7),0,entry=ER(LORE("personal_son_mateo_hideout")))
+inst("lpersonal","EthanNote","Lore",(27.6,-8.95,-45.7),0,entry=ER(LORE("personal_son_ethan_hideout")))
 light("HideoutLantern","Lights",(26.6,-8.6,-45.5),color=(1,0.62,0.28),energy=0.7,rng=4,flicker=0.15,shadow=False,fixture=None)
 mi("HideoutLanternBody",U,(26.6,-8.85,-45.4),mesh("CylinderMesh",top_radius="0.06",bottom_radius="0.08",height="0.26",radial_segments="8",rings="1"),flat((1,0.6,0.25),glow=(1,0.55,0.2),glow_e=2.5),shadow=False)
 item("medkit",(26.8,-8.85,-46.4)); item("battery",(27.1,-8.85,-46.7)); item("flare",(26.8,-8.85,-47.0))
@@ -1793,7 +1793,7 @@ def pack(name,model,pos,yaw=0,pitch=0,roll=0,size=1.0):
     if size!=1.0:
         nums=[float(x) for x in vals[len("Transform3D("):-1].split(",")]; vals="Transform3D("+", ".join(f"{x*size:g}" for x in nums[:9])+", "+", ".join(f"{x:g}" for x in nums[9:])+")"
     sc.node(name,None,U,instance=P(f"res://assets/models/item_pack/{model}.glb"),transform=vals)
-pack("LighterMateo","lighter_chrome",(27.3,-8.99,-45.55),25); pack("UsbMateo","usb_red",(27.95,-8.995,-45.6),-30)
+pack("LighterEthan","lighter_chrome",(27.3,-8.99,-45.55),25); pack("UsbEthan","usb_red",(27.95,-8.995,-45.6),-30)
 pack("WheelA","valve",(38.2,-7.72,-91.85),0,0,-90); pack("WheelB","valve",(26.7,-7.72,-90.45),0,0,-90); pack("WheelC","valve",(24.35,-8.3,-76.4),0,0,90,1.2)
 pack("GearPump","gear",(17.3,-8.96,-74.6),20,0,0,1.6); pack("CrankPower","crank",(17.6,-8.98,-46.2),70); pack("GearPower","gear",(18.0,-8.96,-46.5),0)
 pack("LighterDorm","lighter_brass",(16.07,-8.38,-54.0),10); pack("UsbObs","usb_blue",(47.3,-8.19,-54.6),40)

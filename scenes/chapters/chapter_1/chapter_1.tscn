@@ -144,7 +144,7 @@
 [ext_resource type="Resource" path="res://lore/personal_dorm_scrawl.tres" id="737_x"]
 [ext_resource type="Resource" path="res://lore/file_missing_seven.tres" id="743_x"]
 [ext_resource type="Resource" path="res://lore/personal_son_friends_camera.tres" id="744_x"]
-[ext_resource type="Resource" path="res://lore/personal_son_mateo_hideout.tres" id="749_x"]
+[ext_resource type="Resource" path="res://lore/personal_son_ethan_hideout.tres" id="749_x"]
 [ext_resource type="Resource" path="res://lore/file_calloway_stones.tres" id="752_x"]
 [ext_resource type="Resource" path="res://lore/file_vigil_reyes.tres" id="753_x"]
 [ext_resource type="ArrayMesh" path="res://assets/models/set/papers.obj" id="755_x"]
@@ -17504,12 +17504,12 @@ inputs = [NodePath("../HideoutKeypad")]
 outputs = [NodePath("../HideoutDoor")]
 mode = 0
 latch = true
-solved_message = "The door Mateo locked behind him opens."
+solved_message = "The door Ethan locked behind him opens."
 
 [node name="HideoutChalk" type="Label3D" parent="Underground"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25.6, -6.95, -48.02)
 pixel_size = 0.0028
-text = "M  1 2 3 4
+text = "E  1 2 3 4
 (the chalk, little brother)"
 font_size = 36
 modulate = Color(0.85, 0.87, 0.9, 1)
@@ -17527,7 +17527,7 @@ shaded = true
 script = ExtResource("24_x")
 source = NodePath("../HideoutKeypad")
 digit = 0
-template = "M
+template = "E
 1:  %s"
 
 [node name="ChalkM2" type="Label3D" parent="Puzzles" node_paths=PackedStringArray("source")]
@@ -17541,7 +17541,7 @@ shaded = true
 script = ExtResource("24_x")
 source = NodePath("../HideoutKeypad")
 digit = 1
-template = "M
+template = "E
 2:  %s"
 
 [node name="ChalkM3" type="Label3D" parent="Puzzles" node_paths=PackedStringArray("source")]
@@ -17555,7 +17555,7 @@ shaded = true
 script = ExtResource("24_x")
 source = NodePath("../HideoutKeypad")
 digit = 2
-template = "M
+template = "E
 3:  %s"
 
 [node name="ChalkM4" type="Label3D" parent="Puzzles" node_paths=PackedStringArray("source")]
@@ -17569,7 +17569,7 @@ shaded = true
 script = ExtResource("24_x")
 source = NodePath("../HideoutKeypad")
 digit = 3
-template = "M
+template = "E
 4:  %s"
 
 [node name="HideoutBedroll" type="MeshInstance3D" parent="Underground"]
@@ -17612,7 +17612,7 @@ modulate = Color(0.85, 0.87, 0.9, 1)
 outline_size = 0
 shaded = true
 
-[node name="MateoNote" parent="Lore" instance=ExtResource("20_x")]
+[node name="EthanNote" parent="Lore" instance=ExtResource("20_x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.6, -8.95, -45.7)
 entry = ExtResource("749_x")
 
@@ -18877,10 +18877,10 @@ mesh = ExtResource("755_x")
 cast_shadow = 0
 surface_material_override/0 = SubResource("StandardMaterial3D_97")
 
-[node name="LighterMateo" parent="Underground" instance=ExtResource("763_x")]
+[node name="LighterEthan" parent="Underground" instance=ExtResource("763_x")]
 transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 27.3, -8.99, -45.55)
 
-[node name="UsbMateo" parent="Underground" instance=ExtResource("764_x")]
+[node name="UsbEthan" parent="Underground" instance=ExtResource("764_x")]
 transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, 27.95, -8.995, -45.6)
 
 [node name="WheelA" parent="Underground" instance=ExtResource("765_x")]

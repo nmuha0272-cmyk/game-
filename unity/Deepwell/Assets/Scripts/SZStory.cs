@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // What the team says to each other on the way through Chapter 1 (the same
-// talks as scripts/chapters/narrative_trigger.gd in Godot). It's about Mateo,
+// talks as scripts/chapters/narrative_trigger.gd in Godot). It's about Ethan,
 // Eli's older twin, who went in two weeks ago. One line at a time, each long
 // enough to read. Every player's computer plays it for itself.
 namespace Deepwell
@@ -23,13 +23,13 @@ namespace Deepwell
         static readonly Said[] Porch =
         {
             new Said("COLE", "Stay close, all of you. This place takes things from people.", 4.5f),
-            new Said("ELI", "It already took Mateo.", 3.5f),
+            new Said("ELI", "It already took Ethan.", 3.5f),
             new Said("COLE", "Then we take him back.", 3.5f),
         };
         static readonly Said[] Stairwell =
         {
             new Said("COLE", "Flashlights drain faster down here. Watch your battery, kid.", 4.5f),
-            new Said("ELI", "There's chalk on the wall. An M... that's how Mateo signs everything.", 5f),
+            new Said("ELI", "There's chalk on the wall. An E... that's how Ethan signs everything.", 5f),
             new Said("ELI", "And a number next to it. He's leaving me a trail.", 4.5f),
             new Said("COLE", "Then remember every number you see.", 4f),
         };
@@ -38,20 +38,20 @@ namespace Deepwell
             new Said("ELI", "AHH! My leg - something's got my leg!", 3f),
             new Said("COLE", "It's bed wire. Hold still... got it. Can you walk?", 4f),
             new Said("ELI", "I can walk. Look at the wire. Somebody set this up to catch something.", 5f),
-            new Said("ELI", "Mateo. He was hiding in here.", 4f),
+            new Said("ELI", "Ethan. He was hiding in here.", 4f),
         };
         static readonly Said[] Elevator =
         {
             new Said("ELI", "Cole. That thing back there... it looked right at me. Like it knew me.", 5f),
             new Said("COLE", "It's been down here a long time. Don't look at it for long.", 4.5f),
-            new Said("COLE", "Eli. I saw your name in the personnel files. Yours and Mateo's.", 5f),
+            new Said("COLE", "Eli. I saw your name in the personnel files. Yours and Ethan's.", 5f),
             new Said("ELI", "We were five when this place closed. Why would they have a file on us?", 5f),
             new Said("NORA", "There's a stamp on it. VIGIL. My informant said they never stopped watching.", 5f),
-            new Said("ELI", "So they knew Mateo was coming. And they let him walk right in.", 5f),
+            new Said("ELI", "So they knew Ethan was coming. And they let him walk right in.", 5f),
         };
         static readonly Said[] Lab =
         {
-            new Said("ELI", "You used to work here. You knew what was down here when Mateo went missing.", 5f),
+            new Said("ELI", "You used to work here. You knew what was down here when Ethan went missing.", 5f),
             new Said("COLE", "I knew. I should have told you the day he left.", 4.5f),
             new Said("ELI", "Why didn't you?", 3f),
             new Said("COLE", "Because you'd have come alone. Just like he did.", 4.5f),

@@ -65,7 +65,7 @@ func _trigger() -> void:
 func _mentor_intro() -> void:
 	_talk([
 		["Cole", "Stay close, all of you. This place takes things from people.", 4.5],
-		["Eli", "It already took Mateo.", 3.5],
+		["Eli", "It already took Ethan.", 3.5],
 		["Cole", "Then we take him back.", 3.5],
 	])
 
@@ -73,7 +73,7 @@ func _mentor_intro() -> void:
 func _mentor_stairwell() -> void:
 	_talk([
 		["Cole", "Flashlights drain faster down here. Watch your battery, kid.", 4.5],
-		["Eli", "There's chalk on the wall. An M... that's how Mateo signs everything.", 5.0],
+		["Eli", "There's chalk on the wall. An E... that's how Ethan signs everything.", 5.0],
 		["Eli", "And a number next to it. He's leaving me a trail.", 4.5],
 		["Cole", "Then remember every number you see.", 4.0],
 	])
@@ -89,7 +89,7 @@ func _eli_leg_injury() -> void:
 		["Eli", "AHH! My leg - something's got my leg!", 3.0],
 		["Cole", "It's bed wire. Hold still... got it. Can you walk?", 4.0],
 		["Eli", "I can walk. Look at the wire. Somebody set this up to catch something.", 5.0],
-		["Eli", "Mateo. He was hiding in here.", 4.0],
+		["Eli", "Ethan. He was hiding in here.", 4.0],
 	])
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.1, 0.1)
@@ -115,16 +115,16 @@ func _eli_rescue() -> void:
 
 func _vigil_surveillance() -> void:
 	_talk([
-		["Cole", "Eli. I saw your name in the personnel files. Yours and Mateo's.", 5.0],
+		["Cole", "Eli. I saw your name in the personnel files. Yours and Ethan's.", 5.0],
 		["Eli", "We were five when this place closed. Why would they have a file on us?", 5.0],
 		["Nora", "There's a stamp on it. VIGIL. My informant said they never stopped watching.", 5.0],
-		["Eli", "So they knew Mateo was coming. And they let him walk right in.", 5.0],
+		["Eli", "So they knew Ethan was coming. And they let him walk right in.", 5.0],
 	])
 
 
 func _eli_cole_promise() -> void:
 	_talk([
-		["Eli", "You used to work here. You knew what was down here when Mateo went missing.", 5.0],
+		["Eli", "You used to work here. You knew what was down here when Ethan went missing.", 5.0],
 		["Cole", "I knew. I should have told you the day he left.", 4.5],
 		["Eli", "Why didn't you?", 3.0],
 		["Cole", "Because you'd have come alone. Just like he did.", 4.5],

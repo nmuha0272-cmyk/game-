@@ -70,9 +70,9 @@ const RADIO_NOISE := 16.0
 
 
 const PHONE_MESSAGES := [
-	"MATEO, 14 days ago: \"stopped for gas. almost there. dont worry about me little bro\"",
+	"ETHAN, 14 days ago: \"stopped for gas. almost there. dont worry about me little bro\"",
 	"YOU, 13 days ago: \"where are you??\"  (not delivered)",
-	"YOU, 9 days ago: \"Mateo answer me.\"  (not delivered)",
+	"YOU, 9 days ago: \"Ethan answer me.\"  (not delivered)",
 	"No service. 9% battery. The clock says 3:17. It has said 3:17 since you got here.",
 ]
 
@@ -84,7 +84,7 @@ static func _read_phone(player: Player) -> void:
 	player.set_meta("phone_page", page + 1)
 	if player.global_position.y < -4.0 and page >= 2 and not player.get_meta("phone_scare", false):
 		player.set_meta("phone_scare", true)
-		player.inventory.server_tell("1 NEW MESSAGE.  MATEO, now: \"dont turn around\"")
+		player.inventory.server_tell("1 NEW MESSAGE.  ETHAN, now: \"dont turn around\"")
 		return
 	player.inventory.server_tell(PHONE_MESSAGES[page % PHONE_MESSAGES.size()])
 

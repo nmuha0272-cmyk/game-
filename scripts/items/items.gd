@@ -72,12 +72,12 @@ const INFO := {
 	"eli_phone": {
 		"name": "Eli's Phone", "shape": "box", "size": Vector3(0.076, 0.009, 0.152),
 		"color": Color(0.05, 0.06, 0.09), "model": "res://assets/models/phone/eli_phone.glb", "model_turn": Vector3(55, 0, 0),
-		"hint": "Click to read Mateo's last messages. No service out here.",
+		"hint": "Click to read Ethan's last messages. No service out here.",
 	},
 	"dog_tags": {
 		"name": "Dog Tags", "shape": "box", "size": Vector3(0.05, 0.004, 0.03),
 		"color": Color(0.65, 0.65, 0.58), "shiny": true,
-		"hint": "Mateo's dog tags. Eli's older twin left them behind the day he went missing.",
+		"hint": "Ethan's dog tags. Eli's older twin left them behind the day he went missing.",
 	},
 	"flashlight": {
 		"name": "Flashlight", "shape": "cylinder", "size": Vector3(0.035, 0.24, 0),

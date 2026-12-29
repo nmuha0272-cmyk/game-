@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_entry")
 id = "personal_son_volunteer_id"
-title = "Mateo's Army Reserve ID"
+title = "Ethan's Army Reserve ID"
 type = 3
-text = "U.S. ARMY RESERVE\nREYES, MATEO\n\nThe card is bent, like it was used to work a lock open. The photo could be Eli, except for the scar through the eyebrow.\n\nOn the back, in fresh pen:\nLOST MY LIGHT HERE. FOLLOW THE CHALK. - M"
+text = "U.S. ARMY RESERVE\nREYES, ETHAN\n\nThe card is bent, like it was used to work a lock open. The photo could be Eli, except for the scar through the eyebrow.\n\nOn the back, in fresh pen:\nLOST MY LIGHT HERE. FOLLOW THE CHALK. - E"
 owner_character = 0
-voice_line = "That's Mateo's. He was standing right here. Two weeks ago he was standing right here."
+voice_line = "That's Ethan's. He was standing right here. Two weeks ago he was standing right here."

@@ -7,3 +7,5 @@
   licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Changes: split into
   separate items, resized, and a green keycard made from the blue one.
 - Made with Godot Engine.
+
+- Eli's voice: made with ElevenLabs (voice "Jeremy")

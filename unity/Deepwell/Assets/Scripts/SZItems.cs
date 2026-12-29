@@ -357,9 +357,9 @@ namespace Deepwell
             if (hotkey >= 0 && hotkey < Hotkeys.Length) Hotkeys[hotkey] = item;
         }
 
-        // Eli's phone, with Mateo's last messages on it.
+        // Eli's phone, with Ethan's last messages on it.
         public void GivePhone() =>
-            Add(new ItemData { id = "eli_phone", name = "Eli's Phone", hint = "Read Mateo's last messages.", color = new[] { 0.05f, 0.06f, 0.09f, 1f } });
+            Add(new ItemData { id = "eli_phone", name = "Eli's Phone", hint = "Read Ethan's last messages.", color = new[] { 0.05f, 0.06f, 0.09f, 1f } });
 
         // Eli and Cole start with the pistol from the trunk, and a box of bullets.
         public void GiveStartingPistol()

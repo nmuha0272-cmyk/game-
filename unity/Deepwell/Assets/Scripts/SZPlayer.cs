@@ -326,9 +326,9 @@ namespace Deepwell
         bool _phoneScare;
         static readonly string[] PhoneMessages =
         {
-            "MATEO, 14 days ago: \"stopped for gas. almost there. dont worry about me little bro\"",
+            "ETHAN, 14 days ago: \"stopped for gas. almost there. dont worry about me little bro\"",
             "YOU, 13 days ago: \"where are you??\"  (not delivered)",
-            "YOU, 9 days ago: \"Mateo answer me.\"  (not delivered)",
+            "YOU, 9 days ago: \"Ethan answer me.\"  (not delivered)",
             "No service. 9% battery. The clock says 3:17. It has said 3:17 since you got here.",
         };
 
@@ -341,7 +341,7 @@ namespace Deepwell
             if (transform.position.y < -4f && page >= 2 && !_phoneScare)
             {
                 _phoneScare = true;
-                SZGame.Instance.Say("1 NEW MESSAGE.  MATEO, now: \"dont turn around\"", 4f);
+                SZGame.Instance.Say("1 NEW MESSAGE.  ETHAN, now: \"dont turn around\"", 4f);
                 return;
             }
             SZGame.Instance.Say(PhoneMessages[page % PhoneMessages.Length], 4f);
