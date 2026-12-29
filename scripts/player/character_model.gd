@@ -28,7 +28,9 @@ const FLY_TARGETS: Array[String] = []
 ## Newer models made by Nasir, used instead of the ones above when listed here
 ## and the file is there, e.g. Characters.Id.SON: {"path": "res://...glb"}.
 ## (Eli's new model is waiting for its paint, so Eli uses eli.glb for now.)
-const NEW_MODELS := {}
+const NEW_MODELS := {
+	Characters.Id.JOURNALIST: {"path": "res://assets/models/nora/megane.glb"},
+}
 ## The rigged models are this tall (in their own units).
 const RIGGED_MODEL_HEIGHT := 0.98
 

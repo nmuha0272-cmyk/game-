@@ -61,6 +61,8 @@ const VOICE_PATH := "res://assets/audio/voice/%s.%s"
 ## The team's real models (file names kept as they are) and how tall each
 ## person is, same as scripts/player/character_model.gd.
 const MODEL_FILES := {"eli": ["eli", 1.78], "cole": ["frank", 1.9], "nora": ["journalist", 1.68], "walter": ["engineer", 1.75]}
+## A newer model with a skeleton, used instead when the file is there.
+const NEW_MODEL_FILES := {"nora": "res://assets/models/nora/megane.glb"}
 const RIGGED_MODEL_HEIGHT := 0.98
 
 const COLOR_TEXT := Color("d9d3c1")
@@ -2276,6 +2278,8 @@ func _build_character(id: String) -> void:
 	var model: Node3D = null
 
 	var model_path := MODEL_PATH % MODEL_FILES[id][0]
+	if NEW_MODEL_FILES.has(id) and ResourceLoader.exists(NEW_MODEL_FILES[id]):
+		model_path = NEW_MODEL_FILES[id]
 	var rig: HumanRig = null
 	if ResourceLoader.exists(model_path):
 		model = load(model_path).instantiate()

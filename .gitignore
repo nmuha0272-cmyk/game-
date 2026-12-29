@@ -36,3 +36,5 @@ __pycache__/
 # Without them: our own drawn handprint and simple cabinets.
 /assets/textures/hands_dl/
 /assets/models/cabinets/
+# Nora's new model someone sent us (license not known yet). Without it: journalist.glb.
+/assets/models/nora/

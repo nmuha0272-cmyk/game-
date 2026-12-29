@@ -38,6 +38,7 @@ func set_pose(phase: float, amount: float, crouch: float, look: float, breath: f
 	_turn("RightLeg", SIDE, lift_r * (30.0 + 35.0 * run) * walk + 110.0 * crouch)
 	_turn("LeftFoot", SIDE, -lift_l * 15.0 * walk - 40.0 * crouch)
 	_turn("RightFoot", SIDE, -lift_r * 15.0 * walk - 40.0 * crouch)
+	_stand_on_floor()
 	# Arms come down from the T-pose, then swing against the legs.
 	_turn("LeftShoulder", ROLL, -6.0)
 	_turn("RightShoulder", ROLL, 6.0)
@@ -50,6 +51,17 @@ func set_pose(phase: float, amount: float, crouch: float, look: float, breath: f
 	_turn("RightForeArm", SIDE, -12.0 - 35.0 * run - maxf(0.0, -s) * 15.0 * walk)
 	if not is_zero_approx(glance) or acting > 0.0:
 		_acting(glance, acting)
+
+
+## Lowers the body until the lowest foot touches the floor, however long the legs are.
+func _stand_on_floor() -> void:
+	if not _bones.has("LeftFoot") or not _bones.has("RightFoot"):
+		return
+	var left: int = _bones["LeftFoot"]
+	var right: int = _bones["RightFoot"]
+	var standing := minf(_sk.get_bone_global_rest(left).origin.y, _sk.get_bone_global_rest(right).origin.y)
+	var now := minf(_sk.get_bone_global_pose(left).origin.y, _sk.get_bone_global_pose(right).origin.y)
+	_drop((now - standing) * _sk.scale.y)
 
 
 ## Cutscene acting: everyone turns their head and shoulders toward whoever

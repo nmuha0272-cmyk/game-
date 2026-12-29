@@ -18,3 +18,4 @@
 - Phone, flashlight and footstep sound effects: "Rupert Spore"
 - Morgue table with body bag ("Surgical medical table"): maker not known yet
 - Filing cabinets (repainted) and four bloody handprint pictures (darkened): makers not known yet
+- Nora's model "Mégane" (made with Reallusion Character Creator; painted by us from its helper pictures): maker not known yet
