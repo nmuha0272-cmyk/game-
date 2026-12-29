@@ -58,7 +58,7 @@ navmesh=sc.sub("NavigationMesh", geometry_parsed_geometry_type="1", geometry_sou
 sc.node("Chapter1","Node3D",script=ER(S_CHAPTER))
 sc.node("WorldEnvironment","WorldEnvironment",".",environment=SR(env))
 sc.node("OpeningDialogue","Node",".",script=ER(S_DIALOGUE))
-sc.node("Moon","DirectionalLight3D",".",transform=xform((0,20,0),30,-35),light_color=col(0.55,0.65,0.9),light_energy="0.5",shadow_enabled="true",directional_shadow_max_distance="70.0",script=ER(sc.ext("Script","res://scripts/environment/moon_above_ground.gd")))
+sc.node("Moon","DirectionalLight3D",".",transform=xform((0,20,0),30,-35),light_color=col(0.45,0.62,1.0),light_energy="0.75",shadow_enabled="true",directional_shadow_max_distance="70.0",script=ER(sc.ext("Script","res://scripts/environment/moon_above_ground.gd")))
 for g in ["Exterior","Station","Underground","Puzzles","Lore","Lights","Sound","Triggers","Checkpoints","ItemSpawnPoints","Monsters"]:
     sc.node(g,"Node3D",".")
 
@@ -256,7 +256,11 @@ for n,c,sz,mt in [("StationExterior",(0,0,0),(50,10,30),ROAD),("Gate",(0,0,8),(8
                   ("ElevatorShaft",(-35,1,-85),(6,10,6),CONC),("FuseBox1",(-40,1,-80),(3,3,2),METAL),("FuseBox2",(-20,1,-85),(3,3,2),METAL),
                   ("DualKeyConsole",(-50,1,-90),(8,4,2),DWOOD),("ElevatorPanel",(-55,1,-95),(6,3,2),DWOOD),("HeightChart",(-35,2,-75),(2,15,1),DWOOD)]:
     B(n,E+"/NewBuildingDraft",c,sz,mt,collide=False)
-BX("Road",E,-22,22,0,0.02,36,42,ROAD,collide=False)
+DIRT=SR(sc.sub("StandardMaterial3D",albedo_texture=ER(sc.ext("Texture2D","res://assets/textures/gate/dirt.png")),roughness_texture=ER(sc.ext("Texture2D","res://assets/textures/gate/dirt_r.png")),
+    normal_enabled="true",normal_texture=ER(sc.ext("Texture2D","res://assets/textures/ground_normal.jpg")),metallic_specular="0.6",uv1_scale=v3(1,7,1)))
+# A dirt road through the forest, and the track from it up to the gate.
+mi("Road",E,(0,0.02,39),mesh("PlaneMesh",size="Vector2(6, 44)"),DIRT,yaw=90,shadow=False)
+mi("GateTrack",E,(0,0.026,29.6),mesh("PlaneMesh",size="Vector2(5, 15)"),DIRT,shadow=False)
 # Invisible walls where the forest gets too thick to walk through.
 sc.node("ForestEdge","StaticBody3D",E)
 for n,(x1,x2,z1,z2) in {"West":(-23,-22,-1,51),"East":(22,23,-1,51),"South":(-23,23,50,51),"NW":(-23,-15,-1,0),"NE":(15,23,-1,0)}.items():
@@ -280,19 +284,25 @@ while len(trees)<520:
     if blocked(x,z) or (not near and random.random()<0.6): continue
     if any((x-tx)**2+(z-tz)**2<5.0 for tx,tz,_,_ in trees): continue
     trees.append((x,z,random.uniform(0.75,1.5),random.uniform(0,math.tau)))
-parts=[("Trunks",mesh("CylinderMesh",top_radius="0.12",bottom_radius="0.25",height="4.0",radial_segments="6",rings="1"),BARK,2.0),
-       ("NeedlesLow",mesh("CylinderMesh",top_radius="0.0",bottom_radius="2.3",height="3.2",radial_segments="8",rings="1"),NEEDLES,3.4),
-       ("NeedlesMid",mesh("CylinderMesh",top_radius="0.0",bottom_radius="1.8",height="2.8",radial_segments="8",rings="1"),NEEDLES,5.0),
-       ("NeedlesTop",mesh("CylinderMesh",top_radius="0.0",bottom_radius="1.2",height="2.4",radial_segments="7",rings="1"),NEEDLES,6.6)]
-sc.node("Forest","Node3D",E)
-for name,m,mat,h in parts:
-    buf=[]
-    for x,z,sz,rot in trees:
-        c,sn=math.cos(rot)*sz,math.sin(rot)*sz
-        buf+= [c,0,sn,x, 0,sz,0,h*sz, -sn,0,c,z]
-    mm=sc.sub("MultiMesh", transform_format="1", instance_count=str(len(trees)), mesh=m,
-              buffer="PackedFloat32Array("+", ".join(f"{v:.3f}" for v in buf)+")")
-    sc.node(name,"MultiMeshInstance3D",E+"/Forest",multimesh=SR(mm),material_override=mat)
+floats=lambda rows: "PackedFloat32Array("+", ".join(f"{v:.3f}" for r in rows for v in r)+")"
+# A few big ones stand between the road and the fence, on both sides of the way to the gate.
+near=[]
+while len(near)<30:
+    x=random.choice((-1,1))*random.uniform(6.2,21.5); z=random.choice((random.uniform(24.2,33.2),random.uniform(44.5,49.5)))
+    if (z<34 and 9.5<x<19 and z>27.5) or (z>44 and abs(x)<8): continue   # (the old car; where the team stands)
+    if any((x-tx)**2+(z-tz)**2<7.0 for tx,tz,_,_ in near): continue
+    near.append((x,z,random.uniform(0.7,1.05),random.uniform(0,math.tau)))
+tufts=[]
+while len(tufts)<750:
+    x=random.uniform(-22,22); z=random.uniform(22.4,49.5)
+    if 35.8<z<42.2 or (abs(x)<2.7 and z<37): continue
+    tufts.append((x,z,random.uniform(0.6,1.4),random.uniform(0,math.tau)))
+sc.node("Forest","Node3D",E,script=ER(SC("res://scripts/environment/pine_forest.gd")),places=floats(trees),solid_places=floats(near),grass=floats(tufts))
+sc.node("OldCar","StaticBody3D",E,transform=xform((14.2,0,31.2),62,0,1.5),script=ER(SC("res://scripts/environment/old_car.gd")))
+# A lamp on a bent arm over the gate, so you can read the sign.
+BX("GateLampPole",E,1.95,2.05,0,3.5,22.1,22.2,METAL,collide=False); B("GateLampArm",E,(1.1,3.5,22.5),(1.9,0.05,0.05),METAL,collide=False,yaw=22)
+light("GateLamp","Lights",(0.3,3.3,22.95),color=(1,0.8,0.52),energy=1.5,rng=6.5,flicker=0.35,fixture="bulb")
+sc.node("GateFog","FogVolume",E,transform=xform((0,2.5,36)),size=v3(70,8,36),material=SR(sc.sub("FogMaterial",density="0.03",albedo=col(0.55,0.68,0.85),height_falloff="0.25",edge_fade="0.3")))
 
 # A concrete path from the gate to the door, and telephone poles by the road.
 BX("Path",E,-1.2,1.2,0,0.02,0.3,21.8,FLOOR,collide=False)
@@ -356,8 +366,6 @@ for k,x in enumerate([-0.25,0.25]):
     tbox(f"TrunkPistol{k}",(0.05,0.035,0.2),(x,1.09,2.1),BLACK)
 light("TeamCarDome","Lights",(-3.3,1.3,38.0),color=(1,0.85,0.6),energy=0.25,rng=2.5,shadow=False,fixture=None)
 # sign
-BX("SignBoard",E,-5.2,-2.8,1.2,2.2,22.1,22.14,RUST)
-label("SignText",E,(-4,1.7,22.16),0,"PROPERTY OF U.S. GOVERNMENT\nNO TRESPASSING\nBlackwater Weather Station",size=0.0035,font=36,color=(0.85,0.8,0.7),outline="0")
 inst("drag","DragMarks","Lore",(0.6,0,26.5),8)
 # yard
 for n,(x1,x2,z1,z2) in {"ShedN":(8.5,11.5,10.5,10.65),"ShedS":(8.5,11.5,13.35,13.5),"ShedE":(11.35,11.5,10.5,13.5),
@@ -384,6 +392,12 @@ sc.node("Gate","AnimatableBody3D","Puzzles",node_paths=["sound"],transform=xform
 gsh=sc.sub("BoxShape3D", size=v3(3.1,2.6,0.12)); gmesh=sc.sub("BoxMesh", size=v3(3.1,2.6,0.08))
 sc.node("CollisionShape3D","CollisionShape3D","Puzzles/Gate",transform=xform((0,1.3,0)),shape=SR(gsh))
 sc.node("Mesh","MeshInstance3D","Puzzles/Gate",transform=xform((0,1.3,0)),mesh=SR(gmesh),**{"surface_material_override/0":FENCE})
+for n,pos,h,roll in [("FrameL",(-1.5,1.35,0),2.6,0),("FrameR",(1.5,1.35,0),2.6,0),("FrameM",(0.02,1.35,0),2.6,0),("FrameTop",(0,2.62,0),3.05,90),("FrameMid",(0,1.42,0),3.05,90),("FrameLow",(0,0.12,0),3.05,90),
+                     ("BraceL",(-0.75,0.77,0),1.95,-49),("BraceR",(0.75,0.77,0),1.95,49)]:
+    mi(n,"Puzzles/Gate",pos,mesh("CylinderMesh",top_radius="0.03",bottom_radius="0.03",height=str(h),radial_segments="8",rings="1"),RUST,roll=roll)
+mi("SignBack","Puzzles/Gate",(-0.08,1.82,0.075),mesh("BoxMesh",size=v3(1.92,1.11,0.02)),RUST,roll=-2)
+mi("Sign","Puzzles/Gate",(-0.08,1.82,0.088),mesh("QuadMesh",size="Vector2(1.9, 1.09)"),SR(sc.sub("StandardMaterial3D",albedo_color=col(0.7,0.7,0.7),albedo_texture=ER(sc.ext("Texture2D","res://assets/textures/gate/sign.png")),roughness="0.75")),roll=-2,shadow=False)
+mi("Lock","Puzzles/Gate",(0.04,1.1,0.08),mesh("BoxMesh",size=v3(0.11,0.14,0.05)),TC_CHROME)
 sc.node("Sound","AudioStreamPlayer3D","Puzzles/Gate",stream=ER(CREAKDOOR),pitch_scale="0.6",unit_size="6.0")
 inst("hold","GateLift","Puzzles",(-2.25,1.0,22.14),0,required_character="3",prompt_text=S("Lift the gate and hold it up (the others crawl under)"))
 inst("clamp","GateJam","Puzzles",(2.25,1.0,21.86),180,np=["requires"],requires=NP("../GateLift"),requires_message=S("Someone has to lift the gate first."),prompt_text=S("Gate clamp"))
@@ -1182,7 +1196,16 @@ label("AirlockSign",U,(46.05,-6.7,-66),90,"DECONTAMINATION AIRLOCK\nPRESS THE BU
 sc.node("GasCloud","FogVolume","Lights",transform=xform((57.5,-7.65,-66)),size=v3(11,2.7,2),material=SR(sc.sub("FogMaterial", density="2.5", albedo=col(0.45,0.75,0.2), emission=col(0.05,0.12,0.02))))
 area("LabGas","Triggers",(57.5,-7.65,-66),(11,2.7,2),S_GAS,np=["cleared_by","cloud"],cleared_by=NP("../../Puzzles/FanGate"),cloud=NP("../../Lights/GasCloud"),seconds_until_downed="3.5")
 inst("lever","FanLever","Puzzles",(63.6,-7.7,-65.05),180,one_way="true",prompt_text=S("Pull the ventilation lever"))
-gate("FanGate","Puzzles",["../FanLever"],[],msg="The fans roar to life. The gas clears out of the corridor.")
+gate("FanGate","Puzzles",["../FanLever"],["../ComputerDoor"],msg="The fans roar to life. The gas clears out of the corridor... and halfway down it, a door unlocks.")
+# --- the computer room (optional): its door opens when the fans come on. Everything in it
+# is dead until someone walks in (computer_room.gd).
+for n,c,sz in [("ComputerDoorSlot",(57,-7.475,-64.2),(2,3.05,1.7)),("ComputerRoom",(57,-7.425,-57),(6.8,3.15,13))]:
+    B(n,R,c,sz,ROCK,collide=False,op=2)
+inst("door","ComputerDoor","Puzzles",(56,-9,-64.5),0,puzzle_controlled="true")
+label("ComputerSign",U,(55.3,-7.2,-65.03),180,"COMPUTER ROOM\nALL MACHINES OFF BY ORDER",size=0.0028,font=32,color=(0.85,0.8,0.6))
+sc.node("ComputerRoom","Node3D",U,transform=xform((57,-9,-57.4),180),script=ER(SC("res://scripts/environment/computer_room.gd")))
+inst("lfile","MainframeLog","Lore",(57.9,-8.95,-61.2),25,entry=ER(LORE("file_mainframe_log")))
+item("battery",(55.6,-8.85,-53.2)); item("medkit",(58.6,-8.85,-52.9))
 label("GasSign",U,(51.0,-6.85,-66.99),0,"TOXIC GAS - DO NOT ENTER WITHOUT A MASK\nMasks: station INFIRMARY. Fan lever: far end.",size=0.0028,font=32,color=(1,0.85,0.2))
 
 # ============================================================ MORE PUZZLES, SCARES, DETAIL AND STORY

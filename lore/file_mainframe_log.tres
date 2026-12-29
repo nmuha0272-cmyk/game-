@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreEntry" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_entry"]
+
+[resource]
+script = ExtResource("1_entry")
+id = "file_mainframe_log"
+title = "Computer Room Night Log"
+type = 0
+text = "COMPUTER ROOM - NIGHT LOG\n\n02:10  All machines OFF, as ordered. I pulled the main plug myself.\n\n02:14  Tape drive 3 is turning.\n\n02:15  I am holding the plug in my hand.\n\n02:31  It prints one line, over and over. A name. Nobody called Eli works here.\n\n02:40  The camera on the wall follows me when I walk. I stopped walking."
+owner_character = -1
+voice_line = ""
