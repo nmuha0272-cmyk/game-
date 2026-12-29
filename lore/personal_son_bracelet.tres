@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_entry")
 id = "personal_son_bracelet"
-title = "Intake Bracelet - Volunteer 14"
+title = "Intake Bracelet - REYES, M."
 type = 3
-text = "A plastic intake bracelet, the kind they use at processing, but adult-sized:\nVOLUNTEER 14 — PROJECT BASTION — DO NOT AUTOPSY — TRANSFER TO LEVEL D\n\nDo not autopsy. Because they weren't dead."
+text = "A plastic intake bracelet, the kind they use at processing:\nREYES, M. - PROJECT VIGIL - DO NOT AUTOPSY - TRANSFER TO LEVEL B\n\nEverything else in this room is covered in sixteen years of dust. The bracelet is brand new."
 owner_character = 0
-voice_line = "Fourteen. Dad's number. 'Do not autopsy'... he wasn't dead. He was moved. He's DOWN there."
+voice_line = "'Do not autopsy.' Because he's not dead. Somebody's still working here. They took him DOWN."

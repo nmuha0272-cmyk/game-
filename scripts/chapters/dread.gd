@@ -83,6 +83,9 @@ func _update_fear(delta: float, live: bool) -> void:
 	var target := 0.0
 	if live:
 		for m: Node in get_tree().get_nodes_in_group("monsters"):
+			# Your heart doesn't warn you when he is sneaking up on you.
+			if m is Monster and (m as Monster).state == Monster.State.STALK:
+				continue
 			if m is Node3D and m.visible:
 				var d := (m as Node3D).global_position.distance_to(_player.global_position)
 				target = maxf(target, 1.0 - clampf(d / HEART_RANGE, 0.0, 1.0))

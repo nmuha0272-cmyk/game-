@@ -58,7 +58,7 @@ navmesh=sc.sub("NavigationMesh", geometry_parsed_geometry_type="1", geometry_sou
 sc.node("Chapter1","Node3D",script=ER(S_CHAPTER))
 sc.node("WorldEnvironment","WorldEnvironment",".",environment=SR(env))
 sc.node("OpeningDialogue","Node",".",script=ER(S_DIALOGUE))
-sc.node("Moon","DirectionalLight3D",".",transform=xform((0,20,0),30,-35),light_color=col(0.55,0.65,0.9),light_energy="0.5",shadow_enabled="true",directional_shadow_max_distance="70.0")
+sc.node("Moon","DirectionalLight3D",".",transform=xform((0,20,0),30,-35),light_color=col(0.55,0.65,0.9),light_energy="0.5",shadow_enabled="true",directional_shadow_max_distance="70.0",script=ER(sc.ext("Script","res://scripts/environment/moon_above_ground.gd")))
 for g in ["Exterior","Station","Underground","Puzzles","Lore","Lights","Sound","Triggers","Checkpoints","ItemSpawnPoints","Monsters"]:
     sc.node(g,"Node3D",".")
 
@@ -135,8 +135,9 @@ def item(iid,pos,lore=""):
     props=dict(transform=xform(pos),script=ER(S_IPOINT),item_id=S(iid))
     if lore: props["lore_id"]=S(lore)
     sc.node(n,"Marker3D","ItemSpawnPoints",**props)
-def label(name,parent,pos,yaw,text,size=0.004,font=32,color=(0.85,0.85,0.75),outline="4"):
-    sc.node(name,"Label3D",parent,transform=xform(pos,yaw),pixel_size=str(size),text=S(text),font_size=str(font),modulate=col(*color),outline_size=outline)
+def label(name,parent,pos,yaw,text,size=0.004,font=32,color=(0.85,0.85,0.75),outline="4",lit=True):
+    """Painted text: you need light to read it (lit=False: it glows by itself)."""
+    sc.node(name,"Label3D",parent,transform=xform(pos,yaw),pixel_size=str(size),text=S(text),font_size=str(font),modulate=col(*color),outline_size=outline,shaded="true" if lit else "false")
 def gate(name,parent,inputs,outputs,mode=0,latch=True,msg=""):
     sc.node(name,"Node",parent,node_paths=["inputs","outputs"],script=ER(S_GATE),
             inputs="["+", ".join(NP(i) for i in inputs)+"]",outputs="["+", ".join(NP(o) for o in outputs)+"]",
@@ -1660,6 +1661,80 @@ inst("lpersonal","FriendsCamera","Lore",(9.65,-3.95,-25.7),200,entry=ER(LORE("pe
 
 # pack upgrades: a pouch out by the informant's car, a backpack on the stairwell landing
 item("pouch",(-6.8,0.2,41)); item("backpack",(7.6,-3.8,-24))
+
+# ============================================================ MATEO'S TRAIL (optional puzzle + hidden room)
+# Eli's older twin came through here two weeks ago and left a chalk M with a
+# number at four places on the way down. Together they open the keypad in the
+# dorm's back room, where he hid: supplies, and his last note.
+for n,c,sz in [("HideoutDoorSlot",(27.6,-7.475,-47.9),(2,3.05,0.9)),("Hideout",(27.6,-7.65,-46.3),(2.8,2.7,2.6))]:
+    B(n,R,c,sz,ROCK,collide=False,op=2)
+inst("door","HideoutDoor","Puzzles",(26.6,-9,-47.9),0,puzzle_controlled="true")
+inst("keypad","HideoutKeypad","Puzzles",(25.6,-7.6,-48.03),180)
+gate("HideoutGate","Puzzles",["../HideoutKeypad"],["../HideoutDoor"],msg="The door Mateo locked behind him opens.")
+CHALK=(0.85,0.87,0.9)
+label("HideoutChalk",U,(25.6,-6.95,-48.02),180,"M  1 2 3 4\n(the chalk, little brother)",size=0.0028,font=36,color=CHALK,outline="0")
+for k,(pos,yaw) in enumerate([((9.96,-2.7,-27.3),-90),((4.05,-7.3,-39.2),90),((7.05,-7.7,-53.4),90),((19.8,-7.4,-55.96),0)]):
+    sc.node(f"ChalkM{k+1}","Label3D","Puzzles",node_paths=["source"],transform=xform(pos,yaw,0,[-4,3,-2,5][k]),pixel_size="0.006",text=S(""),font_size="48",
+            modulate=col(*CHALK),outline_size="0",shaded="true",script=ER(S_CODE),source=NP("../HideoutKeypad"),digit=str(k),template=S(f"M\n{k+1}:  %s"))
+# his camp
+mi("HideoutBedroll",U,(28.45,-8.94,-46.4),mesh("BoxMesh",size=v3(0.75,0.1,1.9)),SR(sc.sub("StandardMaterial3D",albedo_color=col(0.16,0.2,0.12),roughness="1.0")),shadow=False)
+mi("HideoutJacket",U,(28.45,-8.83,-45.75),mesh("BoxMesh",size=v3(0.42,0.13,0.32)),SR(sc.sub("StandardMaterial3D",albedo_color=col(0.24,0.27,0.17),roughness="1.0")),yaw=8)
+label("HideoutName",U,(28.45,-8.755,-45.75),0,"REYES",size=0.0022,font=32,color=(0.75,0.75,0.6),outline="0"); sc.nodes[-1][6]["transform"]=xform((28.45,-8.755,-45.75),8,-90)
+label("HideoutTally",U,(28.96,-7.5,-46.3),-90,"| | |\nDAY 3",size=0.005,font=40,color=CHALK,outline="0")
+label("HideoutWall",U,(27.6,-7.3,-45.03),180,"KEEP LOOKING\nBEHIND YOU",size=0.006,font=48,color=CHALK,outline="0")
+inst("lpersonal","MateoNote","Lore",(27.6,-8.95,-45.7),0,entry=ER(LORE("personal_son_mateo_hideout")))
+light("HideoutLantern","Lights",(26.6,-8.6,-45.5),color=(1,0.62,0.28),energy=0.7,rng=4,flicker=0.15,shadow=False,fixture=None)
+mi("HideoutLanternBody",U,(26.6,-8.85,-45.4),mesh("CylinderMesh",top_radius="0.06",bottom_radius="0.08",height="0.26",radial_segments="8",rings="1"),flat((1,0.6,0.25),glow=(1,0.55,0.2),glow_e=2.5),shadow=False)
+item("medkit",(26.8,-8.85,-46.4)); item("battery",(27.1,-8.85,-46.7)); item("flare",(26.8,-8.85,-47.0))
+
+# ============================================================ STAINS (blood, rust, grime: Decals on walls and floors)
+TEXD=lambda k: ER(sc.ext("Texture2D",f"res://assets/textures/decals/{k}.png"))
+random.seed(1999); STAINS=[0]
+def decal(tex,pos,w,h,side,spin=0):
+    """side: "floor", or the way the wall faces: "+x" "-x" "+z" "-z"."""
+    yaw,pitch=(spin,0) if side=="floor" else ({"+z":0,"+x":90,"-z":180,"-x":-90}[side],90)
+    STAINS[0]+=1
+    sc.node(f"Stain{STAINS[0]}","Decal","Stains",transform=xform(pos,yaw,pitch),size=v3(w,0.5,h),texture_albedo=TEXD(tex),
+            distance_fade_enabled="true",distance_fade_begin="18.0",distance_fade_length="6.0",upper_fade="0.05",lower_fade="0.05",cull_mask="1")
+sc.node("Stains","Node3D",".")
+# walls that every long room gets: rust running down from the pipes, damp, cracks
+def dirty_wall(side,fixed,a,b,step=3.2):
+    t=a+random.uniform(0.4,1.4)
+    while t<b-0.5:
+        kind=random.choice(["rust_streak","rust_streak","grime","grime","cracks"])
+        w=random.uniform(1.0,2.2)
+        y=-7.35 if kind=="rust_streak" else random.uniform(-8.4,-7.3)
+        decal(kind,(fixed,y,t) if side[1]=="x" else (t,y,fixed),w,2.1 if kind=="rust_streak" else w,side)
+        t+=step*random.uniform(0.7,1.4)
+for side,fixed,a,b in [("+x",7,-74,-46),("-x",11,-74,-46),("+z",-69,12,30),("-z",-67,12,30),("+x",4,-44,-36),("-z",-35.5,5,13),
+                       ("+z",-56,14,22),("-z",-48,19.6,22),("+x",30,-76,-60),("-x",46,-76,-60),("+z",-77,31,45),("+z",-67,50,64),("-z",-65,50,64),
+                       ("+x",64,-73,-59),("-z",-58,65,79),("+x",4,-85,-77),("-x",14,-85,-77),("+z",-86,5,13)]:
+    dirty_wall(side,fixed,a,b)
+for x,z,w in [(9,-49,2.4),(9.4,-57,2.0),(16,-68,2.0),(25,-68,1.8),(34,-70,3.2),(40,-66,3.0),(8,-40,2.8),(17,-52,2.6),(9,-81,3.4),(71,-66,3.2),(57,-66,1.9)]:
+    decal("grime",(x,-9,z),w,w,"floor",random.uniform(0,360))
+# blood: something dragged people toward the cell
+for k,z in enumerate([-64.6,-67.0,-69.4,-71.8,-74.2,-76.6]):
+    decal("blood_drag",(9.2+0.25*math.sin(k*1.7),-9,z),1.0,2.6,"floor",random.uniform(-7,7))
+for tex,pos,w,h,side,spin in [
+    ("blood_splat_b",(9.2,-9,-79.5),2.4,2.4,"floor",40),("blood_splat_a",(12.4,-9,-82),1.6,1.6,"floor",0),("blood_drip",(14,-7.7,-83.6),1.8,2.2,"-x",0),
+    ("blood_hand",(7.6,-7.7,-75),0.34,0.5,"+z",0),("blood_hand",(11,-7.6,-73.6),0.32,0.48,"-x",0),("blood_hand",(11,-7.95,-73.0),0.32,0.48,"-x",0),
+    ("blood_drip",(7,-7.6,-70.6),1.5,1.9,"+x",0),("blood_splat_a",(8.4,-9,-55.4),1.3,1.3,"floor",20),
+    ("blood_splat_b",(10.6,-9,-38.6),1.7,1.7,"floor",80),("blood_hand",(4,-7.8,-42.6),0.32,0.48,"+x",0),
+    ("blood_drip",(22.5,-7.6,-54.3),1.5,2.0,"-x",0),("blood_splat_a",(21,-8.29,-54.6),1.1,1.1,"floor",10),("blood_drag",(18.6,-9,-52.4),1.0,3.0,"floor",80),
+    ("blood_hand",(16.6,-7.8,-69),0.32,0.48,"+z",0),("blood_hand",(17.4,-7.85,-69),0.32,0.48,"+z",0),("blood_hand",(18.3,-8.1,-69),0.32,0.48,"+z",0),
+    ("blood_splat_b",(38,-9,-61),2.2,2.2,"floor",15),("blood_drag",(38,-9,-59.4),1.1,2.4,"floor",4),("blood_drip",(35.2,-7.4,-59),1.7,2.1,"-z",0),
+    ("blood_splat_a",(56,-9,-66.2),1.4,1.4,"floor",50),("blood_drip",(61,-7.6,-67),1.4,1.9,"+z",0),("blood_splat_b",(74,-9,-70),2.0,2.0,"floor",120),
+    ("blood_drip",(64,-7.6,-71.5),1.8,2.2,"+x",0)]:
+    decal(tex,pos,w,h,side,spin)
+# steel ribs along the tunnels, so they feel like real tunnels
+for k,z in enumerate([-47.6,-51.4,-57.2,-65.2,-69.8,-73.9]):
+    for x in (7.06,10.94): mi(f"RibT{k}_{'L' if x<9 else 'R'}",U,(x,-7.65,z),mesh("BoxMesh",size=v3(0.12,2.7,0.16)),METAL,shadow=False)
+    mi(f"RibTTop{k}",U,(9,-6.37,z),mesh("BoxMesh",size=v3(4,0.12,0.16)),METAL,shadow=False)
+for k,x in enumerate([14.4,18.4,23.2,27.2]):
+    for z in (-68.94,-67.06): mi(f"RibE{k}_{'S' if z<-68 else 'N'}",U,(x,-7.65,z),mesh("BoxMesh",size=v3(0.16,2.7,0.1)),METAL,shadow=False)
+    mi(f"RibETop{k}",U,(x,-6.37,-68),mesh("BoxMesh",size=v3(0.16,0.12,2)),METAL,shadow=False)
+for k,z in enumerate([-62,-66,-70,-74]):
+    mi(f"BeamRoom{k}",U,(38,-5.15,z),mesh("BoxMesh",size=v3(16,0.28,0.24)),METAL,shadow=False)
 
 sc.write("scenes/chapters/chapter_1/chapter_1.tscn")
 print("chapter 1 written,", len(sc.nodes), "nodes")

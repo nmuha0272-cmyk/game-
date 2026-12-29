@@ -18,12 +18,22 @@ var charge := 1.0
 
 var _base_energy := 0.0
 var _base_range := 0.0
+## A faint, wide glow around the beam, so its edge isn't a hard circle.
+var _spill: SpotLight3D
 
 
 func _ready() -> void:
 	_base_energy = light_energy
 	_base_range = spot_range
 	visible = starts_on
+	_spill = SpotLight3D.new()
+	_spill.light_color = light_color
+	_spill.light_cull_mask = light_cull_mask
+	_spill.spot_angle = 60.0
+	_spill.spot_angle_attenuation = 1.5
+	_spill.spot_range = 9.0
+	_spill.light_volumetric_fog_energy = 0.0
+	add_child(_spill)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -50,6 +60,11 @@ func _full_energy() -> float:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	_update_beam(delta)
+	_spill.light_energy = light_energy * 0.07
+
+
+func _update_beam(delta: float) -> void:
 	if not is_multiplayer_authority():
 		# Other players' flashlights, as seen on this computer.
 		light_energy = _full_energy()

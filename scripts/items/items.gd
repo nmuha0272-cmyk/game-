@@ -51,7 +51,7 @@ const INFO := {
 	"dog_tags": {
 		"name": "Dog Tags", "shape": "box", "size": Vector3(0.05, 0.004, 0.03),
 		"color": Color(0.65, 0.65, 0.58), "shiny": true,
-		"hint": "Eli's father's dog tags. He took them from the trunk before they left.",
+		"hint": "Mateo's dog tags. Eli's older twin left them behind the day he went missing.",
 	},
 	"flashlight": {
 		"name": "Flashlight", "shape": "cylinder", "size": Vector3(0.035, 0.24, 0),

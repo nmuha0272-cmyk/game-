@@ -346,6 +346,9 @@ func _process(delta: float) -> void:
 	if moved.length() < 1.0:  # ignore teleports
 		_walked += moved.length()
 	var crawling := monster.is_crawling()
+	var sneaking := monster.state == Monster.State.STALK
+	if sneaking:
+		_walked = 0.0  # not a sound
 	if _walked >= (stride * 0.45 if crawling else stride):
 		_walked = 0.0
 		if crawling and _skitter and _skitter.is_inside_tree():
@@ -356,7 +359,7 @@ func _process(delta: float) -> void:
 			footsteps.pitch_scale = randf_range(0.55, 0.7)
 			footsteps.play()
 
-	if click and not GameState.team_has(Characters.Id.SON) and monster.state != Monster.State.DORMANT:
+	if click and not GameState.team_has(Characters.Id.SON) and monster.state != Monster.State.DORMANT and not sneaking:
 		_click_timer -= delta
 		if _click_timer <= 0.0:
 			_click_timer = click_every
@@ -365,7 +368,7 @@ func _process(delta: float) -> void:
 	# Breathing gets faster and louder during a chase.
 	var chasing := monster.state == Monster.State.CHASE
 	breath.pitch_scale = lerpf(breath.pitch_scale, 1.35 if chasing else 0.9, delta * 2.0)
-	breath.volume_db = lerpf(breath.volume_db, 2.0 if chasing else -6.0, delta * 2.0)
+	breath.volume_db = lerpf(breath.volume_db, 2.0 if chasing else (-40.0 if sneaking else -6.0), delta * 2.0)
 
 
 func _on_state_changed(new_state: int) -> void:

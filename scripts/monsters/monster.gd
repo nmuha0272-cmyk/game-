@@ -14,10 +14,13 @@ extends CharacterBody3D
 ## A locked door does too.
 ## A burning flare puts it in DISTRACTED: it stares at the flare and ignores
 ## players until it burns out. Catching a player downs them.
+## STALK (the Long Man): if he finds you while you're NOT looking at him, he
+## doesn't charge. He walks up behind you without a sound. Look at him and he
+## stands perfectly still... look too long, or let him get close, and he runs.
 ## STARE: when it first spots you, it rises up to its full height and stares
 ## for a moment... then drops to all fours and charges.
 
-enum State { DORMANT, PATROL, INVESTIGATE, CHASE, SEARCH, STUNNED, BLOCKED, DISTRACTED, STARE }
+enum State { DORMANT, PATROL, INVESTIGATE, CHASE, SEARCH, STUNNED, BLOCKED, DISTRACTED, STARE, STALK }
 
 ## Every monster type has its own way of dealing with a player who hides in a
 ## locker. This is set per monster scene (see scenes/monsters/*.tscn):
@@ -78,6 +81,19 @@ enum HidingCounter { NONE, DRAG, OVERLOAD }
 ## How long it stares at you after spotting you, before it charges.
 @export var stare_time := 1.4
 
+@export_group("Stalking")
+## Sneaks up on players who aren't looking at it (the Long Man).
+@export var can_stalk := false
+@export var stalk_speed := 2.4
+## Closer than this to somebody's back: it stops sneaking and attacks.
+@export var stalk_attack_distance := 4.0
+## Seconds (in total) you can look at it before it drops the act and charges.
+@export var stalk_patience := 2.2
+## Seconds before it tries sneaking again after a stalk.
+@export var stalk_cooldown := 40.0
+## Every time you shake it off, it searches this much longer (it learns).
+@export var learns := 3.0
+
 ## Synced to everyone so they can play the right sounds.
 var state: State = State.DORMANT
 var _hide_spot: HidingSpot = null
@@ -93,6 +109,11 @@ var _timer := 0.0
 ## Seconds left before it stops flinching from the last bullet that hit it.
 var _stagger_time := 0.0
 var _unseen_time := 0.0
+var _stalk_wait := 0.0     # until it may stalk again
+var _stalk_left := 0.0     # gives up sneaking (and charges) after this long
+var _looked_at := 0.0      # how long they have been looking at it
+var _is_watched := false
+var _escapes := 0          # how often players got away from it
 var _last_known_position := Vector3.ZERO
 var _patrol_index := 0
 var _blocked_door: Door = null
@@ -135,6 +156,7 @@ func _think(delta: float) -> void:
 		_stagger_time = maxf(_stagger_time - delta, 0.0)
 		return
 	_timer -= delta
+	_stalk_wait -= delta
 	match state:
 		State.DORMANT:
 			if _timer <= 0.0:
@@ -153,6 +175,9 @@ func _think(delta: float) -> void:
 			return
 		State.STARE:
 			_think_stare()
+			return
+		State.STALK:
+			_think_stalk(delta)
 			return
 
 	# Handle blocked path patrol (solo splits)
@@ -173,6 +198,8 @@ func _think(delta: float) -> void:
 		if seen:
 			if state == State.CHASE:
 				_chase(seen)
+			elif _can_start_stalk(seen):
+				_start_stalk(seen)
 			else:
 				_start_stare(seen)
 
@@ -198,6 +225,71 @@ func _think_stare() -> void:
 		_chase(target)
 
 
+func _can_start_stalk(player: Player) -> bool:
+	return can_stalk and _stalk_wait <= 0.0 \
+			and global_position.distance_to(player.global_position) > stalk_attack_distance + 1.5 \
+			and not _somebody_is_looking()
+
+
+func _start_stalk(player: Player) -> void:
+	state = State.STALK
+	target = player
+	_stalk_left = 25.0
+	_looked_at = 0.0
+	_unseen_time = 0.0
+	_is_watched = false
+	_last_known_position = player.global_position
+
+
+## Creeping up behind somebody. Frozen while anyone looks at it.
+func _think_stalk(delta: float) -> void:
+	if not is_instance_valid(target) or target.is_downed or HidingSpot.is_hidden(target):
+		_stalk_wait = stalk_cooldown
+		_start_search(_last_known_position)
+		return
+	_stalk_left -= delta
+	_is_watched = _somebody_is_looking()
+	if _is_watched:
+		_looked_at += delta
+	if senses.can_see(target):
+		_unseen_time = 0.0
+		_last_known_position = target.global_position
+	else:
+		_unseen_time += delta
+	nav.target_position = _last_known_position
+	var distance := global_position.distance_to(target.global_position)
+	if _unseen_time > 5.0:
+		_stalk_wait = stalk_cooldown
+		_start_search(_last_known_position)
+	elif _looked_at >= stalk_patience or _stalk_left <= 0.0 \
+			or (_unseen_time == 0.0 and distance <= stalk_attack_distance):
+		_stalk_wait = stalk_cooldown
+		# A short stare first, so there is always a moment to run.
+		_start_stare(target)
+		_timer = 0.7
+
+
+## Host only: is any standing player looking its way (with nothing between)?
+func _somebody_is_looking() -> bool:
+	for player: Player in get_tree().get_nodes_in_group("players"):
+		if player.is_downed or HidingSpot.is_hidden(player):
+			continue
+		var to_me := global_position - player.global_position
+		to_me.y = 0.0
+		if to_me.length() > 26.0 or to_me.length() < 0.1:
+			continue
+		if (-player.global_basis.z).dot(to_me.normalized()) < 0.77:  # about 40 degrees
+			continue
+		var query := PhysicsRayQueryParameters3D.create(
+				player.global_position + Vector3.UP * 1.5, global_position + Vector3.UP * 1.9)
+		query.exclude = [player.get_rid(), get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		# (Things attached to him, like his photo box, don't block the view.)
+		if hit.is_empty() or is_ancestor_of(hit.collider):
+			return true
+	return false
+
+
 func _start_stare(player: Player) -> void:
 	state = State.STARE
 	target = player
@@ -221,6 +313,7 @@ func _think_chase(delta: float) -> void:
 	else:
 		_unseen_time += delta
 		if _unseen_time > lose_target_time:
+			_escapes += 1
 			_start_search(_last_known_position)
 			return
 	nav.target_position = _last_known_position
@@ -448,7 +541,7 @@ func is_blocking_path() -> bool:
 func _start_search(around: Vector3) -> void:
 	state = State.SEARCH
 	target = null
-	_timer = search_time
+	_timer = search_time + minf(_escapes * learns, 12.0)
 	_last_known_position = around
 	nav.target_position = around
 
@@ -647,6 +740,7 @@ func _current_speed() -> float:
 		State.CHASE: return chase_speed
 		State.SEARCH: return search_speed
 		State.DISTRACTED: return investigate_speed
+		State.STALK: return 0.0 if _is_watched else stalk_speed
 	return 0.0
 
 
@@ -713,7 +807,7 @@ func _wander_near(center: Vector3) -> void:
 ## True while it's on all fours (hunting). It stands up while waiting,
 ## pounding on a door, or flashed.
 func is_crawling() -> bool:
-	return has_node("CrawlBody") and not (state in [State.DORMANT, State.BLOCKED, State.STUNNED, State.STARE])
+	return has_node("CrawlBody") and not (state in [State.DORMANT, State.BLOCKED, State.STUNNED, State.STARE, State.STALK])
 
 
 ## The point the camera flash aims at (its head).

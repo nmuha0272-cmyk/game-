@@ -5,16 +5,8 @@
 [resource]
 script = ExtResource("1_entry")
 id = "personal_son_father_letter"
-title = "Unsent Letter, Cabinet 14"
+title = "Mateo's Letter, Cabinet 14"
 type = 3
-text = "To my boy,
-They told us it was vitamins. They told us we were helping the country, that the Russians were doing worse. I believed them.
-The big one in the tunnels... I knew him. We shared a bunk. He used to sing.
-If they send me down to Level B, don't let them tell you I volunteered twice.
-I'm coming home. I promise.
-
-- Dad (Volunteer 14)
-
-[The letter was never sent. He never came home. In 1999, they sealed the facility with him inside. The official story was a gas leak. But Mom knew the truth — she tried to get them out, and Walter killed her for it.]"
+text = "E -\nI know you. If you're reading this you came in after me, so I'm leaving it where you'd look.\n\nThere's a file in this cabinet with OUR names on it. Both of us. School photos. Doctor visits. Every birthday. It says TWINS - DO NOT APPROACH. It says VIGIL on every page.\n\nThey didn't just let me find this place. They were waiting for one of us to come.\n\nI took the page about you so they can't use it. I'm going down to Level B. Marcus and Jenna are alive, I heard them on the radio.\n\nGo home, little brother.\n- M"
 owner_character = 0
-voice_line = "He kept his promise... sort of. He never came home. They sealed him in Level B. And Mom — she died trying to save him."
+voice_line = "He still calls me little brother. Six minutes, Mateo. SIX MINUTES. ...I'm not going home without you."

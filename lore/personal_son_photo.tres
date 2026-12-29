@@ -5,9 +5,8 @@
 [resource]
 script = ExtResource("1_entry")
 id = "personal_son_photo"
-title = "Photo: Family at Deepwell"
+title = "Photo: Two Boys at Blackwater"
 type = 2
-text = "An old photo taken at the Blackwater Weather Station. A woman in a lab coat stands beside a man in uniform, arms around a little boy with bright eyes. The woman is smiling. The man looks tired.
-On the back, in pencil: MARIA & DANIEL & ELI - BLACKWATER STATION - 1998"
+text = "An old photo taken in front of the Blackwater Weather Station. A woman in a lab coat and a man in uniform, each with a hand on a little boy's shoulder. The boys are identical.\n\nOn the back, in pencil: MATEO & ELI, FIVE YEARS OLD - BLACKWATER STATION"
 owner_character = 0
-voice_line = "That's them. Mom in her lab coat, Dad in his uniform. Me, five years old. Taken a year before the sealing."
+voice_line = "We were five. Mateo's the one who isn't scared."

@@ -122,13 +122,13 @@ body = NodePath("../..")
 [node name="Flashlight" type="SpotLight3D" parent="Head/Camera3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.15, 0)
 light_color = Color(1, 0.95, 0.85, 1)
-light_energy = 3.0
+light_energy = 5.0
 light_cull_mask = 4294967293
 shadow_enabled = true
 spot_range = 20.0
 spot_attenuation = 0.8
-spot_angle = 20.0
-spot_angle_attenuation = 0.6
+spot_angle = 34.0
+spot_angle_attenuation = 1.7
 script = ExtResource("5_flash")
 
 [node name="HeldItem" type="Node3D" parent="Head/Camera3D" node_paths=PackedStringArray("player")]

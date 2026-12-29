@@ -125,8 +125,9 @@ properties/2/spawn = true
 properties/2/replication_mode = 1
 
 [node name="LongMan" type="CharacterBody3D"]
-scrambles_sense = true
 script = ExtResource("1_monster")
+scrambles_sense = true
+can_stalk = true
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
