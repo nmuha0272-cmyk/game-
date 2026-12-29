@@ -38,7 +38,7 @@ namespace Deepwell.EditorTools
         static readonly string[] SkipFolders =
         {
             "Assets/Resources/Levels/", "Assets/Resources/Characters/", "Assets/Resources/Audio/",
-            "Assets/Resources/Shaders/", "Assets/Resources/Textures/", "Assets/Resources/Creep/", "Assets/Scripts/", "Assets/Editor/", "Assets/Scenes/",
+            "Assets/Resources/Shaders/", "Assets/Resources/Textures/", "Assets/Resources/Creep/", "Assets/Resources/ItemPack/", "Assets/Scripts/", "Assets/Editor/", "Assets/Scenes/",
         };
 
         public static bool IsCandidate(string path)

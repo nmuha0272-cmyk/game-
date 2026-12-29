@@ -1720,6 +1720,34 @@ light("HideoutLantern","Lights",(26.6,-8.6,-45.5),color=(1,0.62,0.28),energy=0.7
 mi("HideoutLanternBody",U,(26.6,-8.85,-45.4),mesh("CylinderMesh",top_radius="0.06",bottom_radius="0.08",height="0.26",radial_segments="8",rings="1"),flat((1,0.6,0.25),glow=(1,0.55,0.2),glow_e=2.5),shadow=False)
 item("medkit",(26.8,-8.85,-46.4)); item("battery",(27.1,-8.85,-46.7)); item("flare",(26.8,-8.85,-47.0))
 
+# ============================================================ THE DIRECTOR'S FOUR STONES (optional puzzle + secret room)
+# Four settings in the Archive hall, four stones hidden in far-apart rooms.
+# All four in: the wall behind the paneling opens onto Calloway's private room.
+for n,c,sz in [("StonesDoorSlot",(73.4,-7.475,-79.5),(0.9,3.05,2)),("StonesRoom",(75.4,-7.65,-79.5),(3.2,2.7,4))]:
+    B(n,R,c,sz,ROCK,collide=False,op=2)
+inst("door","StonesDoor","Puzzles",(73.4,-9,-78.5),90,puzzle_controlled="true")
+for k,(c,name,tint) in enumerate([("red","RED",(1,0.25,0.2)),("blue","BLUE",(0.4,0.6,1)),("yellow","YELLOW",(1,0.85,0.2)),("green","GREEN",(0.35,1,0.45))]):
+    inst("fuse",f"Setting{name.title()}","Puzzles",(71.03,-7.6,-77.7-k*1.15),90,item_id=S("gem_"+c),insert_time="1.0",engineer_insert_time="1.0",label_text=S(name+" STONE"))
+gate("StonesGate","Puzzles",["../SettingRed","../SettingBlue","../SettingYellow","../SettingGreen"],["../StonesDoor"],msg="Four stones click into place. Something heavy slides open behind you.")
+inst("lfile","StonesNote","Lore",(71.35,-8.95,-82.6),70,entry=ER(LORE("file_calloway_stones")))
+item("gem_red",(47.0,-8.85,-96.2)); item("gem_blue",(59.4,-8.85,-93.9)); item("gem_yellow",(24.8,-8.85,-37.6)); item("gem_green",(65.2,-8.85,-58.9))
+BX("CallowayDesk",U,75.6,76.9,-9,-8.2,-80.5,-78.7,DWOOD)
+inst("lfile","ReyesFile","Lore",(76.2,-8.2,-79.6),80,entry=ER(LORE("file_vigil_reyes")))
+light("StonesLamp","Lights",(76.3,-7.0,-79.6),color=(1,0.7,0.28),energy=0.9,rng=5,flicker=0.1)
+item("backpack",(74.4,-8.8,-81.0)); item("medkit",(75.2,-8.85,-81.1)); item("ammo_12ga",(74.4,-8.85,-78.0)); item("ammo_9mm",(75.0,-8.85,-77.9))
+
+# ============================================================ LITTLE THINGS (Retro Horror - Puzzle Item Pack by josuecandela, CC-BY-4.0)
+def pack(name,model,pos,yaw=0,pitch=0,roll=0,size=1.0):
+    vals=xform(pos,yaw,pitch,roll)
+    if size!=1.0:
+        nums=[float(x) for x in vals[len("Transform3D("):-1].split(",")]; vals="Transform3D("+", ".join(f"{x*size:g}" for x in nums[:9])+", "+", ".join(f"{x:g}" for x in nums[9:])+")"
+    sc.node(name,None,U,instance=P(f"res://assets/models/item_pack/{model}.glb"),transform=vals)
+pack("LighterMateo","lighter_chrome",(27.3,-8.99,-45.55),25); pack("UsbMateo","usb_red",(27.95,-8.995,-45.6),-30)
+pack("WheelA","valve",(38.2,-7.72,-91.85),0,0,-90); pack("WheelB","valve",(26.7,-7.72,-90.45),0,0,-90); pack("WheelC","valve",(24.35,-8.3,-76.4),0,0,90,1.2)
+pack("GearPump","gear",(17.3,-8.96,-74.6),20,0,0,1.6); pack("CrankPower","crank",(17.6,-8.98,-46.2),70); pack("GearPower","gear",(18.0,-8.96,-46.5),0)
+pack("LighterDorm","lighter_brass",(16.0,-8.285,-54.2),10); pack("UsbObs","usb_blue",(47.3,-8.19,-54.6),40)
+pack("CardObs","keycard_security",(47.6,-8.19,-54.45),-20)
+
 # ============================================================ STAINS (blood, rust, grime: Decals on walls and floors)
 TEXD=lambda k: ER(sc.ext("Texture2D",f"res://assets/textures/decals/{k}.png"))
 random.seed(1999); STAINS=[0]

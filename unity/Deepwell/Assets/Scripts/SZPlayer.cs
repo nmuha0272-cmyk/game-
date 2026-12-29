@@ -93,6 +93,7 @@ namespace Deepwell
             {
                 player.Inventory.GiveStartingPistol();
             }
+            if (character == SZCharacter.Eli) player.Inventory.GivePhone();
             return player;
         }
 
@@ -298,6 +299,9 @@ namespace Deepwell
                     var from = Camera.transform.position + Camera.transform.forward * 0.5f;
                     SZWorld.Instance.ThrowFlare(from, Camera.transform.forward * 9f + Vector3.up * 2f + _body.velocity * 0.5f);
                     break;
+                case "eli_phone":
+                    ReadPhone();
+                    break;
                 case "medkit":
                     SZGame.Instance.Say("Keep it: if the Long Man catches you, a medkit gets you free.", 2.5f);
                     break;
@@ -316,6 +320,31 @@ namespace Deepwell
                     else SZGame.Instance.Say(string.IsNullOrEmpty(item.data.hint) ? "Use it on something with E." : item.data.hint, 2.5f);
                     break;
             }
+        }
+
+        int _phonePage;
+        bool _phoneScare;
+        static readonly string[] PhoneMessages =
+        {
+            "MATEO, 14 days ago: \"stopped for gas. almost there. dont worry about me little bro\"",
+            "YOU, 13 days ago: \"where are you??\"  (not delivered)",
+            "YOU, 9 days ago: \"Mateo answer me.\"  (not delivered)",
+            "No service. 9% battery. The clock says 3:17. It has said 3:17 since you got here.",
+        };
+
+        // Eli's phone: each click shows the next message. Down in the tunnels there's
+        // no signal at all... and still, one more message comes in.
+        void ReadPhone()
+        {
+            int page = _phonePage++;
+            SZAudio.Play2D("ping", 0.3f);
+            if (transform.position.y < -4f && page >= 2 && !_phoneScare)
+            {
+                _phoneScare = true;
+                SZGame.Instance.Say("1 NEW MESSAGE.  MATEO, now: \"dont turn around\"", 4f);
+                return;
+            }
+            SZGame.Instance.Say(PhoneMessages[page % PhoneMessages.Length], 4f);
         }
 
         // G: put down what's in your hand.

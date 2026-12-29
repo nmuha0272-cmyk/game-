@@ -5,7 +5,7 @@ class_name Items
 const INFO := {
 	"battery": {
 		"name": "Battery", "shape": "cylinder", "size": Vector3(0.025, 0.09, 0),
-		"color": Color(0.85, 0.7, 0.15),
+		"color": Color(0.85, 0.7, 0.15), "model": "res://assets/models/item_pack/battery.glb",
 		"hint": "Click to recharge your flashlight.",
 	},
 	"fuse": {
@@ -15,27 +15,27 @@ const INFO := {
 	},
 	"keycard_green": {
 		"name": "Green Keycard", "shape": "box", "size": Vector3(0.085, 0.006, 0.055),
-		"color": Color(0.15, 0.6, 0.2), "model": "res://assets/models/props/card_a.glb", "model_turn": Vector3(-90, 0, 0),
+		"color": Color(0.15, 0.6, 0.2), "model": "res://assets/models/item_pack/keycard_green.glb",
 		"hint": "Opens Green security doors. Just carry it.",
 	},
 	"keycard_yellow": {
 		"name": "Yellow Keycard", "shape": "box", "size": Vector3(0.085, 0.006, 0.055),
-		"color": Color(0.85, 0.75, 0.1), "model": "res://assets/models/props/card_b.glb", "model_turn": Vector3(-90, 90, 0),
+		"color": Color(0.85, 0.75, 0.1), "model": "res://assets/models/item_pack/keycard_yellow.glb",
 		"hint": "Opens Yellow (and Green) security doors. Just carry it.",
 	},
 	"keycard_red": {
 		"name": "Red Keycard", "shape": "box", "size": Vector3(0.085, 0.006, 0.055),
-		"color": Color(0.75, 0.1, 0.08), "model": "res://assets/models/props/card_a.glb", "model_turn": Vector3(-90, 0, 0),
+		"color": Color(0.75, 0.1, 0.08), "model": "res://assets/models/item_pack/keycard_red.glb",
 		"hint": "Opens every security door. Just carry it.",
 	},
 	"brass_key": {
 		"name": "Brass Key", "shape": "box", "size": Vector3(0.025, 0.004, 0.07),
-		"color": Color(0.75, 0.6, 0.2),
+		"color": Color(0.75, 0.6, 0.2), "model": "res://assets/models/item_pack/brass_key.glb",
 		"hint": "A janitor's key on a bloody ring. It opens the janitor's closet.",
 	},
 	"floppy_disk": {
 		"name": "Floppy Disk", "shape": "box", "size": Vector3(0.09, 0.004, 0.094),
-		"color": Color(0.08, 0.1, 0.25),
+		"color": Color(0.08, 0.1, 0.25), "model": "res://assets/models/item_pack/floppy_disk.glb",
 		"hint": "An old 3.5\" disk, labeled RECORDS. Old computers can still read it.",
 	},
 	"crowbar": {
@@ -47,6 +47,32 @@ const INFO := {
 		"name": "Flare", "shape": "cylinder", "size": Vector3(0.02, 0.22, 0),
 		"color": Color(0.8, 0.15, 0.1),
 		"hint": "Click to throw. Lights the area and distracts monsters for 10 seconds.",
+	},
+	# The Director's four stones (they open his private room in the Archive hall).
+	"gem_red": {
+		"name": "Red Stone", "shape": "box", "size": Vector3(0.07, 0.035, 0.1),
+		"color": Color(0.8, 0.08, 0.08), "model": "res://assets/models/item_pack/gem_red.glb",
+		"hint": "A cut red stone, warm to the touch. Four empty settings wait for it in the Archive hall.",
+	},
+	"gem_blue": {
+		"name": "Blue Stone", "shape": "box", "size": Vector3(0.07, 0.035, 0.1),
+		"color": Color(0.1, 0.25, 0.85), "model": "res://assets/models/item_pack/gem_blue.glb",
+		"hint": "A cut blue stone, warm to the touch. Four empty settings wait for it in the Archive hall.",
+	},
+	"gem_yellow": {
+		"name": "Yellow Stone", "shape": "box", "size": Vector3(0.07, 0.035, 0.1),
+		"color": Color(0.9, 0.75, 0.1), "model": "res://assets/models/item_pack/gem_yellow.glb",
+		"hint": "A cut yellow stone, warm to the touch. Four empty settings wait for it in the Archive hall.",
+	},
+	"gem_green": {
+		"name": "Green Stone", "shape": "box", "size": Vector3(0.07, 0.035, 0.1),
+		"color": Color(0.1, 0.7, 0.25), "model": "res://assets/models/item_pack/gem_green.glb",
+		"hint": "A cut green stone, warm to the touch. Four empty settings wait for it in the Archive hall.",
+	},
+	"eli_phone": {
+		"name": "Eli's Phone", "shape": "box", "size": Vector3(0.076, 0.009, 0.152),
+		"color": Color(0.05, 0.06, 0.09), "model": "res://assets/models/phone/eli_phone.glb", "model_turn": Vector3(55, 0, 0),
+		"hint": "Click to read Mateo's last messages. No service out here.",
 	},
 	"dog_tags": {
 		"name": "Dog Tags", "shape": "box", "size": Vector3(0.05, 0.004, 0.03),

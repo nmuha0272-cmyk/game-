@@ -1945,9 +1945,9 @@
    "puzzle": true,
    "r": [
     0.0,
-    -0.5163,
+    -0.066,
     0.0,
-    0.8564
+    0.9978
    ]
   },
   {
@@ -2128,6 +2128,24 @@
     0.0,
     0.0,
     1.0
+   ]
+  },
+  {
+   "id": 126,
+   "lock": "",
+   "locked": false,
+   "name": "StonesDoor",
+   "p": [
+    -73.4,
+    -9.0,
+    -78.5
+   ],
+   "puzzle": true,
+   "r": [
+    0.0,
+    -0.7071,
+    0.0,
+    0.7071
    ]
   }
  ],
@@ -3439,6 +3457,142 @@
     -26.8,
     -8.85,
     -47.0
+   ]
+  },
+  {
+   "color": [
+    0.8,
+    0.08,
+    0.08,
+    1.0
+   ],
+   "hint": "A cut red stone, warm to the touch. Four empty settings wait for it in the Archive hall.",
+   "id": "gem_red",
+   "lore": "",
+   "name": "Red Stone",
+   "p": [
+    -47.0,
+    -8.85,
+    -96.2
+   ]
+  },
+  {
+   "color": [
+    0.1,
+    0.25,
+    0.85,
+    1.0
+   ],
+   "hint": "A cut blue stone, warm to the touch. Four empty settings wait for it in the Archive hall.",
+   "id": "gem_blue",
+   "lore": "",
+   "name": "Blue Stone",
+   "p": [
+    -59.4,
+    -8.85,
+    -93.9
+   ]
+  },
+  {
+   "color": [
+    0.9,
+    0.75,
+    0.1,
+    1.0
+   ],
+   "hint": "A cut yellow stone, warm to the touch. Four empty settings wait for it in the Archive hall.",
+   "id": "gem_yellow",
+   "lore": "",
+   "name": "Yellow Stone",
+   "p": [
+    -24.8,
+    -8.85,
+    -37.6
+   ]
+  },
+  {
+   "color": [
+    0.1,
+    0.7,
+    0.25,
+    1.0
+   ],
+   "hint": "A cut green stone, warm to the touch. Four empty settings wait for it in the Archive hall.",
+   "id": "gem_green",
+   "lore": "",
+   "name": "Green Stone",
+   "p": [
+    -65.2,
+    -8.85,
+    -58.9
+   ]
+  },
+  {
+   "color": [
+    0.24,
+    0.32,
+    0.24,
+    1.0
+   ],
+   "hint": "Click to strap it on: adds 2 gear slots (up to 8).",
+   "id": "backpack",
+   "lore": "",
+   "name": "Backpack",
+   "p": [
+    -74.4,
+    -8.8,
+    -81.0
+   ]
+  },
+  {
+   "color": [
+    0.85,
+    0.85,
+    0.82,
+    1.0
+   ],
+   "hint": "Click while looking at a downed teammate up close to revive them.",
+   "id": "medkit",
+   "lore": "",
+   "name": "Med Kit",
+   "p": [
+    -75.2,
+    -8.85,
+    -81.1
+   ]
+  },
+  {
+   "color": [
+    0.7,
+    0.2,
+    0.12,
+    1.0
+   ],
+   "hint": "Reloads the shotgun. Click to add to your gun.",
+   "id": "ammo_12ga",
+   "lore": "",
+   "name": "12ga Shells",
+   "p": [
+    -74.4,
+    -8.85,
+    -78.0
+   ]
+  },
+  {
+   "color": [
+    0.6,
+    0.6,
+    0.62,
+    1.0
+   ],
+   "hint": "Reloads 9mm weapons. Click to add to your gun.",
+   "id": "ammo_9mm",
+   "lore": "",
+   "name": "9mm Mag",
+   "p": [
+    -75.0,
+    -8.85,
+    -77.9
    ]
   }
  ],
@@ -5605,7 +5759,7 @@
    "size": 0.115199997089803,
    "source": 55,
    "template": "WIRING DIAGRAM - POWER ROOM BREAKERS\n%s",
-   "text": "WIRING DIAGRAM - POWER ROOM BREAKERS\n1 UP   2 DOWN   3 UP"
+   "text": "WIRING DIAGRAM - POWER ROOM BREAKERS\n1 UP   2 DOWN   3 DOWN"
   },
   {
    "billboard": false,
@@ -5765,7 +5919,7 @@
    "size": 0.136000001803041,
    "source": 68,
    "template": "DRAIN CHART - TUNNEL E PUMPS\n%s",
-   "text": "DRAIN CHART - TUNNEL E PUMPS\n1 UP   2 UP   3 UP   4 DOWN"
+   "text": "DRAIN CHART - TUNNEL E PUMPS\n1 DOWN   2 DOWN   3 UP   4 DOWN"
   },
   {
    "billboard": false,
@@ -5821,7 +5975,7 @@
    "size": 0.108000000938773,
    "source": 74,
    "template": "BED 2\nTAG: %s",
-   "text": "BED 2\nTAG: 5"
+   "text": "BED 2\nTAG: 3"
   },
   {
    "billboard": false,
@@ -5849,7 +6003,7 @@
    "size": 0.108000000938773,
    "source": 74,
    "template": "BED 3\nTAG: %s",
-   "text": "BED 3\nTAG: 4"
+   "text": "BED 3\nTAG: 9"
   },
   {
    "billboard": false,
@@ -5877,7 +6031,7 @@
    "size": 0.140000004321337,
    "source": 85,
    "template": "dir. safe - %s\n(don't forget AGAIN)",
-   "text": "dir. safe - 3068\n(don't forget AGAIN)"
+   "text": "dir. safe - 2927\n(don't forget AGAIN)"
   },
   {
    "billboard": false,
@@ -5905,7 +6059,7 @@
    "size": 0.0879999995231628,
    "source": 96,
    "template": "VAULT CODE\n%s\n(changes every minute)",
-   "text": "VAULT CODE\n1429\n(changes every minute)"
+   "text": "VAULT CODE\n1276\n(changes every minute)"
   },
   {
    "billboard": false,
@@ -5933,7 +6087,7 @@
    "size": 0.140000004321337,
    "source": 100,
    "template": "RELAY BAND - LIVE\n%s\n(it drifts: keep calling it out)",
-   "text": "RELAY BAND - LIVE\n92.0 MHz\n(it drifts: keep calling it out)"
+   "text": "RELAY BAND - LIVE\n99.0 MHz\n(it drifts: keep calling it out)"
   },
   {
    "billboard": false,
@@ -5961,7 +6115,7 @@
    "size": 0.0703999996185303,
    "source": 110,
    "template": "TOE TAG 1 of 4\n%s",
-   "text": "TOE TAG 1 of 4\n8"
+   "text": "TOE TAG 1 of 4\n3"
   },
   {
    "billboard": false,
@@ -5989,7 +6143,7 @@
    "size": 0.0703999996185303,
    "source": 110,
    "template": "TOE TAG 2 of 4\n%s",
-   "text": "TOE TAG 2 of 4\n6"
+   "text": "TOE TAG 2 of 4\n9"
   },
   {
    "billboard": false,
@@ -6017,7 +6171,7 @@
    "size": 0.0703999996185303,
    "source": 110,
    "template": "TOE TAG 3 of 4\n%s",
-   "text": "TOE TAG 3 of 4\n5"
+   "text": "TOE TAG 3 of 4\n1"
   },
   {
    "billboard": false,
@@ -6045,7 +6199,7 @@
    "size": 0.0703999996185303,
    "source": 110,
    "template": "TOE TAG 4 of 4\n%s",
-   "text": "TOE TAG 4 of 4\n1"
+   "text": "TOE TAG 4 of 4\n0"
   },
   {
    "billboard": false,
@@ -6231,7 +6385,7 @@
    "size": 0.288000002503395,
    "source": 124,
    "template": "M\n1:  %s",
-   "text": "M\n1:  4"
+   "text": "M\n1:  1"
   },
   {
    "billboard": false,
@@ -6259,7 +6413,7 @@
    "size": 0.288000002503395,
    "source": 124,
    "template": "M\n2:  %s",
-   "text": "M\n2:  7"
+   "text": "M\n2:  8"
   },
   {
    "billboard": false,
@@ -6287,7 +6441,7 @@
    "size": 0.288000002503395,
    "source": 124,
    "template": "M\n3:  %s",
-   "text": "M\n3:  4"
+   "text": "M\n3:  8"
   },
   {
    "billboard": false,
@@ -6315,7 +6469,7 @@
    "size": 0.288000002503395,
    "source": 124,
    "template": "M\n4:  %s",
-   "text": "M\n4:  3"
+   "text": "M\n4:  4"
   }
  ],
  "lights": [
@@ -6435,7 +6589,7 @@
     0.08,
     1.0
    ],
-   "energy": 0.0,
+   "energy": 0.319999992847443,
    "flicker": 0.1,
    "group": -1,
    "p": [
@@ -7083,7 +7237,7 @@
     0.05,
     1.0
    ],
-   "energy": 0.636247515678406,
+   "energy": 0.656037569046021,
    "flicker": -1.0,
    "group": -1,
    "p": [
@@ -7191,7 +7345,7 @@
     0.38,
     1.0
    ],
-   "energy": 0.810000002384186,
+   "energy": 0.0,
    "flicker": 0.5,
    "group": -1,
    "p": [
@@ -7245,7 +7399,7 @@
     0.04,
     1.0
    ],
-   "energy": 0.954371273517609,
+   "energy": 0.984056413173676,
    "flicker": -1.0,
    "group": -1,
    "p": [
@@ -7353,7 +7507,7 @@
     0.38,
     1.0
    ],
-   "energy": 0.0,
+   "energy": 0.675000011920929,
    "flicker": 0.7,
    "group": -1,
    "p": [
@@ -7380,7 +7534,7 @@
     0.04,
     1.0
    ],
-   "energy": 0.795309364795685,
+   "energy": 0.820046961307526,
    "flicker": -1.0,
    "group": -1,
    "p": [
@@ -7542,7 +7696,7 @@
     1.0,
     1.0
    ],
-   "energy": 0.0,
+   "energy": 0.405000001192093,
    "flicker": 0.9,
    "group": -1,
    "p": [
@@ -7569,7 +7723,7 @@
     1.0,
     1.0
    ],
-   "energy": 0.0,
+   "energy": 0.472000002861023,
    "flicker": 0.6,
    "group": -1,
    "p": [
@@ -7623,7 +7777,7 @@
     0.05,
     1.0
    ],
-   "energy": 0.318123757839203,
+   "energy": 0.32801878452301,
    "flicker": -1.0,
    "group": -1,
    "p": [
@@ -7677,7 +7831,7 @@
     1.0,
     1.0
    ],
-   "energy": 0.675000011920929,
+   "energy": 0.0,
    "flicker": 0.6,
    "group": -1,
    "p": [
@@ -7731,7 +7885,7 @@
     0.88,
     1.0
    ],
-   "energy": 0.810000002384186,
+   "energy": 0.0,
    "flicker": 0.5,
    "group": -1,
    "p": [
@@ -7758,7 +7912,7 @@
     0.38,
     1.0
    ],
-   "energy": 0.742999970912933,
+   "energy": 0.0,
    "flicker": 0.75,
    "group": -1,
    "p": [
@@ -7839,7 +7993,7 @@
     0.38,
     1.0
    ],
-   "energy": 0.540000021457672,
+   "energy": 0.0,
    "flicker": 0.5,
    "group": -1,
    "p": [
@@ -7920,7 +8074,7 @@
     0.3,
     1.0
    ],
-   "energy": 1.2150000333786,
+   "energy": 0.0,
    "flicker": 0.25,
    "group": -1,
    "p": [
@@ -7974,7 +8128,7 @@
     0.05,
     1.0
    ],
-   "energy": 0.477185636758804,
+   "energy": 0.492028206586838,
    "flicker": -1.0,
    "group": -1,
    "p": [
@@ -8055,7 +8209,7 @@
     1.0,
     1.0
    ],
-   "energy": 0.0,
+   "energy": 0.675000011920929,
    "flicker": 0.5,
    "group": -1,
    "p": [
@@ -8109,7 +8263,7 @@
     1.0,
     1.0
    ],
-   "energy": 0.0,
+   "energy": 0.675000011920929,
    "flicker": 0.2,
    "group": -1,
    "p": [
@@ -8190,7 +8344,7 @@
     1.0,
     1.0
    ],
-   "energy": 0.0,
+   "energy": 0.675000011920929,
    "flicker": 0.6,
    "group": -1,
    "p": [
@@ -8325,7 +8479,7 @@
     0.2,
     1.0
    ],
-   "energy": 0.0,
+   "energy": 0.607999980449677,
    "flicker": 0.7,
    "group": -1,
    "p": [
@@ -8352,7 +8506,7 @@
     0.2,
     1.0
    ],
-   "energy": 0.607999980449677,
+   "energy": 0.0,
    "flicker": 0.5,
    "group": -1,
    "p": [
@@ -8406,7 +8560,7 @@
     0.2,
     1.0
    ],
-   "energy": 0.0,
+   "energy": 0.607999980449677,
    "flicker": 0.4,
    "group": -1,
    "p": [
@@ -8433,7 +8587,7 @@
     0.22,
     1.0
    ],
-   "energy": 0.899999976158142,
+   "energy": 0.0,
    "flicker": 0.3,
    "group": -1,
    "p": [
@@ -8514,7 +8668,7 @@
     1.0,
     1.0
    ],
-   "energy": 0.607999980449677,
+   "energy": 0.0,
    "flicker": 0.3,
    "group": -1,
    "p": [
@@ -8541,7 +8695,7 @@
     1.0,
     1.0
    ],
-   "energy": 0.607999980449677,
+   "energy": 0.0,
    "flicker": 0.6,
    "group": -1,
    "p": [
@@ -8617,6 +8771,33 @@
   },
   {
    "color": [
+    1.0,
+    0.7,
+    0.28,
+    1.0
+   ],
+   "energy": 0.899999976158142,
+   "flicker": 0.1,
+   "group": -1,
+   "p": [
+    -76.3,
+    -7.0,
+    -79.6
+   ],
+   "pulse": false,
+   "r": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": 5.0,
+   "shadow": true,
+   "spot": false,
+   "starts_off": false
+  },
+  {
+   "color": [
     0.45,
     1.0,
     0.3,
@@ -8676,7 +8857,7 @@
     0.48,
     1.0
    ],
-   "energy": 0.742999970912933,
+   "energy": 0.0,
    "flicker": 0.35,
    "group": -1,
    "p": [
@@ -8811,7 +8992,7 @@
     1.0,
     1.0
    ],
-   "energy": 0.742999970912933,
+   "energy": 0.0,
    "flicker": 0.35,
    "group": -1,
    "p": [
@@ -9692,6 +9873,40 @@
    ],
    "text": "Day 3 (I think)\n\nThe tall one doesn't hear you if you don't run. If your back is turned he walks up behind you, and he makes NO SOUND. So keep looking behind you. When you look at him, he stops. Don't look for long.\n\nI got the dorm radio working for one minute. It was Jenna. She said \"Level B\" and then somebody else started talking in her voice.\n\nThe elevator is dead so I'm climbing down the shaft tonight.\n\nI left you everything I could spare. I know you're coming, E. I'd come for you too.\n- M",
    "title": "Mateo's Last Note"
+  },
+  {
+   "id": "file_calloway_stones",
+   "kind": "lore_file",
+   "p": [
+    -71.35,
+    -8.95,
+    -82.6
+   ],
+   "r": [
+    0.0,
+    -0.5736,
+    0.0,
+    0.8192
+   ],
+   "text": "To whoever is tidying my hall:\n\nThe four settings on the wall are NOT to be touched. The stones are out on loan:\n\nRED - keeps warm beside the boilers.\nBLUE - keeps cold with the dead.\nYELLOW - sleeps where the power is made.\nGREEN - grows by the laboratory door.\n\nWhen all four come home, so do I.\n- Dir. A. Calloway",
+   "title": "Note on Director's Letterhead"
+  },
+  {
+   "id": "file_vigil_reyes",
+   "kind": "lore_file",
+   "p": [
+    -76.2,
+    -8.2,
+    -79.6
+   ],
+   "r": [
+    0.0,
+    -0.6428,
+    0.0,
+    0.766
+   ],
+   "text": "PROJECT VIGIL - EYES ONLY\nSUBJECT PAIR: REYES, identical twins, born on site.\n\nELDER (M.): Entered through the front door fourteen days ago, as predicted. Recovered on Level B. Cooperative once we told him we had his brother.\n\nWe do not have his brother.\n\nYOUNGER (E.): Will follow within the month. Do not stop him. Do not help him. Leave the elevator running.\n\nBoth are required.",
+   "title": "VIGIL File: Subject Pair REYES"
   }
  ],
  "lore_book": [
@@ -9719,6 +9934,11 @@
    "id": "file_bypass_scrawl",
    "text": "Third time this week the lights in the bypass went out with me in it.\n\nEvery time, the dripping stops. That's how you know. The water stops dripping because something tall is standing under the pipes and it's catching the drops.\n\nIf the dripping stops - get in the locker in the supply room and DON'T BREATHE.",
    "title": "Written In Grease Pencil"
+  },
+  {
+   "id": "file_calloway_stones",
+   "text": "To whoever is tidying my hall:\n\nThe four settings on the wall are NOT to be touched. The stones are out on loan:\n\nRED - keeps warm beside the boilers.\nBLUE - keeps cold with the dead.\nYELLOW - sleeps where the power is made.\nGREEN - grows by the laboratory door.\n\nWhen all four come home, so do I.\n- Dir. A. Calloway",
+   "title": "Note on Director's Letterhead"
   },
   {
    "id": "file_cavein_notice",
@@ -9824,6 +10044,11 @@
    "id": "file_vault_manifest",
    "text": "SPECIMEN VAULT - CONTENTS\n\nH-7 SERUM, BATCH 1-6 .......... DESTROYED\nH-7 SERUM, BATCH 7 ............ 3 VIALS (see Dr. Reyes)\nBONE SAMPLES, SUBJ. 7 ......... 41 jars. Still growing in the jar.\nPROGRAM ZERO - TRANSFER FILES .. MOVED TO LEVEL D\n\nA note paper-clipped to the page:\nThe samples grow even in formaldehyde. Whatever H-7 is, it isn't finished with him. It isn't finished with any of them.",
    "title": "Specimen Vault Manifest"
+  },
+  {
+   "id": "file_vigil_reyes",
+   "text": "PROJECT VIGIL - EYES ONLY\nSUBJECT PAIR: REYES, identical twins, born on site.\n\nELDER (M.): Entered through the front door fourteen days ago, as predicted. Recovered on Level B. Cooperative once we told him we had his brother.\n\nWe do not have his brother.\n\nYOUNGER (E.): Will follow within the month. Do not stop him. Do not help him. Leave the elevator running.\n\nBoth are required.",
+   "title": "VIGIL File: Subject Pair REYES"
   },
   {
    "id": "file_weather_cover",
@@ -11999,9 +12224,9 @@
    "parent": -1,
    "r": [
     0.0,
-    -0.5163,
+    -0.066,
     0.0,
-    0.8564
+    0.9978
    ]
   },
   {
@@ -15238,6 +15463,360 @@
     {
      "k": "solved_message",
      "s": "The door Mateo locked behind him opens."
+    }
+   ],
+   "parent": -1
+  },
+  {
+   "id": "Puzzles/StonesDoor",
+   "kind": "door",
+   "name": "StonesDoor",
+   "p": [
+    -73.4,
+    -9.0,
+    -78.5
+   ],
+   "params": [
+    {
+     "k": "open_angle",
+     "n": -100.0
+    },
+    {
+     "b": true,
+     "k": "puzzle_controlled"
+    },
+    {
+     "k": "swing_time",
+     "n": 0.6
+    },
+    {
+     "k": "prompt_text",
+     "s": "Interact"
+    },
+    {
+     "b": true,
+     "k": "enabled"
+    }
+   ],
+   "parent": -1,
+   "r": [
+    0.0,
+    -0.7071,
+    0.0,
+    0.7071
+   ]
+  },
+  {
+   "id": "Puzzles/SettingRed",
+   "kind": "item_socket",
+   "name": "SettingRed",
+   "p": [
+    -71.03,
+    -7.6,
+    -77.7
+   ],
+   "params": [
+    {
+     "k": "item_id",
+     "s": "gem_red"
+    },
+    {
+     "k": "insert_time",
+     "n": 1.0
+    },
+    {
+     "k": "engineer_insert_time",
+     "n": 1.0
+    },
+    {
+     "k": "label_text",
+     "s": "RED STONE"
+    },
+    {
+     "k": "active_rotation",
+     "v": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "k": "active_offset",
+     "v": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "k": "lamp",
+     "refs": [
+      -1
+     ],
+     "s": "Lamp"
+    },
+    {
+     "k": "requires_message",
+     "s": "Not yet."
+    },
+    {
+     "k": "prompt_text",
+     "s": "Interact"
+    },
+    {
+     "b": true,
+     "k": "enabled"
+    }
+   ],
+   "parent": -1,
+   "r": [
+    0.0,
+    -0.7071,
+    0.0,
+    0.7071
+   ]
+  },
+  {
+   "id": "Puzzles/SettingBlue",
+   "kind": "item_socket",
+   "name": "SettingBlue",
+   "p": [
+    -71.03,
+    -7.6,
+    -78.85
+   ],
+   "params": [
+    {
+     "k": "item_id",
+     "s": "gem_blue"
+    },
+    {
+     "k": "insert_time",
+     "n": 1.0
+    },
+    {
+     "k": "engineer_insert_time",
+     "n": 1.0
+    },
+    {
+     "k": "label_text",
+     "s": "BLUE STONE"
+    },
+    {
+     "k": "active_rotation",
+     "v": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "k": "active_offset",
+     "v": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "k": "lamp",
+     "refs": [
+      -1
+     ],
+     "s": "Lamp"
+    },
+    {
+     "k": "requires_message",
+     "s": "Not yet."
+    },
+    {
+     "k": "prompt_text",
+     "s": "Interact"
+    },
+    {
+     "b": true,
+     "k": "enabled"
+    }
+   ],
+   "parent": -1,
+   "r": [
+    0.0,
+    -0.7071,
+    0.0,
+    0.7071
+   ]
+  },
+  {
+   "id": "Puzzles/SettingYellow",
+   "kind": "item_socket",
+   "name": "SettingYellow",
+   "p": [
+    -71.03,
+    -7.6,
+    -80.0
+   ],
+   "params": [
+    {
+     "k": "item_id",
+     "s": "gem_yellow"
+    },
+    {
+     "k": "insert_time",
+     "n": 1.0
+    },
+    {
+     "k": "engineer_insert_time",
+     "n": 1.0
+    },
+    {
+     "k": "label_text",
+     "s": "YELLOW STONE"
+    },
+    {
+     "k": "active_rotation",
+     "v": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "k": "active_offset",
+     "v": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "k": "lamp",
+     "refs": [
+      -1
+     ],
+     "s": "Lamp"
+    },
+    {
+     "k": "requires_message",
+     "s": "Not yet."
+    },
+    {
+     "k": "prompt_text",
+     "s": "Interact"
+    },
+    {
+     "b": true,
+     "k": "enabled"
+    }
+   ],
+   "parent": -1,
+   "r": [
+    0.0,
+    -0.7071,
+    0.0,
+    0.7071
+   ]
+  },
+  {
+   "id": "Puzzles/SettingGreen",
+   "kind": "item_socket",
+   "name": "SettingGreen",
+   "p": [
+    -71.03,
+    -7.6,
+    -81.15
+   ],
+   "params": [
+    {
+     "k": "item_id",
+     "s": "gem_green"
+    },
+    {
+     "k": "insert_time",
+     "n": 1.0
+    },
+    {
+     "k": "engineer_insert_time",
+     "n": 1.0
+    },
+    {
+     "k": "label_text",
+     "s": "GREEN STONE"
+    },
+    {
+     "k": "active_rotation",
+     "v": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "k": "active_offset",
+     "v": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "k": "lamp",
+     "refs": [
+      -1
+     ],
+     "s": "Lamp"
+    },
+    {
+     "k": "requires_message",
+     "s": "Not yet."
+    },
+    {
+     "k": "prompt_text",
+     "s": "Interact"
+    },
+    {
+     "b": true,
+     "k": "enabled"
+    }
+   ],
+   "parent": -1,
+   "r": [
+    0.0,
+    -0.7071,
+    0.0,
+    0.7071
+   ]
+  },
+  {
+   "id": "Puzzles/StonesGate",
+   "kind": "puzzle_gate",
+   "name": "StonesGate",
+   "params": [
+    {
+     "k": "inputs",
+     "refs": [
+      127,
+      128,
+      129,
+      130
+     ]
+    },
+    {
+     "k": "outputs",
+     "refs": [
+      126
+     ]
+    },
+    {
+     "k": "mode",
+     "n": 0.0
+    },
+    {
+     "b": true,
+     "k": "latch"
+    },
+    {
+     "k": "solved_message",
+     "s": "Four stones click into place. Something heavy slides open behind you."
     }
    ],
    "parent": -1

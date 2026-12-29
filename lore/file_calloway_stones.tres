@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreEntry" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_entry"]
+
+[resource]
+script = ExtResource("1_entry")
+id = "file_calloway_stones"
+title = "Note on Director's Letterhead"
+type = 0
+text = "To whoever is tidying my hall:\n\nThe four settings on the wall are NOT to be touched. The stones are out on loan:\n\nRED - keeps warm beside the boilers.\nBLUE - keeps cold with the dead.\nYELLOW - sleeps where the power is made.\nGREEN - grows by the laboratory door.\n\nWhen all four come home, so do I.\n- Dir. A. Calloway"
+owner_character = -1
+voice_line = ""

@@ -141,6 +141,23 @@ namespace Deepwell
             return slot != null && slot.prefab != null;
         }
 
+        // The game's own small item models (Resources/ItemPack, real size, lying flat).
+        public static GameObject SpawnPack(string itemId, Transform parent)
+        {
+            var prefab = Resources.Load<GameObject>("ItemPack/" + itemId);
+            if (prefab == null) return null;
+            var go = UnityEngine.Object.Instantiate(prefab, parent);
+            go.name = "Pack " + itemId;
+            SZGraphics.NotSoShiny(go, 0.3f, 0.6f);
+            foreach (var col in go.GetComponentsInChildren<Collider>()) Remove(col);
+            var renderers = go.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0) return go;
+            var bounds = renderers[0].bounds;
+            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+            go.transform.position += parent.position - new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+            return go;
+        }
+
         // Puts the asset in this slot under parent, fitted to the slot's size
         // (longest side), or returns null so the caller makes its placeholder.
         // onGround: its bottom sits at the parent; otherwise it's centered.

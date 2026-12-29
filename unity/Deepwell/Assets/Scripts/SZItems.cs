@@ -26,7 +26,8 @@ namespace Deepwell
             pickup.Data = d;
 
             // A downloaded asset in this item's slot, or the simple stand-in shape.
-            if (SZAssets.Spawn(SZAssets.SlotForItem(d.id), go.transform, onGround: true) == null)
+            if (SZAssets.SpawnPack(d.id, go.transform) == null
+                && SZAssets.Spawn(SZAssets.SlotForItem(d.id), go.transform, onGround: true) == null)
                 SZItemLooks.Build(d, go.transform);
             // A bigger invisible box so it's easy to aim at.
             var hit = go.AddComponent<BoxCollider>();
@@ -254,7 +255,7 @@ namespace Deepwell
         void AutoHotkey(SZItem item)
         {
             foreach (var h in Hotkeys) if (h != null && h.Id == item.Id && Items.Contains(h)) return;
-            if (!item.IsGun && item.Id != "battery" && item.Id != "flare" && item.Id != "medkit") return;
+            if (!item.IsGun && item.Id != "battery" && item.Id != "flare" && item.Id != "medkit" && item.Id != "eli_phone") return;
             for (int i = 0; i < Hotkeys.Length; i++)
                 if (Hotkeys[i] == null || !Items.Contains(Hotkeys[i]))
                 {
@@ -355,6 +356,10 @@ namespace Deepwell
             Items.Add(item);
             if (hotkey >= 0 && hotkey < Hotkeys.Length) Hotkeys[hotkey] = item;
         }
+
+        // Eli's phone, with Mateo's last messages on it.
+        public void GivePhone() =>
+            Add(new ItemData { id = "eli_phone", name = "Eli's Phone", hint = "Read Mateo's last messages.", color = new[] { 0.05f, 0.06f, 0.09f, 1f } });
 
         // Eli and Cole start with the pistol from the trunk, and a box of bullets.
         public void GiveStartingPistol()

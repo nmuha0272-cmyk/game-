@@ -30,3 +30,5 @@
 # The Creep model (by andriichykrii) isn't ours to share, and this repo is public.
 /Assets/Resources/Creep/
 /Assets/Resources/Creep.meta
+# Eli's phone: we don't know its license yet.
+/Assets/Resources/ItemPack/eli_phone.glb*

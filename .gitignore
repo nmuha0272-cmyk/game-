@@ -17,3 +17,5 @@ __pycache__/
 # The Creep model (by andriichykrii). Not ours to share: this repo is public.
 # Remove this line only if its license allows putting the files here.
 /assets/models/creep/
+# Eli's phone (we don't know its license yet). Without it the phone is a plain box.
+/assets/models/phone/

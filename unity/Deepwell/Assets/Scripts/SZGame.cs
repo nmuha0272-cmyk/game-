@@ -1138,8 +1138,8 @@ namespace Deepwell
             GUI.color = new Color(1, 1, 1, k);
             GUI.Label(new Rect(0, Screen.height * 0.3f, Screen.width, 90), "THANKS FOR PLAYING", new GUIStyle(_title) { fontSize = 60, alignment = TextAnchor.MiddleCenter });
             GUI.Label(new Rect(0, Screen.height * 0.3f + 90, Screen.width, 40), "END OF THE DEMO", new GUIStyle(_sub) { fontSize = 22, alignment = TextAnchor.MiddleCenter });
-            GUI.Label(new Rect(0, Screen.height * 0.3f + 140, Screen.width, 90), "The elevator fell. Level B is waiting. Chapter 2 is coming.\n\nA game by Deep Static Games.  Creep creature model by andriichykrii.", new GUIStyle(_small) { alignment = TextAnchor.MiddleCenter });
-            if (k >= 1f && GUI.Button(new Rect(Screen.width / 2f - 190, Screen.height * 0.3f + 250, 380, 54), "BACK TO MENU", _button))
+            GUI.Label(new Rect(0, Screen.height * 0.3f + 140, Screen.width, 120), "The elevator fell. Level B is waiting. Chapter 2 is coming.\n\nA game by Deep Static Games.  Creep creature model by andriichykrii.\nRetro Horror Puzzle Item Pack by josuecandela (CC-BY-4.0).", new GUIStyle(_small) { alignment = TextAnchor.MiddleCenter });
+            if (k >= 1f && GUI.Button(new Rect(Screen.width / 2f - 190, Screen.height * 0.3f + 275, 380, 54), "BACK TO MENU", _button))
             {
                 _endingAt = -1f;
                 ShowMenu();

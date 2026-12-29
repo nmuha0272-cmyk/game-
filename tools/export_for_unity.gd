@@ -133,6 +133,9 @@ func _walk_child(child: Node, node: Node, level: Node) -> void:
 		return
 	# Interactive things (doors, puzzles, lore, items) are scenes of their own.
 	# Doors become data; the rest come in later phases.
+	if child.scene_file_path.begins_with("res://assets/models/item_pack/"):
+		_walk(child, level)  # just decoration: part of the level model
+		return
 	if child.scene_file_path != "":
 		if child.get("entry") is LoreEntry:
 			_add_lore(child)

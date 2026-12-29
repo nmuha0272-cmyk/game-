@@ -36,6 +36,8 @@ static func server_use(item: Dictionary, player: Player, target_id: int) -> bool
 			return true
 		"walkie":
 			_radio_call(player)
+		"eli_phone":
+			_read_phone(player)
 		"ammo_38", "ammo_9mm", "ammo_12ga", "ammo_308", "ammo_dart", "ammo_flare_shell":
 			# The rounds go into the spare ammo of a gun you carry that takes them.
 			var gun: Dictionary = player.inventory.find_gun_for_ammo(str(item.ammo_type))
@@ -65,6 +67,26 @@ const RADIO_LINES := [
 ]
 ## How far away the Long Man hears a walkie-talkie crackle (meters).
 const RADIO_NOISE := 16.0
+
+
+const PHONE_MESSAGES := [
+	"MATEO, 14 days ago: \"stopped for gas. almost there. dont worry about me little bro\"",
+	"YOU, 13 days ago: \"where are you??\"  (not delivered)",
+	"YOU, 9 days ago: \"Mateo answer me.\"  (not delivered)",
+	"No service. 9% battery. The clock says 3:17. It has said 3:17 since you got here.",
+]
+
+
+## Eli's phone: each click shows the next message. Down in the tunnels there
+## is no signal at all... and still, one more message comes in.
+static func _read_phone(player: Player) -> void:
+	var page: int = player.get_meta("phone_page", 0)
+	player.set_meta("phone_page", page + 1)
+	if player.global_position.y < -4.0 and page >= 2 and not player.get_meta("phone_scare", false):
+		player.set_meta("phone_scare", true)
+		player.inventory.server_tell("1 NEW MESSAGE.  MATEO, now: \"dont turn around\"")
+		return
+	player.inventory.server_tell(PHONE_MESSAGES[page % PHONE_MESSAGES.size()])
 
 
 ## The walkie-talkie: every click sends the next message to everyone else

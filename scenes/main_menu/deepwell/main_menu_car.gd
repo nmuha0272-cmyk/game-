@@ -112,7 +112,7 @@ const CHARACTERS := {
 			"MENTOR BOND: works better when Cole is close by.",
 		],
 		"quote": "\"He's my big brother. He'd come for me.\"",
-		"items": "Flashlight and Mateo's dog tag",
+		"items": "Flashlight, phone and Mateo's dog tag",
 	},
 	"cole": {
 		"talk_cam": Vector3(-0.3, 1.52, -0.66),
@@ -2010,6 +2010,12 @@ func _build_hero_car() -> void:
 
 	# Dashboard with a faint green glow, steering wheel, and seats.
 	_box(_car, Vector3(1.8, 0.22, 0.4), Vector3(0, 1.08, -0.82), dash)
+	# Eli's phone, propped up in the middle of the dashboard: Mateo's last text.
+	if ResourceLoader.exists(Items.INFO.eli_phone.model):
+		var phone := Items.make_mesh("eli_phone")
+		phone.position = Vector3(0.0, 1.255, -0.66)
+		phone.rotation_degrees = Vector3(15, 0, 4)
+		_car.add_child(phone)
 	var wheel := MeshInstance3D.new()
 	var wheel_mesh := TorusMesh.new()
 	wheel_mesh.inner_radius = 0.15
