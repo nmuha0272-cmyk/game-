@@ -1,13 +1,14 @@
 @tool
 class_name CreepRig
 extends Node3D
-signal head_snapped  ## Its head just tipped over while it stares at you.
 ## The Creep (model by andriichykrii): Chapter 1's monster. Plays the model's
 ## own animations to match what the monster is doing.
 ##
 ## The model's files are NOT in the public GitHub repo (see .gitignore). When
 ## the folder res://assets/models/creep/ is missing, is_available() is false
 ## and the game shows the old Long Man instead.
+
+signal head_snapped  ## Its head just tipped over while it stares at you.
 
 const FOLDER := "res://assets/models/creep/"
 const MODEL := FOLDER + "Creep.fbx"
