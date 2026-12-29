@@ -13,3 +13,7 @@
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# The Creep model (by andriichykrii). Not ours to share: this repo is public.
+# Remove this line only if its license allows putting the files here.
+/assets/models/creep/

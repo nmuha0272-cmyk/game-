@@ -27,3 +27,6 @@
 # Uploaded prop models are copied the same way; the originals are in assets/models.
 /Assets/Resources/Props/
 /Assets/Resources/Props.meta
+# The Creep model (by andriichykrii) isn't ours to share, and this repo is public.
+/Assets/Resources/Creep/
+/Assets/Resources/Creep.meta

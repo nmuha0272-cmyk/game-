@@ -39,6 +39,13 @@ is gone: the game works with either input setting).
 
 If there are red errors in the **Console** window, copy them to Claude.
 
+## The Creep (Chapter 1's monster)
+
+Model by **andriichykrii**. Its files go in `Assets/Resources/Creep/`
+(`Creep.fbx` and the `creep_*` pictures). They aren't in this public repo, so
+without them the game shows the Long Man. The import settings are set by
+themselves; if it doesn't move, use **Deepwell > Fix the Creep Import**.
+
 ## Adding assets (Unity Asset Store and others)
 
 Download or import an asset the normal way (Window > Package Manager > My

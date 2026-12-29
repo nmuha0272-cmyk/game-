@@ -550,6 +550,7 @@ namespace Deepwell
             SZPostEffect.Damage = 1f;
             SZPostEffect.Flash = 0.6f;
             SZAudio.Play2D("neck_crack", 0.9f);
+            SZCreep.JumpScare(Camera);
             _safeUntil = Time.time + 4f;  // he leaves you alone for a moment
             if (Inventory.Take("medkit") != null)
             {

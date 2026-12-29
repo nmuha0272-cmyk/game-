@@ -34,6 +34,7 @@ namespace Deepwell
         int _wakeTarget;
         float _stateTime, _sinceSeen, _nextThink, _nextSend, _blockedFor;
         GameObject _model;
+        SZCreep _creep;
         AudioSource _breath;
         Light _eyeGlow;
 
@@ -58,12 +59,13 @@ namespace Deepwell
 
         void Build()
         {
-            // A downloaded monster (Asset Slots) first, then the Godot model, then a simple figure.
-            _model = SZAssets.Spawn("long_man", transform, onGround: true) ?? SZCharacters.LoadModel("long_man", transform, 2.9f) ?? StandIn();
-            SZCharacters.SetHeavy(_model, true);
+            // The Creep first, then a downloaded monster (Asset Slots), then the Long Man, then a simple figure.
+            _creep = SZCreep.Create(transform);
+            _model = _creep != null ? _creep.gameObject : SZAssets.Spawn("long_man", transform, onGround: true) ?? SZCharacters.LoadModel("long_man", transform, 2.9f) ?? StandIn();
+            if (_creep == null) SZCharacters.SetHeavy(_model, true);
             var eyes = new GameObject("EyeGlow");
             eyes.transform.SetParent(transform, false);
-            eyes.transform.localPosition = new Vector3(0f, 2.6f, 0.3f);
+            eyes.transform.localPosition = _creep != null ? new Vector3(0f, 2.3f, 0.9f) : new Vector3(0f, 2.6f, 0.3f);
             _eyeGlow = eyes.AddComponent<Light>();
             _eyeGlow.type = LightType.Point;
             _eyeGlow.color = new Color(1f, 0.15f, 0.1f);
@@ -469,7 +471,8 @@ namespace Deepwell
         {
             float speed = (transform.position - _lastPos).magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
             _lastPos = transform.position;
-            SZCharacters.PlayAnimation(_model, speed > 3f ? "run" : speed > 0.3f ? "walk" : "idle", speed);
+            if (_creep != null) _creep.Show(Mode, speed, _wakeAt > 0f, _blockedFor > 0f);
+            else SZCharacters.PlayAnimation(_model, speed > 3f ? "run" : speed > 0.3f ? "walk" : "idle", speed);
             if (_breath) _breath.volume = Mode == State.Chase ? 1f : 0.6f;
             if (_eyeGlow) _eyeGlow.intensity = Mode == State.Chase ? 2.2f + Mathf.Sin(Time.time * 20f) * 0.4f : 1.0f;
             if (Mode == State.Asleep && _breath && _breath.isPlaying) _breath.volume = 0.3f;
