@@ -28,3 +28,5 @@ __pycache__/
 # Without them the game uses its own sounds and table (see scripts/audio/sound_pack.gd).
 /assets/audio/pack/
 /assets/models/morgue/
+# The splash shape from the downloaded rain.blend (we don't know its license yet).
+/assets/models/rain/
