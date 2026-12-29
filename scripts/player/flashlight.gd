@@ -7,6 +7,13 @@ extends SpotLight3D
 
 signal switched(is_on: bool)
 
+## Your own body is on this layer, and your torch ignores it: it's strapped to
+## your shoulder, so your invisible arm must not throw a huge shadow.
+const OWN_BODY_LAYER := 1 << 4
+const BEAM := preload("res://assets/textures/flashlight_beam.png")
+## How quickly the beam follows where you look (higher = stiffer).
+const FOLLOW := 15.0
+
 @export var starts_on := false
 ## Seconds of light from a full battery.
 @export var battery_life := 180.0
@@ -20,12 +27,19 @@ var _base_energy := 0.0
 var _base_range := 0.0
 ## A faint, wide glow around the beam, so its edge isn't a hard circle.
 var _spill: SpotLight3D
+var _aim := Quaternion.IDENTITY
+var _dust: GPUParticles3D
 
 
 func _ready() -> void:
 	_base_energy = light_energy
 	_base_range = spot_range
 	visible = starts_on
+	shadow_caster_mask = 0xFFFFFFFF & ~OWN_BODY_LAYER
+	light_projector = BEAM
+	light_size = 0.03  # softer shadows further from what makes them
+	shadow_blur = 1.4
+	_make_dust.call_deferred()
 	_spill = SpotLight3D.new()
 	_spill.light_color = light_color
 	_spill.light_cull_mask = light_cull_mask
@@ -57,7 +71,76 @@ func _full_energy() -> float:
 	return _base_energy * Settings.flashlight_brightness
 
 
+## Dust floating in the air: you only see it where the beam lights it up.
+func _make_dust() -> void:
+	if not is_multiplayer_authority() or DisplayServer.get_name() == "headless":
+		return
+	_dust = GPUParticles3D.new()
+	_dust.amount = 220
+	_dust.lifetime = 9.0
+	_dust.preprocess = 9.0
+	_dust.visibility_aabb = AABB(Vector3(-5, -3, -9), Vector3(10, 6, 11))
+	_dust.position = Vector3(0, 0, -3.2)
+	var drift := ParticleProcessMaterial.new()
+	drift.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	drift.emission_box_extents = Vector3(2.6, 1.5, 3.0)
+	drift.gravity = Vector3(0.0, -0.012, 0.0)
+	drift.spread = 180.0
+	drift.initial_velocity_min = 0.01
+	drift.initial_velocity_max = 0.06
+	drift.turbulence_enabled = true
+	drift.turbulence_noise_strength = 0.25
+	drift.turbulence_noise_scale = 2.0
+	drift.turbulence_influence_min = 0.02
+	drift.turbulence_influence_max = 0.06
+	drift.scale_min = 0.5
+	drift.scale_max = 1.6
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)])
+	fade.offsets = PackedFloat32Array([0.0, 0.2, 0.8, 1.0])
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	drift.color_ramp = ramp
+	_dust.process_material = drift
+	var speck := QuadMesh.new()
+	speck.size = Vector2(0.007, 0.007)
+	var soft := Gradient.new()
+	soft.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	var dot := GradientTexture2D.new()
+	dot.gradient = soft
+	dot.width = 32
+	dot.height = 32
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(0.5, 0.0)
+	var look := StandardMaterial3D.new()
+	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	look.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	look.vertex_color_use_as_albedo = true
+	look.albedo_texture = dot
+	look.albedo_color = Color(0.9, 0.88, 0.82)
+	look.backlight_enabled = true
+	look.backlight = Color(0.6, 0.58, 0.52)
+	look.proximity_fade_enabled = true
+	look.proximity_fade_distance = 0.15
+	speck.material = look
+	_dust.draw_pass_1 = speck
+	_dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_parent().add_child(_dust)
+
+
 func _process(delta: float) -> void:
+	if _dust:
+		_dust.emitting = visible and Settings.graphics >= 1
+		_dust.visible = visible
+	var holder := get_parent() as Node3D
+	if holder and is_multiplayer_authority():
+		# The beam trails a little behind your eyes, like a hand would.
+		var want := holder.global_basis.get_rotation_quaternion()
+		if _aim.angle_to(want) > 0.7:
+			_aim = want  # teleported, or a cutscene cut
+		_aim = _aim.slerp(want, 1.0 - exp(-FOLLOW * delta))
+		global_basis = Basis(_aim)
 	if not visible:
 		return
 	_update_beam(delta)

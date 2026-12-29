@@ -9,7 +9,7 @@ const INFO := {
 		"name": "Eli Reyes",
 		"role": "Survivor",
 		"ability": "Survival Instinct: sense nearby danger through walls.",
-		"held_item": "res://scenes/player/held_items/dog_tags.tscn",
+		"held_item": "res://scenes/player/held_items/eli_flashlight.tscn",
 		"inventory_items": ["dog_tags", "flashlight", "weapon_pistol", "eli_phone"],
 		"color": Color(0.42, 0.27, 0.16),  # brown canvas jacket
 		"ability_script": "res://scripts/abilities/son_sense.gd",

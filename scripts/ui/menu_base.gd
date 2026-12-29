@@ -34,7 +34,7 @@ func _any_other_menu_open() -> bool:
 
 ## A dark panel in the middle of the screen, filled by child menus.
 func make_panel(size: Vector2) -> VBoxContainer:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_to_group("menus")
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.6)

@@ -39,20 +39,35 @@ func _show_title() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 60
 	add_child(layer)
-	var label := Label.new()
-	label.text = title.replace("\n", ": ")
-	label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 46)
-	label.add_theme_color_override("font_color", Color("d9d3c1"))
-	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	label.add_theme_constant_override("outline_size", 10)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.modulate.a = 0.0
-	layer.add_child(label)
+	# Small red "CHAPTER 1", a thin line that grows, and the name in big letters
+	# that slowly drift apart: like the start of a film.
+	var words := title.split("\n")
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 10)
+	box.modulate.a = 0.0
+	layer.add_child(box)
+	var small := Label.new()
+	small.text = words[0]
+	small.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	HudStyle.text(small, HudStyle.spaced(HudStyle.HEAD, 9), 22, HudStyle.RED)
+	box.add_child(small)
+	var line := ColorRect.new()
+	line.color = Color(HudStyle.BONE, 0.5)
+	line.custom_minimum_size = Vector2(0, 1)
+	line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(line)
+	var name_font := HudStyle.spaced(HudStyle.TITLE, 8)
+	var big := Label.new()
+	big.text = words[words.size() - 1]
+	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	HudStyle.text(big, name_font, 76)
+	box.add_child(big)
 	var tween := create_tween()
-	tween.tween_property(label, "modulate:a", 1.0, 1.0)
-	tween.tween_interval(3.0)
-	tween.tween_property(label, "modulate:a", 0.0, 1.2)
+	tween.tween_property(box, "modulate:a", 1.0, 1.4)
+	tween.parallel().tween_property(line, "custom_minimum_size:x", 420.0, 2.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(name_font, "spacing_glyph", 16, 5.2)
+	tween.tween_property(box, "modulate:a", 0.0, 1.4)
 	tween.tween_callback(layer.queue_free)

@@ -1,0 +1,286 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="black"]
+albedo_color = Color(0.13, 0.135, 0.145, 1)
+metallic = 0.45
+roughness = 0.34
+
+[sub_resource type="StandardMaterial3D" id="grip"]
+albedo_color = Color(0.07, 0.07, 0.075, 1)
+metallic = 0.2
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.45, 0.45, 0.46, 1)
+metallic = 1.0
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="switch"]
+albedo_color = Color(0.35, 0.03, 0.02, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="lens"]
+albedo_color = Color(1, 0.97, 0.9, 1)
+emission_enabled = true
+emission = Color(1, 0.95, 0.84, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="CylinderMesh" id="m_Body"]
+top_radius = 0.0165
+bottom_radius = 0.0165
+height = 0.115
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Tail"]
+top_radius = 0.0155
+bottom_radius = 0.0175
+height = 0.018
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_TailRing"]
+top_radius = 0.0168
+bottom_radius = 0.0168
+height = 0.003
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Neck"]
+top_radius = 0.0265
+bottom_radius = 0.0168
+height = 0.03
+radial_segments = 28
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Head"]
+top_radius = 0.0275
+bottom_radius = 0.0268
+height = 0.032
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Bezel"]
+top_radius = 0.0282
+bottom_radius = 0.0276
+height = 0.005
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Lens"]
+top_radius = 0.0245
+bottom_radius = 0.0245
+height = 0.002
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Ring0"]
+top_radius = 0.0174
+bottom_radius = 0.0174
+height = 0.0052
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Ring1"]
+top_radius = 0.0174
+bottom_radius = 0.0174
+height = 0.0052
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Ring2"]
+top_radius = 0.0174
+bottom_radius = 0.0174
+height = 0.0052
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Ring3"]
+top_radius = 0.0174
+bottom_radius = 0.0174
+height = 0.0052
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Ring4"]
+top_radius = 0.0174
+bottom_radius = 0.0174
+height = 0.0052
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Ring5"]
+top_radius = 0.0174
+bottom_radius = 0.0174
+height = 0.0052
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Ring6"]
+top_radius = 0.0174
+bottom_radius = 0.0174
+height = 0.0052
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Ring7"]
+top_radius = 0.0174
+bottom_radius = 0.0174
+height = 0.0052
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Ring8"]
+top_radius = 0.0174
+bottom_radius = 0.0174
+height = 0.0052
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Fin0"]
+top_radius = 0.0292
+bottom_radius = 0.0292
+height = 0.0028
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Fin1"]
+top_radius = 0.0292
+bottom_radius = 0.0292
+height = 0.0028
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="m_Fin2"]
+top_radius = 0.0292
+bottom_radius = 0.0292
+height = 0.0028
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CapsuleMesh" id="m_Switch"]
+radius = 0.0045
+height = 0.017
+
+[node name="EliFlashlight" type="Node3D"]
+transform = Transform3D(0.79, 0.014, 0.117, 0, 0.794, -0.098, -0.118, 0.097, 0.786, 0.035, -0.02, 0.03)
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.0)
+cast_shadow = 0
+mesh = SubResource("m_Body")
+surface_material_override/0 = SubResource("black")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.067)
+cast_shadow = 0
+mesh = SubResource("m_Tail")
+surface_material_override/0 = SubResource("black")
+
+[node name="TailRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.0565)
+cast_shadow = 0
+mesh = SubResource("m_TailRing")
+surface_material_override/0 = SubResource("steel")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.072)
+cast_shadow = 0
+mesh = SubResource("m_Neck")
+surface_material_override/0 = SubResource("black")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.103)
+cast_shadow = 0
+mesh = SubResource("m_Head")
+surface_material_override/0 = SubResource("black")
+
+[node name="Bezel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.121)
+cast_shadow = 0
+mesh = SubResource("m_Bezel")
+surface_material_override/0 = SubResource("steel")
+
+[node name="Lens" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.1226)
+cast_shadow = 0
+mesh = SubResource("m_Lens")
+surface_material_override/0 = SubResource("lens")
+
+[node name="Ring0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.036)
+cast_shadow = 0
+mesh = SubResource("m_Ring0")
+surface_material_override/0 = SubResource("grip")
+
+[node name="Ring1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.026799999999999997)
+cast_shadow = 0
+mesh = SubResource("m_Ring1")
+surface_material_override/0 = SubResource("grip")
+
+[node name="Ring2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.017599999999999998)
+cast_shadow = 0
+mesh = SubResource("m_Ring2")
+surface_material_override/0 = SubResource("grip")
+
+[node name="Ring3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.008399999999999998)
+cast_shadow = 0
+mesh = SubResource("m_Ring3")
+surface_material_override/0 = SubResource("grip")
+
+[node name="Ring4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.0008000000000000021)
+cast_shadow = 0
+mesh = SubResource("m_Ring4")
+surface_material_override/0 = SubResource("grip")
+
+[node name="Ring5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.010000000000000002)
+cast_shadow = 0
+mesh = SubResource("m_Ring5")
+surface_material_override/0 = SubResource("grip")
+
+[node name="Ring6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.019200000000000002)
+cast_shadow = 0
+mesh = SubResource("m_Ring6")
+surface_material_override/0 = SubResource("grip")
+
+[node name="Ring7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.0284)
+cast_shadow = 0
+mesh = SubResource("m_Ring7")
+surface_material_override/0 = SubResource("grip")
+
+[node name="Ring8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.0376)
+cast_shadow = 0
+mesh = SubResource("m_Ring8")
+surface_material_override/0 = SubResource("grip")
+
+[node name="Fin0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.092)
+cast_shadow = 0
+mesh = SubResource("m_Fin0")
+surface_material_override/0 = SubResource("black")
+
+[node name="Fin1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.0992)
+cast_shadow = 0
+mesh = SubResource("m_Fin1")
+surface_material_override/0 = SubResource("black")
+
+[node name="Fin2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.1064)
+cast_shadow = 0
+mesh = SubResource("m_Fin2")
+surface_material_override/0 = SubResource("black")
+
+[node name="Switch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.0175, -0.046)
+cast_shadow = 0
+mesh = SubResource("m_Switch")
+surface_material_override/0 = SubResource("switch")

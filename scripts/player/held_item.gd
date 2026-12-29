@@ -18,3 +18,12 @@ func _ready() -> void:
 	add_child(item)
 	for mesh in item.find_children("*", "GeometryInstance3D"):
 		mesh.layers = HELD_ITEM_LAYER
+	# A little light of its own (only on the item), so it's never a black shape.
+	var glint := OmniLight3D.new()
+	glint.light_cull_mask = HELD_ITEM_LAYER
+	glint.light_color = Color(1.0, 0.93, 0.82)
+	glint.light_energy = 0.16
+	glint.light_volumetric_fog_energy = 0.0
+	glint.omni_range = 0.9
+	glint.position = Vector3(-0.22, 0.3, 0.12)
+	add_child(glint)

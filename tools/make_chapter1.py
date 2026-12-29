@@ -52,7 +52,7 @@ night_sky=sc.sub("ShaderMaterial", shader=ER(sc.ext("Shader","res://assets/shade
 sky=sc.sub("Sky", sky_material=SR(night_sky))
 env=sc.sub("Environment", background_mode="2", sky=SR(sky), ambient_light_source="2", ambient_light_color=col(0.18,0.22,0.28), ambient_light_energy="0.22",
            tonemap_mode="2", tonemap_exposure="1.25", ssao_enabled="true", glow_enabled="true", glow_intensity="1.0", glow_bloom="0.08", glow_hdr_threshold="0.9", volumetric_fog_enabled="true", volumetric_fog_density="0.022",
-           volumetric_fog_albedo=col(0.7,0.75,0.8), volumetric_fog_length="45.0", adjustment_enabled="true", adjustment_contrast="1.15", adjustment_saturation="1.12")
+           volumetric_fog_albedo=col(0.7,0.75,0.8), volumetric_fog_length="45.0", adjustment_enabled="true", adjustment_contrast="1.08", adjustment_saturation="0.94")
 navmesh=sc.sub("NavigationMesh", geometry_parsed_geometry_type="1", geometry_source_geometry_mode="1", geometry_source_group_name='&"chapter1_nav"', agent_height="2.0", agent_radius="0.5", agent_max_climb="0.25", filter_baking_aabb="AABB(0, -10, -100, 90, 6, 66)")
 
 sc.node("Chapter1","Node3D",script=ER(S_CHAPTER))
@@ -160,7 +160,10 @@ def light(name,parent,pos,color=(0.8,1,0.88),energy=1.0,rng=7.0,flicker=None,pul
     # Pale lamps take on their room's color (red alarms and the like keep their own).
     if min(color)/max(color)>0.5:
         tint=room_color(*pos)
-        if tint: color=tint; energy=round(energy*1.35,3)
+        if tint:
+            # Mostly an old warm-white lamp, only leaning toward the room's color:
+            # one pure color over everything looks like a disco, not a real place.
+            lamp=(1.0,0.90,0.74); color=tuple(round(0.56*t+0.44*l,3) for t,l in zip(tint,lamp)); energy=round(energy*1.25,3)
     if fixture=="auto":
         x,y,z=pos
         fixture="bulb" if y<-0.5 else ("tube" if -10<=x<=10 and -16<=z<=0 and y>2 else None)

@@ -34,6 +34,9 @@ var _storage_grid: GridContainer = null
 var _storage_vbox: VBoxContainer = null
 
 var _message_tween: Tween
+var _prompt: KeyPrompt
+var _gauges: HudGauges
+var _hotbar_awake := 5.0
 var _subtitle_left := 0.0
 
 
@@ -43,6 +46,7 @@ func _ready() -> void:
 	_on_stamina_changed(stamina.current, stamina.max_stamina)
 	message_label.modulate.a = 0.0
 	flash_overlay.modulate.a = 0.0
+	_dress_up()
 	_build_quick_hotbar()
 	_build_storage_panel()
 	_build_durability_bar()
@@ -51,34 +55,69 @@ func _ready() -> void:
 	_refresh_all()
 
 
+## Fonts, sizes and places. (The nodes themselves are in ui/player_hud.tscn.)
+func _dress_up() -> void:
+	prompt_label.hide()
+	_prompt = KeyPrompt.new()
+	_prompt.set_anchors_preset(Control.PRESET_CENTER)
+	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_prompt.position.y += 54.0
+	add_child(_prompt)
+	ability_label.hide()
+	battery_label.hide()
+	_gauges = HudGauges.new()
+	_gauges.player = player
+	_gauges.ability_holder = ability_holder
+	_gauges.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_gauges.position = Vector2(44, -104)
+	add_child(_gauges)
+
+	var cross := $Crosshair as ColorRect
+	cross.color = Color(HudStyle.BONE, 0.55)
+	cross.offset_left = -1.5
+	cross.offset_top = -1.5
+	cross.offset_right = 1.5
+	cross.offset_bottom = 1.5
+	HudStyle.text(status_label, HudStyle.HEAD, 20, HudStyle.AMBER)
+	HudStyle.text(message_label, HudStyle.spaced(HudStyle.HEAD, 1), 23)
+	message_label.offset_top = 64.0
+	HudStyle.text(subtitle_label, HudStyle.HEAD, 24, Color(0.97, 0.95, 0.9))
+	subtitle_label.offset_top = -170.0
+	subtitle_label.offset_bottom = -110.0
+	HudStyle.bar(stamina_bar)
+	stamina_bar.offset_top = -40.0
+	stamina_bar.offset_bottom = -37.0
+	stamina_bar.offset_left = -110.0
+	stamina_bar.offset_right = 110.0
+	HudStyle.bar(action_bar, HudStyle.RED)
+	action_bar.offset_top = 92.0
+	action_bar.offset_bottom = 96.0
+	storage_panel.add_theme_stylebox_override("panel", HudStyle.card(0.94))
+
+
 func _process(_delta: float) -> void:
 	var target := interactor.current_target
 	var teammate: Player = player.get_node("InventoryControls").get_teammate_in_reach()
 	var held := player.inventory.get_active_quick()
-	prompt_label.visible = not player.is_downed and (target != null or (teammate != null and not held.is_empty()))
+	_prompt.visible = not player.is_downed and (target != null or (teammate != null and not held.is_empty()))
 	if target:
-		prompt_label.text = target.get_prompt(player)
-	elif prompt_label.visible:
+		_prompt.show_text(target.get_prompt(player))
+	elif _prompt.visible:
 		var give_prompt: String = player.get_node("InventoryControls").get_give_prompt()
-		if give_prompt != "":
-			prompt_label.text = give_prompt
-		else:
-			prompt_label.text = "[T] Give %s to %s" % [Items.display_name(held),
-					GameState.get_player_name(teammate.name.to_int())]
+		_prompt.show_text(give_prompt if give_prompt != "" else "[T] Give %s to %s" % [Items.display_name(held),
+				GameState.get_player_name(teammate.name.to_int())])
+	($Crosshair as ColorRect).color.a = 1.0 if target else 0.4
 
-	var charge := player.flashlight.charge
-	battery_label.text = "[F] Flashlight  %d%%" % roundi(charge * 100.0)
-	battery_label.modulate = Color(1, 0.45, 0.35) if charge < player.flashlight.low_battery else Color.WHITE
+	# The item list shows when something changes, then gets out of the way.
+	_hotbar_awake -= _delta
+	hotbar.modulate.a = move_toward(hotbar.modulate.a, 1.0 if _hotbar_awake > 0.0 or storage_panel.visible else 0.0,
+			_delta * (6.0 if _hotbar_awake > 0.0 else 0.8))
 
 	var ability: Ability = ability_holder.ability
 	if ability:
-		var state := "Ready" if ability.is_ready_to_use() else "%ds" % ceili(ability.cooldown_left)
-		ability_label.text = "[Q] %s   %s" % [ability.ability_name, state]
 		action_bar.visible = ability.progress >= 0.0
 		action_bar.value = maxf(ability.progress, 0.0) * 100.0
 		status_label.text = ability.status_text
-	else:
-		ability_label.text = ""
 	if interactor.hold_progress >= 0.0:
 		action_bar.visible = true
 		action_bar.value = interactor.hold_progress * 100.0
@@ -129,30 +168,24 @@ func _build_quick_hotbar() -> void:
 	_quick_panels.clear()
 	_quick_labels.clear()
 
-	# Fixed 4 quick slots, one above the other on the right
-	var width := 160
+	# Four quick slots down the right side: a number and a name, nothing else.
+	hotbar.offset_left = -324.0
+	hotbar.offset_right = -44.0
 	for i in Inventory.QUICK_SLOTS:
 		var panel := PanelContainer.new()
-		panel.custom_minimum_size = Vector2(width, 50)
-		panel.add_theme_constant_override("margin_left", 4)
-		panel.add_theme_constant_override("margin_right", 4)
-		panel.add_theme_constant_override("margin_top", 4)
-		panel.add_theme_constant_override("margin_bottom", 4)
-		var vbox := VBoxContainer.new()
-		vbox.add_theme_constant_override("separation", 2)
-		panel.add_child(vbox)
-		var key_label := Label.new()
-		key_label.text = "[%d]" % (i + 1)
-		key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		key_label.add_theme_font_size_override("font_size", 12)
-		key_label.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
-		vbox.add_child(key_label)
+		panel.custom_minimum_size = Vector2(280, 0)
+		panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_END
+		row.add_theme_constant_override("separation", 12)
+		panel.add_child(row)
 		var item_label := Label.new()
-		item_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		item_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		item_label.clip_text = true
-		item_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		vbox.add_child(item_label)
+		HudStyle.text(item_label, HudStyle.spaced(HudStyle.HEAD, 1), 19)
+		row.add_child(item_label)
+		var key_label := Label.new()
+		key_label.text = str(i + 1)
+		HudStyle.text(key_label, HudStyle.MONO, 14, HudStyle.DIM)
+		row.add_child(key_label)
 		hotbar.add_child(panel)
 		_quick_panels.append(panel)
 		_quick_labels.append(item_label)
@@ -165,10 +198,9 @@ func _build_storage_panel() -> void:
 	storage_panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "STORAGE  (Click item, then click quick slot to swap)"
+	title.text = "BAG     click an item, then a quick slot, to swap them"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 16)
-	title.add_theme_color_override("font_color", Color(0.9, 0.85, 0.7))
+	HudStyle.text(title, HudStyle.spaced(HudStyle.HEAD, 1), 18)
 	vbox.add_child(title)
 
 	var scroll := ScrollContainer.new()
@@ -214,12 +246,17 @@ func _refresh_all() -> void:
 
 func _refresh_quick_hotbar() -> void:
 	var inventory: Inventory = player.get_node("Inventory")
+	_hotbar_awake = 4.0
 	for i in Inventory.QUICK_SLOTS:
 		var item := inventory.get_quick(i)
-		var item_name := Items.display_name(item) if not item.is_empty() else "-"
-		_quick_labels[i].text = item_name
+		_quick_labels[i].text = Items.display_name(item).to_upper() if not item.is_empty() else ""
 		var selected := i == inventory.active_quick
-		_quick_panels[i].modulate = Color(1, 1, 1, 1) if selected else Color(1, 1, 1, 0.45)
+		_quick_panels[i].visible = not item.is_empty() or storage_panel.visible
+		if item.is_empty():
+			_quick_labels[i].text = "—"
+		_quick_labels[i].add_theme_color_override("font_color", HudStyle.BONE if selected else HudStyle.DIM)
+		_quick_labels[i].add_theme_font_size_override("font_size", 22 if selected else 17)
+		_quick_panels[i].modulate = Color.WHITE
 
 
 func _refresh_storage_panel() -> void:
@@ -234,7 +271,8 @@ func _refresh_storage_panel() -> void:
 	for i in inventory.storage_count():
 		var item := inventory.get_storage(i)
 		var panel := PanelContainer.new()
-		panel.custom_minimum_size = Vector2(90, 50)
+		panel.custom_minimum_size = Vector2(120, 62)
+		panel.add_theme_stylebox_override("panel", HudStyle.card(0.6))
 		panel.add_theme_constant_override("margin_left", 4)
 		panel.add_theme_constant_override("margin_right", 4)
 		panel.add_theme_constant_override("margin_top", 4)
@@ -244,7 +282,8 @@ func _refresh_storage_panel() -> void:
 		panel.add_child(vbox)
 
 		var item_label := Label.new()
-		item_label.text = Items.display_name(item) if not item.is_empty() else "Empty"
+		item_label.text = Items.display_name(item) if not item.is_empty() else ""
+		HudStyle.text(item_label, HudStyle.HEAD, 15)
 		item_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		item_label.clip_text = true
 		item_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -260,7 +299,7 @@ func _refresh_storage_panel() -> void:
 
 func open_storage_menu() -> void:
 	storage_panel.visible = true
-	_refresh_storage_panel()
+	_refresh_all()
 
 
 func close_storage_menu() -> void:
@@ -278,7 +317,7 @@ func _on_storage_slot_gui_input(event: InputEvent, storage_idx: int) -> void:
 		_pending_storage_swap = storage_idx
 		# Highlight quick slots to indicate swap mode
 		for p in _quick_panels:
-			p.add_theme_color_override("panel_color", Color(0.3, 0.5, 0.3, 0.8))
+			p.modulate = HudStyle.AMBER
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -291,12 +330,12 @@ func _gui_input(event: InputEvent) -> void:
 				player.inventory.request_swap(i, _pending_storage_swap)
 				_pending_storage_swap = -1
 				for p in _quick_panels:
-					p.add_theme_color_override("panel_color", Color(1, 1, 1, 1))
+					p.modulate = Color.WHITE
 				return
 		# Clicked elsewhere - cancel
 		_pending_storage_swap = -1
 		for p in _quick_panels:
-			p.add_theme_color_override("panel_color", Color(1, 1, 1, 1))
+			p.modulate = Color.WHITE
 
 
 func _is_mouse_over(control: Control, mouse_pos: Vector2) -> bool:

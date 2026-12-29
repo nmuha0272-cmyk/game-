@@ -229,8 +229,8 @@ volumetric_fog_density = 0.022
 volumetric_fog_albedo = Color(0.7, 0.75, 0.8, 1)
 volumetric_fog_length = 45.0
 adjustment_enabled = true
-adjustment_contrast = 1.15
-adjustment_saturation = 1.12
+adjustment_contrast = 1.08
+adjustment_saturation = 0.94
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_81"]
 geometry_parsed_geometry_type = 1
@@ -732,9 +732,9 @@ size = Vector3(0.03, 0.5, 0.03)
 size = Vector3(0.015, 0.015, 22)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_207"]
-albedo_color = Color(1, 0.72, 0.38, 1)
+albedo_color = Color(1, 0.799, 0.538, 1)
 emission_enabled = true
-emission = Color(1, 0.72, 0.38, 1)
+emission = Color(1, 0.799, 0.538, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="BoxMesh" id="BoxMesh_208"]
@@ -744,21 +744,21 @@ size = Vector3(1.3, 0.06, 0.28)
 size = Vector3(1.2, 0.03, 0.16)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_210"]
-albedo_color = Color(0.62, 1, 0.62, 1)
+albedo_color = Color(0.787, 0.956, 0.673, 1)
 emission_enabled = true
-emission = Color(0.62, 1, 0.62, 1)
+emission = Color(0.787, 0.956, 0.673, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_211"]
-albedo_color = Color(1, 0.55, 0.28, 1)
+albedo_color = Color(1, 0.704, 0.482, 1)
 emission_enabled = true
-emission = Color(1, 0.55, 0.28, 1)
+emission = Color(1, 0.704, 0.482, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_212"]
-albedo_color = Color(0.42, 0.75, 1, 1)
+albedo_color = Color(0.675, 0.816, 0.886, 1)
 emission_enabled = true
-emission = Color(0.42, 0.75, 1, 1)
+emission = Color(0.675, 0.816, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_213"]
@@ -1717,15 +1717,15 @@ emission_energy_multiplier = 4.0
 size = Vector3(2.2, 3, 3)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_443"]
-albedo_color = Color(0.8, 1, 0.38, 1)
+albedo_color = Color(0.888, 0.956, 0.538, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.38, 1)
+emission = Color(0.888, 0.956, 0.538, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_444"]
-albedo_color = Color(0.8, 1, 0.38, 1)
+albedo_color = Color(0.888, 0.956, 0.538, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.38, 1)
+emission = Color(0.888, 0.956, 0.538, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_445"]
@@ -1741,21 +1741,21 @@ emission = Color(0.3, 0.6, 0.4, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_447"]
-albedo_color = Color(0.8, 1, 0.38, 1)
+albedo_color = Color(0.888, 0.956, 0.538, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.38, 1)
+emission = Color(0.888, 0.956, 0.538, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_448"]
-albedo_color = Color(0.8, 1, 0.38, 1)
+albedo_color = Color(0.888, 0.956, 0.538, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.38, 1)
+emission = Color(0.888, 0.956, 0.538, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_449"]
-albedo_color = Color(0.8, 1, 0.38, 1)
+albedo_color = Color(0.888, 0.956, 0.538, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.38, 1)
+emission = Color(0.888, 0.956, 0.538, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_450"]
@@ -1860,15 +1860,15 @@ size = Vector3(9, 3, 5)
 size = Vector3(4, 3, 4)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_471"]
-albedo_color = Color(1, 0.42, 0.25, 1)
+albedo_color = Color(1, 0.631, 0.466, 1)
 emission_enabled = true
-emission = Color(1, 0.42, 0.25, 1)
+emission = Color(1, 0.631, 0.466, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_472"]
-albedo_color = Color(1, 0.42, 0.25, 1)
+albedo_color = Color(1, 0.631, 0.466, 1)
 emission_enabled = true
-emission = Color(1, 0.42, 0.25, 1)
+emission = Color(1, 0.631, 0.466, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_473"]
@@ -1878,9 +1878,9 @@ emission = Color(1, 0.08, 0.04, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_474"]
-albedo_color = Color(1, 0.42, 0.25, 1)
+albedo_color = Color(1, 0.631, 0.466, 1)
 emission_enabled = true
-emission = Color(1, 0.42, 0.25, 1)
+emission = Color(1, 0.631, 0.466, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_477"]
@@ -1939,15 +1939,15 @@ emission = Color(0.1, 0.5, 0.2, 1)
 emission_energy_multiplier = 0.6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_493"]
-albedo_color = Color(0.55, 1, 0.4, 1)
+albedo_color = Color(0.748, 0.956, 0.55, 1)
 emission_enabled = true
-emission = Color(0.55, 1, 0.4, 1)
+emission = Color(0.748, 0.956, 0.55, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_494"]
-albedo_color = Color(0.55, 1, 0.4, 1)
+albedo_color = Color(0.748, 0.956, 0.55, 1)
 emission_enabled = true
-emission = Color(0.55, 1, 0.4, 1)
+emission = Color(0.748, 0.956, 0.55, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_495"]
@@ -1962,15 +1962,15 @@ radius = 0.22
 height = 1.6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_498"]
-albedo_color = Color(0.35, 1, 0.48, 1)
+albedo_color = Color(0.636, 0.956, 0.594, 1)
 emission_enabled = true
-emission = Color(0.35, 1, 0.48, 1)
+emission = Color(0.636, 0.956, 0.594, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_499"]
-albedo_color = Color(0.35, 1, 0.48, 1)
+albedo_color = Color(0.636, 0.956, 0.594, 1)
 emission_enabled = true
-emission = Color(0.35, 1, 0.48, 1)
+emission = Color(0.636, 0.956, 0.594, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_500"]
@@ -2034,15 +2034,15 @@ size = Vector3(5.8, 2.1, 0.02)
 size = Vector3(5.8, 2.1, 0.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_524"]
-albedo_color = Color(0.72, 0.45, 1, 1)
+albedo_color = Color(0.843, 0.648, 0.886, 1)
 emission_enabled = true
-emission = Color(0.72, 0.45, 1, 1)
+emission = Color(0.843, 0.648, 0.886, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_525"]
-albedo_color = Color(0.72, 0.45, 1, 1)
+albedo_color = Color(0.843, 0.648, 0.886, 1)
 emission_enabled = true
-emission = Color(0.72, 0.45, 1, 1)
+emission = Color(0.843, 0.648, 0.886, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_526"]
@@ -2052,24 +2052,24 @@ size = Vector3(4, 3, 2)
 size = Vector3(2.6, 2.4, 2.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_530"]
-albedo_color = Color(1, 0.68, 0.22, 1)
+albedo_color = Color(1, 0.777, 0.449, 1)
 emission_enabled = true
-emission = Color(1, 0.68, 0.22, 1)
+emission = Color(1, 0.777, 0.449, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_532"]
 size = Vector3(1.7, 0.6, 0.01)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_533"]
-albedo_color = Color(1, 0.68, 0.22, 1)
+albedo_color = Color(1, 0.777, 0.449, 1)
 emission_enabled = true
-emission = Color(1, 0.68, 0.22, 1)
+emission = Color(1, 0.777, 0.449, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_534"]
-albedo_color = Color(0.8, 1, 0.38, 1)
+albedo_color = Color(0.888, 0.956, 0.538, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.38, 1)
+emission = Color(0.888, 0.956, 0.538, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_535"]
@@ -2142,9 +2142,9 @@ radial_segments = 10
 rings = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_555"]
-albedo_color = Color(0.3, 0.85, 1, 1)
+albedo_color = Color(0.608, 0.872, 0.886, 1)
 emission_enabled = true
-emission = Color(0.3, 0.85, 1, 1)
+emission = Color(0.608, 0.872, 0.886, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_557"]
@@ -2180,9 +2180,9 @@ transparency = 1
 roughness = 0.1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_568"]
-albedo_color = Color(0.45, 1, 0.88, 1)
+albedo_color = Color(0.692, 0.956, 0.818, 1)
 emission_enabled = true
-emission = Color(0.45, 1, 0.88, 1)
+emission = Color(0.692, 0.956, 0.818, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_569"]
@@ -2330,27 +2330,27 @@ rings = 4
 size = Vector3(3.2, 0.18, 0.18)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_610"]
-albedo_color = Color(0.8, 1, 0.38, 1)
+albedo_color = Color(0.888, 0.956, 0.538, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.38, 1)
+emission = Color(0.888, 0.956, 0.538, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_611"]
-albedo_color = Color(0.8, 1, 0.38, 1)
+albedo_color = Color(0.888, 0.956, 0.538, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.38, 1)
+emission = Color(0.888, 0.956, 0.538, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_612"]
-albedo_color = Color(0.8, 1, 0.38, 1)
+albedo_color = Color(0.888, 0.956, 0.538, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.38, 1)
+emission = Color(0.888, 0.956, 0.538, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_613"]
-albedo_color = Color(0.8, 1, 0.38, 1)
+albedo_color = Color(0.888, 0.956, 0.538, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.38, 1)
+emission = Color(0.888, 0.956, 0.538, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_614"]
@@ -2406,9 +2406,9 @@ radial_segments = 8
 rings = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_624"]
-albedo_color = Color(0.8, 1, 0.38, 1)
+albedo_color = Color(0.888, 0.956, 0.538, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.38, 1)
+emission = Color(0.888, 0.956, 0.538, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_625"]
@@ -2429,9 +2429,9 @@ roughness = 0.4
 metallic = 0.8
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_629"]
-albedo_color = Color(0.8, 1, 0.38, 1)
+albedo_color = Color(0.888, 0.956, 0.538, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.38, 1)
+emission = Color(0.888, 0.956, 0.538, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_630"]
@@ -2452,15 +2452,15 @@ radius = 0.32
 height = 0.9
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_634"]
-albedo_color = Color(1, 0.6, 0.3, 1)
+albedo_color = Color(1, 0.732, 0.494, 1)
 emission_enabled = true
-emission = Color(1, 0.6, 0.3, 1)
+emission = Color(1, 0.732, 0.494, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_635"]
-albedo_color = Color(1, 0.6, 0.3, 1)
+albedo_color = Color(1, 0.732, 0.494, 1)
 emission_enabled = true
-emission = Color(1, 0.6, 0.3, 1)
+emission = Color(1, 0.732, 0.494, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_636"]
@@ -2503,33 +2503,33 @@ radial_segments = 10
 rings = 5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_647"]
-albedo_color = Color(0.45, 0.85, 1, 1)
+albedo_color = Color(0.692, 0.872, 0.886, 1)
 emission_enabled = true
-emission = Color(0.45, 0.85, 1, 1)
+emission = Color(0.692, 0.872, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_648"]
-albedo_color = Color(0.45, 0.85, 1, 1)
+albedo_color = Color(0.692, 0.872, 0.886, 1)
 emission_enabled = true
-emission = Color(0.45, 0.85, 1, 1)
+emission = Color(0.692, 0.872, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_649"]
-albedo_color = Color(0.45, 0.85, 1, 1)
+albedo_color = Color(0.692, 0.872, 0.886, 1)
 emission_enabled = true
-emission = Color(0.45, 0.85, 1, 1)
+emission = Color(0.692, 0.872, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_650"]
-albedo_color = Color(0.45, 0.85, 1, 1)
+albedo_color = Color(0.692, 0.872, 0.886, 1)
 emission_enabled = true
-emission = Color(0.45, 0.85, 1, 1)
+emission = Color(0.692, 0.872, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_651"]
-albedo_color = Color(0.45, 0.85, 1, 1)
+albedo_color = Color(0.692, 0.872, 0.886, 1)
 emission_enabled = true
-emission = Color(0.45, 0.85, 1, 1)
+emission = Color(0.692, 0.872, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_652"]
@@ -2560,24 +2560,24 @@ size = Vector3(0.9, 0.6, 0.5)
 size = Vector3(0.75, 0.45, 0.01)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_658"]
-albedo_color = Color(0.45, 0.85, 1, 1)
+albedo_color = Color(0.692, 0.872, 0.886, 1)
 emission_enabled = true
-emission = Color(0.45, 0.85, 1, 1)
+emission = Color(0.692, 0.872, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="BoxMesh" id="BoxMesh_659"]
 size = Vector3(0.02, 0.9, 2.2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_660"]
-albedo_color = Color(0.45, 0.85, 1, 1)
+albedo_color = Color(0.692, 0.872, 0.886, 1)
 emission_enabled = true
-emission = Color(0.45, 0.85, 1, 1)
+emission = Color(0.692, 0.872, 0.886, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_661"]
-albedo_color = Color(0.45, 0.85, 1, 1)
+albedo_color = Color(0.692, 0.872, 0.886, 1)
 emission_enabled = true
-emission = Color(0.45, 0.85, 1, 1)
+emission = Color(0.692, 0.872, 0.886, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_662"]
@@ -2598,33 +2598,33 @@ rings = 1
 size = Vector3(3.6, 2.7, 3.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_668"]
-albedo_color = Color(0.3, 0.5, 1, 1)
+albedo_color = Color(0.608, 0.676, 0.886, 1)
 emission_enabled = true
-emission = Color(0.3, 0.5, 1, 1)
+emission = Color(0.608, 0.676, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_669"]
-albedo_color = Color(0.3, 0.5, 1, 1)
+albedo_color = Color(0.608, 0.676, 0.886, 1)
 emission_enabled = true
-emission = Color(0.3, 0.5, 1, 1)
+emission = Color(0.608, 0.676, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_670"]
-albedo_color = Color(0.3, 0.5, 1, 1)
+albedo_color = Color(0.608, 0.676, 0.886, 1)
 emission_enabled = true
-emission = Color(0.3, 0.5, 1, 1)
+emission = Color(0.608, 0.676, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_671"]
-albedo_color = Color(0.3, 0.5, 1, 1)
+albedo_color = Color(0.608, 0.676, 0.886, 1)
 emission_enabled = true
-emission = Color(0.3, 0.5, 1, 1)
+emission = Color(0.608, 0.676, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_672"]
-albedo_color = Color(0.3, 0.5, 1, 1)
+albedo_color = Color(0.608, 0.676, 0.886, 1)
 emission_enabled = true
-emission = Color(0.3, 0.5, 1, 1)
+emission = Color(0.608, 0.676, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_673"]
@@ -2657,27 +2657,27 @@ size = Vector3(6, 2.7, 5)
 size = Vector3(1.8, 3, 2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_682"]
-albedo_color = Color(1, 0.62, 0.2, 1)
+albedo_color = Color(1, 0.743, 0.438, 1)
 emission_enabled = true
-emission = Color(1, 0.62, 0.2, 1)
+emission = Color(1, 0.743, 0.438, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_683"]
-albedo_color = Color(1, 0.62, 0.2, 1)
+albedo_color = Color(1, 0.743, 0.438, 1)
 emission_enabled = true
-emission = Color(1, 0.62, 0.2, 1)
+emission = Color(1, 0.743, 0.438, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_684"]
-albedo_color = Color(1, 0.62, 0.2, 1)
+albedo_color = Color(1, 0.743, 0.438, 1)
 emission_enabled = true
-emission = Color(1, 0.62, 0.2, 1)
+emission = Color(1, 0.743, 0.438, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_685"]
-albedo_color = Color(1, 0.62, 0.2, 1)
+albedo_color = Color(1, 0.743, 0.438, 1)
 emission_enabled = true
-emission = Color(1, 0.62, 0.2, 1)
+emission = Color(1, 0.743, 0.438, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_686"]
@@ -2741,27 +2741,27 @@ emission = Color(0.75, 0.9, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_699"]
-albedo_color = Color(0.5, 0.82, 1, 1)
+albedo_color = Color(0.72, 0.855, 0.886, 1)
 emission_enabled = true
-emission = Color(0.5, 0.82, 1, 1)
+emission = Color(0.72, 0.855, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_700"]
-albedo_color = Color(0.5, 0.82, 1, 1)
+albedo_color = Color(0.72, 0.855, 0.886, 1)
 emission_enabled = true
-emission = Color(0.5, 0.82, 1, 1)
+emission = Color(0.72, 0.855, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_701"]
-albedo_color = Color(0.5, 0.82, 1, 1)
+albedo_color = Color(0.72, 0.855, 0.886, 1)
 emission_enabled = true
-emission = Color(0.5, 0.82, 1, 1)
+emission = Color(0.72, 0.855, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_702"]
-albedo_color = Color(0.5, 0.82, 1, 1)
+albedo_color = Color(0.72, 0.855, 0.886, 1)
 emission_enabled = true
-emission = Color(0.5, 0.82, 1, 1)
+emission = Color(0.72, 0.855, 0.886, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_703"]
@@ -2836,18 +2836,18 @@ size = Vector3(0.9, 0.6, 1.95)
 size = Vector3(0.9, 0.6, 1.95)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_738"]
-albedo_color = Color(0.4, 0.6, 1, 1)
+albedo_color = Color(0.664, 0.732, 0.886, 1)
 emission_enabled = true
-emission = Color(0.4, 0.6, 1, 1)
+emission = Color(0.664, 0.732, 0.886, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_739"]
 size = Vector3(2.6, 0.7, 0.01)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_740"]
-albedo_color = Color(0.4, 0.6, 1, 1)
+albedo_color = Color(0.664, 0.732, 0.886, 1)
 emission_enabled = true
-emission = Color(0.4, 0.6, 1, 1)
+emission = Color(0.664, 0.732, 0.886, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_741"]
@@ -2891,51 +2891,51 @@ emission = Color(1, 0.7, 0.28, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_780"]
-albedo_color = Color(0.45, 1, 0.3, 1)
+albedo_color = Color(0.692, 0.956, 0.494, 1)
 emission_enabled = true
-emission = Color(0.45, 1, 0.3, 1)
+emission = Color(0.692, 0.956, 0.494, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_781"]
-albedo_color = Color(1, 0.42, 0.25, 1)
+albedo_color = Color(1, 0.631, 0.466, 1)
 emission_enabled = true
-emission = Color(1, 0.42, 0.25, 1)
+emission = Color(1, 0.631, 0.466, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_782"]
-albedo_color = Color(0.35, 1, 0.48, 1)
+albedo_color = Color(0.636, 0.956, 0.594, 1)
 emission_enabled = true
-emission = Color(0.35, 1, 0.48, 1)
+emission = Color(0.636, 0.956, 0.594, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_783"]
-albedo_color = Color(0.72, 0.45, 1, 1)
+albedo_color = Color(0.843, 0.648, 0.886, 1)
 emission_enabled = true
-emission = Color(0.72, 0.45, 1, 1)
+emission = Color(0.843, 0.648, 0.886, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_784"]
-albedo_color = Color(0.5, 0.82, 1, 1)
+albedo_color = Color(0.72, 0.855, 0.886, 1)
 emission_enabled = true
-emission = Color(0.5, 0.82, 1, 1)
+emission = Color(0.72, 0.855, 0.886, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_785"]
-albedo_color = Color(0.3, 0.5, 1, 1)
+albedo_color = Color(0.608, 0.676, 0.886, 1)
 emission_enabled = true
-emission = Color(0.3, 0.5, 1, 1)
+emission = Color(0.608, 0.676, 0.886, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_786"]
-albedo_color = Color(0.4, 0.6, 1, 1)
+albedo_color = Color(0.664, 0.732, 0.886, 1)
 emission_enabled = true
-emission = Color(0.4, 0.6, 1, 1)
+emission = Color(0.664, 0.732, 0.886, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_787"]
-albedo_color = Color(0.3, 0.85, 1, 1)
+albedo_color = Color(0.608, 0.872, 0.886, 1)
 emission_enabled = true
-emission = Color(0.3, 0.85, 1, 1)
+emission = Color(0.608, 0.872, 0.886, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_788"]
@@ -5464,8 +5464,8 @@ script = ExtResource("25_x")
 
 [node name="OfficeLight" type="OmniLight3D" parent="Puzzles/BuildingLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3, -8)
-light_color = Color(1, 0.72, 0.38, 1)
-light_energy = 1.215
+light_color = Color(1, 0.799, 0.538, 1)
+light_energy = 1.125
 shadow_enabled = true
 omni_range = 8
 script = ExtResource("33_x")
@@ -5486,8 +5486,8 @@ cast_shadow = 0
 
 [node name="HallLight" type="OmniLight3D" parent="Puzzles/BuildingLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 3, -8)
-light_color = Color(0.62, 1, 0.62, 1)
-light_energy = 0.81
+light_color = Color(0.787, 0.956, 0.673, 1)
+light_energy = 0.75
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -5508,8 +5508,8 @@ cast_shadow = 0
 
 [node name="DirectorLight" type="OmniLight3D" parent="Puzzles/BuildingLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -11)
-light_color = Color(1, 0.55, 0.28, 1)
-light_energy = 1.08
+light_color = Color(1, 0.704, 0.482, 1)
+light_energy = 1.0
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -5530,8 +5530,8 @@ cast_shadow = 0
 
 [node name="BreakLight" type="OmniLight3D" parent="Puzzles/BuildingLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -3)
-light_color = Color(0.42, 0.75, 1, 1)
-light_energy = 0.81
+light_color = Color(0.675, 0.816, 0.886, 1)
+light_energy = 0.75
 shadow_enabled = true
 omni_range = 5
 script = ExtResource("33_x")
@@ -5847,8 +5847,8 @@ cast_shadow = 0
 
 [node name="Spark1" type="OmniLight3D" parent="Station/Decay"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.16041, -10.5)
-light_color = Color(0.62, 1, 0.62, 1)
-light_energy = 1.89
+light_color = Color(0.787, 0.956, 0.673, 1)
+light_energy = 1.75
 shadow_enabled = false
 omni_range = 3.0
 script = ExtResource("33_x")
@@ -5892,8 +5892,8 @@ cast_shadow = 0
 
 [node name="Spark4" type="OmniLight3D" parent="Station/Decay"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.6708, -13.8)
-light_color = Color(1, 0.55, 0.28, 1)
-light_energy = 1.89
+light_color = Color(1, 0.704, 0.482, 1)
+light_energy = 1.75
 shadow_enabled = false
 omni_range = 3.0
 script = ExtResource("33_x")
@@ -8193,8 +8193,8 @@ cast_shadow = 0
 
 [node name="VendingGlow" type="OmniLight3D" parent="Station/Decay"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.2, -4.7)
-light_color = Color(0.42, 0.75, 1, 1)
-light_energy = 0.675
+light_color = Color(0.675, 0.816, 0.886, 1)
+light_energy = 0.625
 shadow_enabled = false
 omni_range = 3.0
 script = ExtResource("33_x")
@@ -8531,8 +8531,8 @@ puzzle_controlled = true
 
 [node name="TunnelLight1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -6.6, -52)
-light_color = Color(0.8, 1, 0.38, 1)
-light_energy = 0.81
+light_color = Color(0.888, 0.956, 0.538, 1)
+light_energy = 0.75
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -8559,8 +8559,8 @@ cast_shadow = 0
 
 [node name="TunnelLight2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -6.6, -66)
-light_color = Color(0.8, 1, 0.38, 1)
-light_energy = 0.675
+light_color = Color(0.888, 0.956, 0.538, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -8643,8 +8643,8 @@ item_id = "fuse"
 
 [node name="AlcoveA3Light" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, -6.7, -71)
-light_color = Color(0.8, 1, 0.38, 1)
-light_energy = 0.54
+light_color = Color(0.888, 0.956, 0.538, 1)
+light_energy = 0.5
 shadow_enabled = true
 omni_range = 4
 script = ExtResource("33_x")
@@ -8671,8 +8671,8 @@ cast_shadow = 0
 
 [node name="ELight1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -6.6, -68)
-light_color = Color(0.8, 1, 0.38, 1)
-light_energy = 0.675
+light_color = Color(0.888, 0.956, 0.538, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -8699,8 +8699,8 @@ cast_shadow = 0
 
 [node name="ELight2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -6.6, -68)
-light_color = Color(0.8, 1, 0.38, 1)
-light_energy = 0.675
+light_color = Color(0.888, 0.956, 0.538, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -9075,8 +9075,8 @@ script = ExtResource("25_x")
 
 [node name="Bright1" type="OmniLight3D" parent="Puzzles/RoomLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, -5.6, -64)
-light_color = Color(1, 0.42, 0.25, 1)
-light_energy = 1.62
+light_color = Color(1, 0.631, 0.466, 1)
+light_energy = 1.5
 shadow_enabled = true
 omni_range = 10
 
@@ -9100,8 +9100,8 @@ cast_shadow = 0
 
 [node name="Bright2" type="OmniLight3D" parent="Puzzles/RoomLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, -5.6, -72)
-light_color = Color(1, 0.42, 0.25, 1)
-light_energy = 1.62
+light_color = Color(1, 0.631, 0.466, 1)
+light_energy = 1.5
 shadow_enabled = true
 omni_range = 10
 
@@ -9155,8 +9155,8 @@ lamp = NodePath("../GeneratorLamp")
 
 [node name="GeneratorLamp" type="OmniLight3D" parent="Puzzles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, -7, -74.8)
-light_color = Color(1, 0.42, 0.25, 1)
-light_energy = 1.08
+light_color = Color(1, 0.631, 0.466, 1)
+light_energy = 1.0
 shadow_enabled = true
 omni_range = 4
 
@@ -9415,8 +9415,8 @@ shaded = true
 
 [node name="LabHall1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, -6.6, -66)
-light_color = Color(0.55, 1, 0.4, 1)
-light_energy = 0.472
+light_color = Color(0.748, 0.956, 0.55, 1)
+light_energy = 0.438
 shadow_enabled = true
 omni_range = 5
 script = ExtResource("33_x")
@@ -9443,8 +9443,8 @@ cast_shadow = 0
 
 [node name="LabHall2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, -6.6, -66)
-light_color = Color(0.55, 1, 0.4, 1)
-light_energy = 0.405
+light_color = Color(0.748, 0.956, 0.55, 1)
+light_energy = 0.375
 shadow_enabled = true
 omni_range = 5
 script = ExtResource("33_x")
@@ -9735,8 +9735,8 @@ script = ExtResource("25_x")
 
 [node name="LabBright1" type="OmniLight3D" parent="Puzzles/LabLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, -5.6, -66)
-light_color = Color(0.35, 1, 0.48, 1)
-light_energy = 1.35
+light_color = Color(0.636, 0.956, 0.594, 1)
+light_energy = 1.25
 shadow_enabled = true
 omni_range = 10
 
@@ -9760,8 +9760,8 @@ cast_shadow = 0
 
 [node name="LabBright2" type="OmniLight3D" parent="Puzzles/LabLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, -5.6, -66)
-light_color = Color(0.35, 1, 0.48, 1)
-light_energy = 1.35
+light_color = Color(0.636, 0.956, 0.594, 1)
+light_energy = 1.25
 shadow_enabled = true
 omni_range = 10
 
@@ -12075,8 +12075,8 @@ shaded = true
 
 [node name="ArchiveLight1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, -6.6, -88)
-light_color = Color(0.72, 0.45, 1, 1)
-light_energy = 0.405
+light_color = Color(0.843, 0.648, 0.886, 1)
+light_energy = 0.375
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -12103,8 +12103,8 @@ cast_shadow = 0
 
 [node name="ArchiveLight2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, -6.6, -94)
-light_color = Color(0.72, 0.45, 1, 1)
-light_energy = 0.472
+light_color = Color(0.843, 0.648, 0.886, 1)
+light_energy = 0.438
 shadow_enabled = true
 omni_range = 5
 script = ExtResource("33_x")
@@ -12262,8 +12262,8 @@ script = ExtResource("25_x")
 
 [node name="PowerGenLamp" type="OmniLight3D" parent="Puzzles/GenRunning"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, -7, -45.2)
-light_color = Color(1, 0.68, 0.22, 1)
-light_energy = 1.08
+light_color = Color(1, 0.777, 0.449, 1)
+light_energy = 1.0
 shadow_enabled = true
 omni_range = 5
 
@@ -12362,8 +12362,8 @@ script = ExtResource("25_x")
 
 [node name="PowerBright1" type="OmniLight3D" parent="Puzzles/PowerRoomLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, -5.6, -42)
-light_color = Color(1, 0.68, 0.22, 1)
-light_energy = 1.35
+light_color = Color(1, 0.777, 0.449, 1)
+light_energy = 1.25
 shadow_enabled = true
 omni_range = 9
 
@@ -12387,8 +12387,8 @@ cast_shadow = 0
 
 [node name="PowerBright2" type="OmniLight3D" parent="Puzzles/PowerRoomLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -6.6, -48)
-light_color = Color(0.8, 1, 0.38, 1)
-light_energy = 1.215
+light_color = Color(0.888, 0.956, 0.538, 1)
+light_energy = 1.125
 shadow_enabled = true
 omni_range = 8
 
@@ -12795,8 +12795,8 @@ surface_material_override/0 = ExtResource("63_x")
 
 [node name="PumpLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, -5.7, -78)
-light_color = Color(0.3, 0.85, 1, 1)
-light_energy = 0.675
+light_color = Color(0.608, 0.872, 0.886, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 7
 script = ExtResource("33_x")
@@ -13194,8 +13194,8 @@ use_collision = true
 
 [node name="InfLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 3, -7)
-light_color = Color(0.45, 1, 0.88, 1)
-light_energy = 0.81
+light_color = Color(0.692, 0.956, 0.818, 1)
+light_energy = 0.75
 shadow_enabled = true
 omni_range = 8
 script = ExtResource("33_x")
@@ -14118,8 +14118,8 @@ shaded = true
 
 [node name="BypassTube0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, -6.5, -57.6)
-light_color = Color(0.8, 1, 0.38, 1)
-light_energy = 0.743
+light_color = Color(0.888, 0.956, 0.538, 1)
+light_energy = 0.688
 shadow_enabled = true
 omni_range = 3.6
 script = ExtResource("33_x")
@@ -14140,8 +14140,8 @@ cast_shadow = 0
 
 [node name="BypassTube1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, -6.5, -60)
-light_color = Color(0.8, 1, 0.38, 1)
-light_energy = 0.743
+light_color = Color(0.888, 0.956, 0.538, 1)
+light_energy = 0.688
 shadow_enabled = true
 omni_range = 3.6
 script = ExtResource("33_x")
@@ -14162,8 +14162,8 @@ cast_shadow = 0
 
 [node name="BypassTube2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, -6.5, -64.4)
-light_color = Color(0.8, 1, 0.38, 1)
-light_energy = 0.743
+light_color = Color(0.888, 0.956, 0.538, 1)
+light_energy = 0.688
 shadow_enabled = true
 omni_range = 3.6
 script = ExtResource("33_x")
@@ -14184,8 +14184,8 @@ cast_shadow = 0
 
 [node name="BypassTube3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, -6.5, -61)
-light_color = Color(0.8, 1, 0.38, 1)
-light_energy = 0.54
+light_color = Color(0.888, 0.956, 0.538, 1)
+light_energy = 0.5
 shadow_enabled = true
 omni_range = 3.6
 script = ExtResource("33_x")
@@ -14349,8 +14349,8 @@ item_id = "ammo_9mm"
 
 [node name="ShowerGlow" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.4, -6.6, -57.65)
-light_color = Color(0.8, 1, 0.38, 1)
-light_energy = 0.243
+light_color = Color(0.888, 0.956, 0.538, 1)
+light_energy = 0.225
 shadow_enabled = false
 omni_range = 3
 script = ExtResource("33_x")
@@ -14429,8 +14429,8 @@ shaded = true
 
 [node name="ArmoryHallTube" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.2, -6.5, -64.4)
-light_color = Color(0.8, 1, 0.38, 1)
-light_energy = 0.54
+light_color = Color(0.888, 0.956, 0.538, 1)
+light_energy = 0.5
 shadow_enabled = true
 omni_range = 3.5
 script = ExtResource("33_x")
@@ -14503,8 +14503,8 @@ shape = SubResource("CylinderShape3D_633")
 
 [node name="ArmoryLight1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -6.6, -59.5)
-light_color = Color(1, 0.6, 0.3, 1)
-light_energy = 1.215
+light_color = Color(1, 0.732, 0.494, 1)
+light_energy = 1.125
 shadow_enabled = true
 omni_range = 7
 script = ExtResource("33_x")
@@ -14531,8 +14531,8 @@ cast_shadow = 0
 
 [node name="ArmoryLight2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -6.6, -64)
-light_color = Color(1, 0.6, 0.3, 1)
-light_energy = 0.945
+light_color = Color(1, 0.732, 0.494, 1)
+light_energy = 0.875
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -14918,8 +14918,8 @@ shaded = true
 
 [node name="ObsTube0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, -6.5, -56)
-light_color = Color(0.45, 0.85, 1, 1)
-light_energy = 0.675
+light_color = Color(0.692, 0.872, 0.886, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -14940,8 +14940,8 @@ cast_shadow = 0
 
 [node name="ObsTube1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, -6.5, -50.5)
-light_color = Color(0.45, 0.85, 1, 1)
-light_energy = 0.675
+light_color = Color(0.692, 0.872, 0.886, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -14962,8 +14962,8 @@ cast_shadow = 0
 
 [node name="ObsTube2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, -6.5, -48.9)
-light_color = Color(0.45, 0.85, 1, 1)
-light_energy = 0.675
+light_color = Color(0.692, 0.872, 0.886, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -14984,8 +14984,8 @@ cast_shadow = 0
 
 [node name="ObsTube3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.1, -6.5, -45)
-light_color = Color(0.45, 0.85, 1, 1)
-light_energy = 0.675
+light_color = Color(0.692, 0.872, 0.886, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -15006,8 +15006,8 @@ cast_shadow = 0
 
 [node name="ObsTube4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, -6.5, -38.5)
-light_color = Color(0.45, 0.85, 1, 1)
-light_energy = 0.675
+light_color = Color(0.692, 0.872, 0.886, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -15130,8 +15130,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.2, -8.2, -54.55)
 
 [node name="BoothLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, -6.5, -52.5)
-light_color = Color(0.45, 0.85, 1, 1)
-light_energy = 0.608
+light_color = Color(0.692, 0.872, 0.886, 1)
+light_energy = 0.562
 shadow_enabled = true
 omni_range = 4
 script = ExtResource("33_x")
@@ -15206,8 +15206,8 @@ lore_id = "tape_vault_guard"
 
 [node name="AnteLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, -6.6, -37)
-light_color = Color(0.45, 0.85, 1, 1)
-light_energy = 0.472
+light_color = Color(0.692, 0.872, 0.886, 1)
+light_energy = 0.438
 shadow_enabled = true
 omni_range = 5
 script = ExtResource("33_x")
@@ -15237,8 +15237,8 @@ script = ExtResource("25_x")
 
 [node name="VaultLight" type="OmniLight3D" parent="Puzzles/VaultLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.3, -6.6, -38.3)
-light_color = Color(0.45, 0.85, 1, 1)
-light_energy = 0.945
+light_color = Color(0.692, 0.872, 0.886, 1)
+light_energy = 0.875
 shadow_enabled = true
 omni_range = 7
 
@@ -15441,8 +15441,8 @@ shaded = true
 
 [node name="CommsTube0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, -6.5, -55)
-light_color = Color(0.3, 0.5, 1, 1)
-light_energy = 0.675
+light_color = Color(0.608, 0.676, 0.886, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -15463,8 +15463,8 @@ cast_shadow = 0
 
 [node name="CommsTube1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, -6.5, -46.5)
-light_color = Color(0.3, 0.5, 1, 1)
-light_energy = 0.675
+light_color = Color(0.608, 0.676, 0.886, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -15485,8 +15485,8 @@ cast_shadow = 0
 
 [node name="CommsTube2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, -6.5, -50.8)
-light_color = Color(0.3, 0.5, 1, 1)
-light_energy = 0.675
+light_color = Color(0.608, 0.676, 0.886, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -15507,8 +15507,8 @@ cast_shadow = 0
 
 [node name="CommsTube3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.75, -6.5, -49.5)
-light_color = Color(0.3, 0.5, 1, 1)
-light_energy = 0.675
+light_color = Color(0.608, 0.676, 0.886, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -15529,8 +15529,8 @@ cast_shadow = 0
 
 [node name="CommsTube4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.5, -6.5, -40.5)
-light_color = Color(0.3, 0.5, 1, 1)
-light_energy = 0.675
+light_color = Color(0.608, 0.676, 0.886, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -15883,8 +15883,8 @@ shaded = true
 
 [node name="BoilerTube0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, -6.5, -80)
-light_color = Color(1, 0.62, 0.2, 1)
-light_energy = 0.608
+light_color = Color(1, 0.743, 0.438, 1)
+light_energy = 0.562
 shadow_enabled = true
 omni_range = 4
 script = ExtResource("33_x")
@@ -15905,8 +15905,8 @@ cast_shadow = 0
 
 [node name="BoilerTube1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, -6.5, -84.9)
-light_color = Color(1, 0.62, 0.2, 1)
-light_energy = 0.608
+light_color = Color(1, 0.743, 0.438, 1)
+light_energy = 0.562
 shadow_enabled = true
 omni_range = 4
 script = ExtResource("33_x")
@@ -15927,8 +15927,8 @@ cast_shadow = 0
 
 [node name="BoilerTube2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.9, -6.5, -89)
-light_color = Color(1, 0.62, 0.2, 1)
-light_energy = 0.608
+light_color = Color(1, 0.743, 0.438, 1)
+light_energy = 0.562
 shadow_enabled = true
 omni_range = 4
 script = ExtResource("33_x")
@@ -15949,8 +15949,8 @@ cast_shadow = 0
 
 [node name="BoilerTube3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.25, -6.5, -91)
-light_color = Color(1, 0.62, 0.2, 1)
-light_energy = 0.608
+light_color = Color(1, 0.743, 0.438, 1)
+light_energy = 0.562
 shadow_enabled = true
 omni_range = 4
 script = ExtResource("33_x")
@@ -16283,8 +16283,8 @@ cast_shadow = 0
 
 [node name="MorgueTube1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.1, -6.5, -77)
-light_color = Color(0.5, 0.82, 1, 1)
-light_energy = 0.608
+light_color = Color(0.72, 0.855, 0.886, 1)
+light_energy = 0.562
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -16305,8 +16305,8 @@ cast_shadow = 0
 
 [node name="MorgueTube2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, -6.5, -84)
-light_color = Color(0.5, 0.82, 1, 1)
-light_energy = 0.608
+light_color = Color(0.72, 0.855, 0.886, 1)
+light_energy = 0.562
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -16327,8 +16327,8 @@ cast_shadow = 0
 
 [node name="MorgueTube3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, -6.5, -84)
-light_color = Color(0.5, 0.82, 1, 1)
-light_energy = 0.608
+light_color = Color(0.72, 0.855, 0.886, 1)
+light_energy = 0.562
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -16349,8 +16349,8 @@ cast_shadow = 0
 
 [node name="MorgueTube4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, -6.5, -92)
-light_color = Color(0.5, 0.82, 1, 1)
-light_energy = 0.608
+light_color = Color(0.72, 0.855, 0.886, 1)
+light_energy = 0.562
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -17292,8 +17292,8 @@ item_id = "flare"
 
 [node name="DormBunkLight" type="OmniLight3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -6.7, -52)
-light_color = Color(0.4, 0.6, 1, 1)
-light_energy = 0.743
+light_color = Color(0.664, 0.732, 0.886, 1)
+light_energy = 0.688
 shadow_enabled = true
 omni_range = 7
 script = ExtResource("33_x")
@@ -17388,8 +17388,8 @@ shaded = true
 
 [node name="DormUtilLight" type="OmniLight3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, -6.7, -52)
-light_color = Color(0.4, 0.6, 1, 1)
-light_energy = 0.675
+light_color = Color(0.664, 0.732, 0.886, 1)
+light_energy = 0.625
 shadow_enabled = true
 omni_range = 7
 script = ExtResource("33_x")
@@ -22433,8 +22433,8 @@ modulate = Color(0.5, 0.45, 0.06, 1)
 
 [node name="ColorCell" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, -5.6, -84)
-light_color = Color(0.45, 1, 0.3, 1)
-light_energy = 0.743
+light_color = Color(0.692, 0.956, 0.494, 1)
+light_energy = 0.688
 shadow_enabled = false
 omni_range = 7
 script = ExtResource("33_x")
@@ -22461,8 +22461,8 @@ cast_shadow = 0
 
 [node name="ColorElevator" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, -5.5, -74)
-light_color = Color(1, 0.42, 0.25, 1)
-light_energy = 0.743
+light_color = Color(1, 0.631, 0.466, 1)
+light_energy = 0.688
 shadow_enabled = false
 omni_range = 9
 script = ExtResource("33_x")
@@ -22489,8 +22489,8 @@ cast_shadow = 0
 
 [node name="ColorLab" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, -5.6, -60.5)
-light_color = Color(0.35, 1, 0.48, 1)
-light_energy = 0.743
+light_color = Color(0.636, 0.956, 0.594, 1)
+light_energy = 0.688
 shadow_enabled = false
 omni_range = 8
 script = ExtResource("33_x")
@@ -22517,8 +22517,8 @@ cast_shadow = 0
 
 [node name="ColorArchive" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71, -5.6, -91)
-light_color = Color(0.72, 0.45, 1, 1)
-light_energy = 0.743
+light_color = Color(0.843, 0.648, 0.886, 1)
+light_energy = 0.688
 shadow_enabled = false
 omni_range = 9
 script = ExtResource("33_x")
@@ -22545,8 +22545,8 @@ cast_shadow = 0
 
 [node name="ColorMorgue" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, -6.7, -84)
-light_color = Color(0.5, 0.82, 1, 1)
-light_energy = 0.743
+light_color = Color(0.72, 0.855, 0.886, 1)
+light_energy = 0.688
 shadow_enabled = false
 omni_range = 8
 script = ExtResource("33_x")
@@ -22573,8 +22573,8 @@ cast_shadow = 0
 
 [node name="ColorComms" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, -6.7, -48)
-light_color = Color(0.3, 0.5, 1, 1)
-light_energy = 0.743
+light_color = Color(0.608, 0.676, 0.886, 1)
+light_energy = 0.688
 shadow_enabled = false
 omni_range = 6
 script = ExtResource("33_x")
@@ -22601,8 +22601,8 @@ cast_shadow = 0
 
 [node name="ColorDorm" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -6.7, -54)
-light_color = Color(0.4, 0.6, 1, 1)
-light_energy = 0.743
+light_color = Color(0.664, 0.732, 0.886, 1)
+light_energy = 0.688
 shadow_enabled = false
 omni_range = 5
 script = ExtResource("33_x")
@@ -22629,8 +22629,8 @@ cast_shadow = 0
 
 [node name="ColorPump" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -5.7, -80)
-light_color = Color(0.3, 0.85, 1, 1)
-light_energy = 0.743
+light_color = Color(0.608, 0.872, 0.886, 1)
+light_energy = 0.688
 shadow_enabled = false
 omni_range = 6
 script = ExtResource("33_x")

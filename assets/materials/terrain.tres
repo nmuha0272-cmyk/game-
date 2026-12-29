@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" load_steps=14 format=3]
+[gd_resource type="ShaderMaterial" load_steps=15 format=3]
 
 [ext_resource type="Shader" path="res://assets/shaders/terrain.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/cinder_block_albedo.jpg" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/ground_albedo.jpg" id="11"]
 [ext_resource type="Texture2D" path="res://assets/textures/ground_normal.jpg" id="12"]
 [ext_resource type="Texture2D" path="res://assets/textures/ground_rough.jpg" id="13"]
+[ext_resource type="Texture2D" path="res://assets/textures/grime_noise.png" id="14"]
 
 [resource]
 shader = ExtResource("1")
@@ -28,3 +29,4 @@ shader_parameter/wall_rough = ExtResource("4")
 shader_parameter/ceiling_albedo = ExtResource("8")
 shader_parameter/ceiling_normal = ExtResource("9")
 shader_parameter/ceiling_rough = ExtResource("10")
+shader_parameter/grime = ExtResource("14")

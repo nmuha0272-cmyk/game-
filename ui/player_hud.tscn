@@ -6,6 +6,8 @@
 
 [sub_resource type="ShaderMaterial" id="Mat_vignette"]
 shader = ExtResource("2_vignette")
+shader_parameter/strength = 0.4
+shader_parameter/grain = 0.03
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")

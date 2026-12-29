@@ -21,7 +21,7 @@ uniform sampler2D ceiling_rough : filter_linear_mipmap, repeat_enable;
 
 uniform float ground_scale = 0.25;
 uniform float floor_scale = 0.3;
-uniform float wall_scale = 0.35;
+uniform float wall_scale = 0.56;
 uniform float ceiling_scale = 0.22;
 // Above this height an upward face counts as "outside".
 uniform float surface_height = -0.5;
@@ -30,6 +30,16 @@ uniform float normal_strength = 0.85;
 // Ceilings are smooth old plaster: strong bumps up there look like TV static.
 uniform float ceiling_bumps = 0.25;
 uniform vec3 ceiling_tint : source_color = vec3(0.62, 0.62, 0.6);
+
+// Underground: old institution paint, flaking off dirty blocks, wet floors.
+uniform sampler2D grime : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float floor_height = -9.0;    // the level's main floor
+uniform float room_height = 3.05;
+uniform vec3 paint_top : source_color = vec3(0.60, 0.58, 0.50);
+uniform vec3 paint_bottom : source_color = vec3(0.25, 0.31, 0.28);
+uniform float paint_line = 1.22;      // where the two paints meet, meters up
+uniform float paint_left : hint_range(0.0, 1.0) = 0.66;
+uniform float wetness : hint_range(0.0, 1.0) = 0.42;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -85,11 +95,59 @@ void fragment() {
 	}
 
 	vec3 albedo = alb_x * w.x + alb_y * w.y + alb_z * w.z;
+	float rough = r_x * w.x + r_y * w.y + r_z * w.z;
+	float flat_floor = 0.0;
 	if (world_pos.y < surface_height) {
 		albedo *= underground_tint;
+		float wall = clamp(1.0 - w.y, 0.0, 1.0);
+		if (wall > 0.02) {
+			// Soften the photo's black joints: the bumps already show them.
+			vec3 bare = mix(albedo, vec3(0.36, 0.35, 0.32), 0.45);
+			vec2 at = (w.x > w.z ? world_pos.zy : world_pos.xy);
+			vec4 g = texture(grime, at * vec2(0.19, 0.19));
+			vec4 g2 = texture(grime, at * vec2(0.61, 0.61) + 0.37);
+			float up = world_pos.y - floor_height;
+			bool main_floor = up > -0.2 && up < room_height + 0.3;
+			// Paint: dark below, pale above. It has flaked most low down.
+			float flake = g.g * 0.62 + g2.g * 0.38;
+			float keep = paint_left + (main_floor ? 0.16 * smoothstep(0.0, 1.6, up) - 0.12 : 0.0);
+			float painted = smoothstep(keep + 0.015, keep - 0.015, flake);
+			float lip = smoothstep(keep + 0.05, keep, flake) - painted;  // the raw edge of a flake
+			float line = main_floor ? smoothstep(paint_line - 0.012, paint_line + 0.012, up + (g2.a - 0.5) * 0.02) : 1.0;
+			vec3 coat = mix(paint_bottom, paint_top, line);
+			coat *= 0.78 + 0.34 * g.r + 0.10 * (g2.a - 0.5);
+			coat *= mix(vec3(1.0), albedo / 0.45, 0.22);  // the blocks show through a little
+			vec3 col = mix(bare * 0.8, coat, painted) * (1.0 - 0.45 * lip);
+			// Water has run down from the ceiling and left rust and dirt.
+			float from_top = main_floor ? smoothstep(0.4, room_height, up) : 0.4;
+			float streak = smoothstep(0.62, 0.95, texture(grime, at * vec2(0.33, 0.09)).b * (0.62 + 0.5 * from_top));
+			col = mix(col, col * vec3(0.50, 0.38, 0.26), streak * 0.85);
+			if (main_floor) {
+				float low = 1.0 - smoothstep(0.0, 0.55 + 0.5 * g.r, up);
+				float high = smoothstep(room_height - 0.7 * g.b, room_height, up);
+				col *= 1.0 - 0.62 * low - 0.45 * high;
+			}
+			albedo = mix(albedo, col, wall);
+			rough = mix(rough, mix(0.88, 0.50 + 0.25 * g2.r, painted) - 0.22 * streak, wall);
+		}
+		if (wn.y > 0.5) {
+			// Dirt worn into the floor, and water standing in the low spots.
+			vec4 g = texture(grime, world_pos.xz * 0.083);
+			vec4 g2 = texture(grime, world_pos.xz * 0.37);
+			albedo = mix(albedo, vec3(dot(albedo, vec3(0.33))), 0.35);
+			albedo *= 0.52 + 0.55 * g2.r;
+			float level = g.r * 0.8 + g2.r * 0.2;
+			float damp = smoothstep(1.0 - wetness - 0.12, 1.0 - wetness + 0.05, level);
+			float puddle = smoothstep(1.0 - wetness * 0.62, 1.0 - wetness * 0.62 + 0.03, level);
+			albedo *= 1.0 - 0.45 * damp - 0.2 * puddle;
+			rough = mix(rough, 0.34 + 0.2 * g2.a, damp * 0.85);
+			rough = mix(rough, 0.04, puddle);
+			flat_floor = max(damp * 0.35, puddle * 0.97);
+		}
 	}
 	ALBEDO = albedo;
-	ROUGHNESS = r_x * w.x + r_y * w.y + r_z * w.z;
+	ROUGHNESS = rough;
+	tn_y.xy *= 1.0 - flat_floor;
 
 	// "Whiteout" blend of the three normal maps into a world normal.
 	vec3 nx = vec3(tn_x.xy + wn.zy, abs(tn_x.z) * wn.x);

@@ -67,6 +67,7 @@ func _set_own_body_visible(shown: bool) -> void:
 		return
 	for part in body.find_children("*", "MeshInstance3D", true, false):
 		part.cast_shadow = setting
+		(part as MeshInstance3D).layers = Flashlight.OWN_BODY_LAYER  # (your own torch shines past it)
 
 
 ## Same offset, but shortened if there is a wall right behind us.

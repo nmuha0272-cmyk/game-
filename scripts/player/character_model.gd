@@ -87,6 +87,7 @@ func _setup_rigged(character: int, is_local: bool) -> void:
 	if is_local:
 		for part: MeshInstance3D in _rig.find_children("*", "MeshInstance3D", true, false):
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			part.layers = Flashlight.OWN_BODY_LAYER  # (your own torch shines past it)
 	# Flies buzz around the others (not you: they'd be in front of your eyes).
 	# Put character names in FLY_TARGETS to give flies to only some of them.
 	if not is_local and (FLY_TARGETS.is_empty() or MODEL_NAMES.get(character, "") in FLY_TARGETS):
@@ -106,6 +107,7 @@ func _add_part(parent: Node3D, file: String, is_local: bool) -> void:
 	part.name = file
 	if is_local:
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		part.layers = Flashlight.OWN_BODY_LAYER
 	parent.add_child(part)
 
 
