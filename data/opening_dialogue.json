@@ -19,7 +19,7 @@
 	"meeting": [
 		{"id": "meet_01", "speaker": "nora", "text": "You're late."},
 		{"id": "meet_02", "speaker": "cole", "text": "We're here. Eli, this is Nora Vance. She's been chasing Blackwater for three years."},
-		{"id": "meet_03", "speaker": "nora", "text": "I read about your brother. I'm sorry."},
+		{"id": "meet_03", "speaker": "nora", "text": "I read about your brother. I'm sorry.", "action": "car_passes"},
 		{"id": "meet_04", "speaker": "cole", "text": "And that's Walter."},
 		{"id": "meet_05", "speaker": "walter", "text": "I worked maintenance there. A long time ago. I know the tunnels. ...I didn't think I'd ever go back."},
 		{"id": "meet_06", "speaker": "eli", "text": "Then why are you?"},

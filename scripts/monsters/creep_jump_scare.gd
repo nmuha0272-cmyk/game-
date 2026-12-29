@@ -126,6 +126,10 @@ func step(delta: float) -> void:
 	if _once("bite", BITE):
 		_sound(POUND, 9.0, 0.6)
 		_sound(CRACK, 8.0, 0.55)
+		SoundPack.play(self, SoundPack.pick(["bite"]), 6.0, 0.85)
+		SoundPack.play(self, SoundPack.pick(["wet_3", "wet_4"]), 5.0, 0.9)
+		# In the dark afterwards, you hear it eat (this outlives the picture).
+		SoundPack.play(get_parent(), SoundPack.pick(["wet_long"]), 2.0, 0.9)
 		_beast.play("Roar", 1.0)
 		_flash.color = Color(0.75, 0.0, 0.0, 0.8)
 		_claws()

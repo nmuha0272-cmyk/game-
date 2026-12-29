@@ -245,6 +245,8 @@ var _talk_text: Label
 var _skip_label: Label
 var _joining_ui: Control
 var _voice: AudioStreamPlayer
+var _engine: AudioStreamPlayer
+var _engine_db := -60.0
 
 var _mirror_cam: Camera3D
 var _mirror_view: SubViewport
@@ -347,6 +349,7 @@ func _process(delta: float) -> void:
 			(car.get_node("RealCar") as RealCar).roll(_speed * delta)
 
 	var driving := _speed > 0.5
+	_update_engine(delta)
 	var shake := 1.0 if driving else 0.12
 	_car.position.y = (sin(_time * 9.0) * 0.008 + sin(_time * 2.3) * 0.012) * shake
 	_car.rotation.z = sin(_time * 1.7) * 0.006 * shake
@@ -383,6 +386,18 @@ func _process(delta: float) -> void:
 
 
 ## Whoever has the line moves their mouth (and nods a little); the rest listen.
+## The engine, heard from inside: quieter on the menu and under the talking.
+func _update_engine(delta: float) -> void:
+	var loud := -60.0
+	if _speed > 0.05:
+		loud = -15.0 if state == State.MENU else -11.0
+		if _voice and _voice.playing:
+			loud -= 5.0
+	_engine_db = lerpf(_engine_db, loud, minf(delta * (3.0 if _speed > 0.05 else 1.2), 1.0))
+	_engine.volume_db = _engine_db
+	_engine.pitch_scale = 0.75 + 0.45 * clampf(_speed / DRIVE_SPEED, 0.0, 1.0)
+
+
 func _update_faces(delta: float) -> void:
 	var speaker := ""
 	if (state == State.TALK or state == State.MEETING) and _line_shown and _step >= 0 and _steps[_step].has("line"):
@@ -571,6 +586,8 @@ func set_character_taken(id: String, is_taken: bool) -> void:
 
 ## The host pressed Start: fade to black (then main.gd starts the chapter).
 func fade_to_black(seconds := 1.0) -> void:
+	if state == State.SELECT:
+		SoundPack.play(get_tree().root, SoundPack.pick(["car_start"]), -6.0)  # and off they go
 	_fade.show()
 	var tween := create_tween()
 	tween.tween_property(_fade, "color:a", 1.0, seconds)
@@ -796,6 +813,8 @@ func _do_action(action: String) -> void:
 			_turn_head("cole", -0.5, 0.8)
 		"cole_looks_at_eli":
 			_turn_head("cole", 0.45, 1.6)
+		"car_passes":
+			SoundPack.play(self, SoundPack.pick(["car_pass_2"]), -4.0)  # out on the highway
 		"cole_to_trunk":
 			_move_figure_to("cole", Vector3(0.75, 0.0, 3.3), 2.6)
 			_face_toward("cole", Vector3(0.0, 0.0, 0.0), 0.8)
@@ -2341,6 +2360,12 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 
+	_engine = AudioStreamPlayer.new()
+	_engine.stream = SoundPack.looped("engine_loop")
+	_engine.volume_db = _engine_db
+	add_child(_engine)
+	if _engine.stream:
+		_engine.play()
 	_voice = AudioStreamPlayer.new()
 	add_child(_voice)
 

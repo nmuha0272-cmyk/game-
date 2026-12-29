@@ -29,12 +29,20 @@ var _base_range := 0.0
 var _spill: SpotLight3D
 var _aim := Quaternion.IDENTITY
 var _dust: GPUParticles3D
+var _click: AudioStreamPlayer3D
+var _was_on := false
 
 
 func _ready() -> void:
 	_base_energy = light_energy
 	_base_range = spot_range
 	visible = starts_on
+	_was_on = visible
+	_click = AudioStreamPlayer3D.new()
+	_click.unit_size = 3.0
+	_click.volume_db = -4.0
+	add_child(_click)
+	visibility_changed.connect(_on_switched)
 	shadow_caster_mask = 0xFFFFFFFF & ~OWN_BODY_LAYER
 	light_projector = BEAM
 	light_size = 0.03  # softer shadows further from what makes them
@@ -53,6 +61,16 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("flashlight") and not GameState.menu_open:
 		set_on(not visible)
+
+
+## The click of the switch: everyone near you hears it.
+func _on_switched() -> void:
+	if visible == _was_on:
+		return
+	_was_on = visible
+	_click.stream = SoundPack.pick(["flashlight_on" if visible else "flashlight_off"])
+	if _click.stream and _click.is_inside_tree():
+		_click.play()
 
 
 func set_on(value: bool) -> void:

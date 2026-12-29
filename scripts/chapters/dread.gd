@@ -35,6 +35,7 @@ var _figure: Node3D
 var _busy := false  # is a cutscene playing? (looked up a few times a second)
 var _busy_check := 0.0
 var _figure_age := 0.0
+var _phone_buzzes := 0
 
 
 func _ready() -> void:
@@ -166,6 +167,12 @@ void fragment() {
 
 func _random_scare() -> void:
 	var options := ["knocks", "breath", "lights", "crash", "figure", "figure", "skitter", "roar", "roar"]
+	if SoundPack.has("moan_1"):
+		options.append_array(["moan", "moan"])
+	if SoundPack.has("eating_1"):
+		options.append("eating")
+	if _phone_buzzes < 2 and _player.character == Characters.Id.SON and _player.global_position.y < -4.0 and SoundPack.has("phone"):
+		options.append("phone")
 	match options.pick_random():
 		"knocks": _knocks()
 		"breath": _breath()
@@ -173,6 +180,9 @@ func _random_scare() -> void:
 		"crash": _crash()
 		"figure": _show_figure()
 		"skitter": _skitter()
+		"moan": _sound_at(SoundPack.pick(["moan_1", "moan_2", "groan"]), 15.0, randf_range(60.0, 300.0), 5.0)
+		"eating": _eating()
+		"phone": _phone()
 		"roar": _sound_at(FAR_ROAR, 16.0, randf_range(70.0, 290.0), 8.0)  # it's awake, somewhere
 
 
@@ -204,7 +214,22 @@ func _knocks() -> void:
 
 
 func _breath() -> void:
-	_sound_at(BREATH, 1.4, 180.0 + randf_range(-30.0, 30.0), 3.0)
+	_sound_at(SoundPack.pick(["monster_breath"], BREATH) if randf() < 0.5 else BREATH, 1.4, 180.0 + randf_range(-30.0, 30.0), 3.0)
+
+
+## Around the corner, it has caught something. Ripping... then it eats.
+func _eating() -> void:
+	var angle := randf_range(70.0, 290.0)
+	_sound_at(SoundPack.pick(["rip_1", "rip_2", "rip_3", "rip_4", "rip_5", "rip_6"]), 11.0, angle, 5.0)
+	await get_tree().create_timer(1.8).timeout
+	_sound_at(SoundPack.pick(["eating_1", "eating_2"]), 11.0, angle, 3.0)
+
+
+## Eli's phone buzzes in his pocket. There is no signal down here.
+func _phone() -> void:
+	_phone_buzzes += 1
+	SoundPack.play(self, SoundPack.pick(["phone"]), -6.0)
+	get_tree().call_group("player_hud", "show_message", "Your phone buzzes in your pocket. There's no signal down here.")
 
 
 func _skitter() -> void:

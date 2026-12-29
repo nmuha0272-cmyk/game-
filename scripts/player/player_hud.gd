@@ -384,6 +384,8 @@ func show_subtitle_near(where: Vector3, hearing_range: float, speaker: String, t
 
 
 func show_message(text: String) -> void:
+	if text.begins_with("1 NEW MESSAGE"):
+		SoundPack.play(self, SoundPack.pick(["phone_long"]), -2.0)
 	message_label.text = text
 	if _message_tween:
 		_message_tween.kill()

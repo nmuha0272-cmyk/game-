@@ -46,6 +46,12 @@ const NECK_CRACK := preload("res://assets/audio/neck_crack.wav")
 const SKITTER := preload("res://assets/audio/skitter.wav")
 var _crack: AudioStreamPlayer3D
 var _skitter: AudioStreamPlayer3D
+## Grunts and groans while it hunts (a machine's groans for the Wired).
+var _voice: AudioStreamPlayer3D
+var _voice_timer := 6.0
+var _machine := false
+const GRUNTS := ["grunt_1", "grunt_2", "grunt_3"]
+const ROARS := ["roar_1", "roar_2"]
 
 
 func _ready() -> void:
@@ -69,6 +75,16 @@ func _ready() -> void:
 				body.get_node(part).visible = false
 		if _crawl:
 			_crawl.visible = false
+	_machine = not use_creep
+	if _creep:
+		screech.stream = SoundPack.pick(["hurt"], screech.stream)
+	elif _machine:
+		shriek.stream = SoundPack.pick(["mech_2"], shriek.stream)
+		screech.stream = SoundPack.pick(["mech_1"], screech.stream)
+	_voice = AudioStreamPlayer3D.new()
+	_voice.unit_size = 7.0
+	_voice.position = Vector3(0, 1.6, -0.4)
+	monster.add_child.call_deferred(_voice)
 	_last_position = monster.global_position
 	_crack = AudioStreamPlayer3D.new()
 	_crack.stream = NECK_CRACK
@@ -395,10 +411,27 @@ func _process(delta: float) -> void:
 			_click_timer = click_every
 			click.play()
 
+	# Every now and then it grunts to itself. Never while it's sneaking up on you.
+	_voice_timer -= delta
+	if _voice_timer <= 0.0:
+		_voice_timer = randf_range(7.0, 16.0)
+		if monster.state in [Monster.State.PATROL, Monster.State.INVESTIGATE, Monster.State.SEARCH]:
+			_say(["robot_1", "robot_2"] if _machine else GRUNTS + ["groan"], -3.0)
+
 	# Breathing gets faster and louder during a chase.
 	var chasing := monster.state == Monster.State.CHASE
 	breath.pitch_scale = lerpf(breath.pitch_scale, 1.35 if chasing else 0.9, delta * 2.0)
 	breath.volume_db = lerpf(breath.volume_db, 2.0 if chasing else (-40.0 if sneaking else -6.0), delta * 2.0)
+
+
+func _say(sounds: Array, volume_db: float) -> void:
+	var stream := SoundPack.pick(sounds)
+	if stream == null or not _voice.is_inside_tree():
+		return
+	_voice.stream = stream
+	_voice.volume_db = volume_db
+	_voice.pitch_scale = randf_range(0.8, 0.95)
+	_voice.play()
 
 
 func _on_state_changed(new_state: int, old_state: int) -> void:
@@ -406,13 +439,20 @@ func _on_state_changed(new_state: int, old_state: int) -> void:
 		Monster.State.CHASE:
 			# The Creep already roared while it stared: let that roar ring out.
 			if not (_creep and old_state == Monster.State.STARE):
-				shriek.pitch_scale = randf_range(1.05, 1.2) if _creep else 1.0
+				if _creep:
+					shriek.stream = SoundPack.pick(ROARS, CREEP_ROAR) if randf() < 0.6 else CREEP_ROAR
+				shriek.pitch_scale = randf_range(0.95, 1.1) if _creep else 1.0
 				shriek.play()
 		Monster.State.STARE:
 			breath.pitch_scale = 0.6
 			breath.volume_db = 4.0
 			if _creep:  # the roar
+				shriek.stream = CREEP_ROAR
 				shriek.pitch_scale = randf_range(0.92, 1.0)
 				shriek.play()
+		Monster.State.INVESTIGATE:
+			if old_state != Monster.State.CHASE and not _machine:
+				_say(["bark"], -2.0)  # it heard you
+				_voice_timer = randf_range(6.0, 12.0)
 		Monster.State.STUNNED:
 			screech.play()

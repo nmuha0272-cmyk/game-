@@ -13,6 +13,8 @@ extends Area3D
 @export var dark_time := 0.0
 @export var door: Node
 @export var sound: AudioStream
+## A sound from the downloaded pack to use instead (see sound_pack.gd).
+@export var pack_sound := ""
 @export var sound_volume_db := 0.0
 @export var sound_pitch := 1.0
 ## Footsteps from here to there (in the level), one every 0.55 s.
@@ -46,6 +48,8 @@ func _play() -> void:
 	_done = true
 	if not message.is_empty():
 		get_tree().call_group("player_hud", "show_message", message)
+	if not pack_sound.is_empty():
+		sound = SoundPack.pick([pack_sound], sound)
 	if sound:
 		var player := AudioStreamPlayer.new()
 		player.stream = sound

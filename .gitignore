@@ -23,3 +23,8 @@ __pycache__/
 /assets/models/cars/car.*
 # (Unity copy of the private car)
 /unity/Deepwell/Assets/Resources/Car/
+# Downloaded sound effects (Fesliyan Studios / Rupert Spore) and the morgue table:
+# we may use them in the game, but this repo is public, so the files stay out of it.
+# Without them the game uses its own sounds and table (see scripts/audio/sound_pack.gd).
+/assets/audio/pack/
+/assets/models/morgue/

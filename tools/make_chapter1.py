@@ -101,10 +101,10 @@ def prop(name,parent,model,pos,yaw=0,scale=(1,1,1),mat=None,collide=None,roll=0)
         else:
             sh=sc.sub("CylinderShape3D",radius=str(collide[1]),height=str(collide[2])); c=collide[3]
         sc.node("CollisionShape3D","CollisionShape3D",me,transform=xform(c),shape=SR(sh))
-def setp(name,parts,pos,yaw=0,scale=1.0,collide=None,parent="Underground",shadow=True):
+def setp(name,parts,pos,yaw=0,scale=1.0,collide=None,parent="Underground",shadow=True,**props):
     """Sculpted furniture (tools/make_set_dressing.py): parts = [(mesh, material, (x,y,z) offset)...].
     collide = (size, center) of one simple box you bump into."""
-    sc.node(name,"StaticBody3D" if collide else "Node3D",parent,transform=xform(pos,yaw))
+    sc.node(name,"StaticBody3D" if collide else "Node3D",parent,transform=xform(pos,yaw),**props)
     me=f"{parent}/{name}"
     for k,part in enumerate(parts):
         m,mat=part[0],part[1]; off=part[2] if len(part)>2 else (0,0,0); turn=part[3] if len(part)>3 else 0
@@ -414,8 +414,8 @@ BX("OfficeFloor",St,-10,10,0,0.02,-16,0,LINO,collide=False)
 desk("ComputerDesk",-9.4,-7.6,-13,-11); BX("Screen",St,-9.35,-9.25,0.95,1.6,-12.5,-11.5,SCREEN,collide=False)
 BX("Monitor",St,-9.75,-9.3,0.9,1.65,-12.6,-11.4,BLACK)
 desk("TapeDesk",-9.4,-7.6,-10.1,-8.7); desk("EngineerDesk",-4.8,-3.2,-11.4,-10.6)
-desk("FileDesk",-5.8,-4.2,-5.4,-4.6); desk("DirectorDesk",5,7,-10.5,-9.5); desk("BreakTable",5.2,6.8,-3.6,-2.4)
-chair("ChairEng",-4,-10,180); chair("ChairFile",-5,-4,0); chair("ChairDirector",6,-9,0); chair("ChairTipped",-7,-7,40,tipped=True)
+desk("FileDesk",-5.8,-4.2,-5.4,-4.6); desk("BreakTable",5.2,6.8,-3.6,-2.4)
+chair("ChairEng",-4,-10,180); chair("ChairFile",-5,-4,0); chair("ChairTipped",-7,-7,40,tipped=True)
 chair("ChairBreak1",4.8,-2.0,180)  # (out of the closet door's way); chair("ChairBreak2",6.7,-2,200,tipped=True)
 for k,z in enumerate([-2.2,-2.9,-3.6]):
     prop(f"Cabinet{k}",St,"cabinet",(-9.5,0,z),-90,collide=("box",(0.6,1.35,0.65),(0,0.675,0)))
@@ -919,6 +919,11 @@ gate("DualKey","Puzzles",["../ConsoleWest","../ConsoleEast"],[],msg="Override ac
 BX("ControlDesk","Underground",39,41,-9,-8.1,-74.4,-73.6,METAL)
 inst("lfile","ContainmentOrder","Lore",(40,-8.1,-74),-10,entry=ER(LORE("file_containment_order")))
 inst("lpaper","Blueprint","Lore",(36.5,-7.2,-76.95),0,entry=ER(LORE("personal_engineer_blueprint")))
+# The director's roll-top desk, with his chair, lamp, books and a TV that isn't quite dead.
+sc.node("DirectorDesk","StaticBody3D",St,transform=xform((6,0,-10.1),-90),script=ER(SC("res://scripts/environment/haunted_tv.gd")))
+sc.node("Model",None,f"{St}/DirectorDesk",instance=P("res://assets/models/study/study_desk.glb"),transform=sxform((0,0,0),0,(1.25,)*3))
+for n,size,c in [("Desk",(1.2,0.8,1.96),(0,0.4,0)),("RollTop",(0.65,0.95,1.96),(-0.28,0.93,0)),("Chair",(0.5,0.98,0.5),(0.86,0.49,0.02))]:
+    sc.node(f"{n}Shape","CollisionShape3D",f"{St}/DirectorDesk",transform=xform(c),shape=SR(sc.sub("BoxShape3D",size=v3(*size))))
 BX("TapeTable","Underground",43.4,44.6,-9,-8.1,-63,-62,WOOD)
 inst("tape","TapeMachine2","Puzzles",(44,-8.1,-62.5),-90)
 item("reel_tape",(43,-8.8,-61),"tape_final_recording")
@@ -1613,10 +1618,13 @@ BX("DrawerWall",NPROP,60.4,61.0,-9,-6.4,-87.5,-80.5,METAL)
 for k in range(9):
     r,c=k//3,k%3
     label(f"DrawerNo{k}",U,(60.38,-7.0-r*0.8,-86.5+c*2.2),-90,str(k+1),size=0.004,font=40,color=(0.8,0.8,0.75))
+# A zipped-up body bag on a steel table, blood bucket underneath (a downloaded model;
+# without it: our own table and sheet).
+BAGGED=dict(script=ER(SC("res://scripts/environment/model_prop.gd")),model=S("res://assets/models/morgue/autopsy_table.glb"),turn="90.0")
 for k,x in enumerate([53.5,57.0]):
     # Somebody under a sheet. One arm has slipped out.
     setp(f"AutopsyTable{k}",[("steel_table",STEEL),("body_sheet",SHEET,(0,0.885,-0.03))]+([("hanging_arm",CORPSE,(0.47,0.86,-0.1),90)] if k==0 else []),(x,-9,-84.0),0,
-         collide=((0.95,1.1,2.05),(0,0.55,0)),parent=NPROP)
+         collide=((0.95,1.1,2.05 if k==0 else 2.4),(0,0.55,0)),parent=NPROP,**({} if k==0 else BAGGED))
 inst("locker","MorgueLocker",U,(49.35,-9,-86),90)
 inst("lfile","MorgueLedger","Lore",(58.4,-8.97,-83.3),15,entry=ER(LORE("file_morgue_ledger")))
 item("flare",(50.0,-8.9,-81.0))
@@ -1628,6 +1636,9 @@ for k,(pos,yaw,par) in enumerate(TAG):
             modulate=col(0.3,0.25,0.2),outline_size="0",script=ER(S_CODE),source=NP("../ColdKeypad"),digit=str(k),template=S(f"TOE TAG {k+1} of 4\\n%s"))
     mi(f"TagCard{k}",U,pos,mesh("BoxMesh",size=v3(0.22,0.12,0.005)),PAPER,yaw=yaw,shadow=False)
 # the cold room: the bracelet, loot
+for k,(x,yaw) in enumerate([(54.2,0),(59.85,180)]):
+    setp(f"ColdBody{k}",[("steel_table",STEEL),("body_sheet",BAG,(0,0.885,-0.03))],(x,-9,-90.9),yaw,collide=((0.85,1.1,2.4),(0,0.55,0)),parent=NPROP,**BAGGED)
+area("ColdScare","Triggers",(57,-7.65,-92),(4,2.7,2.5),S_SCARE,pack_sound=S("groan"),sound=ER(CLANK),sound_volume_db="-3.0",message=S("Something inside one of the bags groans."))
 BX("ColdShelf",NPROP,54.0,60.0,-9,-7.2,-94.9,-94.4,METAL)
 for k in range(5):
     mi(f"ColdBox{k}",U,(54.6+k*1.2,-7.9,-94.65),mesh("BoxMesh",size=v3(0.5,0.3,0.35)),WHITE,shadow=False)
