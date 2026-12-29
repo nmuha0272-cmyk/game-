@@ -12,7 +12,30 @@ const FOLDER := "res://assets/models/cars/"
 const NAMES := ["car", "volvo_s90", "audi_rs_q8"]
 const TYPES := ["glb", "gltf", "fbx", "blend"]
 
+## The steering wheel turns about the line toward the driver, wipers about the glass's own.
+const TOWARD_DRIVER := Vector3(0.0, 0.419, -0.908)
+const OFF_THE_GLASS := Vector3(0.0, 0.873, 0.487)
+const WIPER_SWEEP := 1.65
+## Paint outside, dark cloth inside (the roof is one thin sheet).
+const PAINT := """shader_type spatial;
+render_mode cull_disabled;
+uniform vec3 colour : source_color;
+varying float side;
+void vertex() { side = abs(VERTEX.x); }
+void fragment() {
+	bool paint = FRONT_FACING || side > 0.88;  // (the side mirrors are inside out in the file)
+	ALBEDO = paint ? colour : vec3(0.02, 0.019, 0.018);
+	METALLIC = paint ? 0.35 : 0.0;
+	ROUGHNESS = paint ? 0.24 : 0.95;
+	CLEARCOAT = paint ? 0.6 : 0.0;
+	CLEARCOAT_ROUGHNESS = 0.05;
+}"""
+const WET_GLASS := preload("res://assets/shaders/wet_glass.gdshader")
+
 var lid: Node3D
+var _steering: Node3D
+var _wipers: Array[Node3D] = []
+var _glass: ShaderMaterial
 var _wheels: Array[Node3D] = []
 var _wheel_radius := 0.37
 var _tail: Array[StandardMaterial3D] = []
@@ -49,6 +72,13 @@ func _set_up(model: Node3D, turn: float, length: float, offset: Vector3) -> void
 	model.position += Vector3(-box.get_center().x, -box.position.y, -box.get_center().z) + offset
 
 	lid = model.find_child("TrunkLid", true, false) as Node3D
+	if model.find_child("Wiper_A", true, false):
+		_line_the_roof(model)
+	_steering = model.find_child("SteeringWheel", true, false) as Node3D
+	for wiper: String in ["Wiper_A", "Wiper_B"]:
+		var node := model.find_child(wiper, true, false) as Node3D
+		if node:
+			_wipers.append(node)
 	for node in model.find_children("Wheel_*", "MeshInstance3D", true, false):
 		_wheels.append(node)
 		_wheel_radius = maxf((node as MeshInstance3D).get_aabb().size.y * 0.5 * model.scale.y, 0.1)
@@ -60,10 +90,60 @@ func _set_up(model: Node3D, turn: float, length: float, offset: Vector3) -> void
 				_tail.append(material)
 
 
+func _line_the_roof(model: Node3D) -> void:
+	var look: ShaderMaterial = null
+	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for i in node.mesh.get_surface_count():
+			var old := node.mesh.surface_get_material(i) as StandardMaterial3D
+			if old and old.resource_name == "car_paint":
+				if look == null:
+					look = ShaderMaterial.new()
+					look.shader = Shader.new()
+					look.shader.code = PAINT
+					look.set_shader_parameter("colour", old.albedo_color)
+				node.set_surface_override_material(i, look)
+
+
 ## The model drove this many meters: turn the wheels to match.
 func roll(meters: float) -> void:
 	for wheel in _wheels:
 		wheel.rotate_object_local(Vector3.RIGHT, meters / _wheel_radius)
+
+
+## Turns the steering wheel (radians, + = left).
+func steer(angle: float) -> void:
+	if _steering:
+		_steering.basis = Basis(TOWARD_DRIVER.normalized(), angle)
+
+
+## Moves the wipers, and the water they push away. phase just keeps counting up.
+func wipe(phase: float, on: bool) -> void:
+	var angle := (sin(phase) * 0.5 + 0.5) * WIPER_SWEEP if on else 0.0
+	for wiper in _wipers:
+		wiper.basis = Basis(OFF_THE_GLASS.normalized(), -angle)
+	if _glass:
+		_glass.set_shader_parameter("wiper_phase", phase)
+		_glass.set_shader_parameter("wiping", on and not _wipers.is_empty())
+
+
+## Rain on all the windows. driving: the wind pushes the drops up the windshield.
+func set_wet(wet: bool, driving := true) -> void:
+	if _glass == null:
+		if not wet:
+			return
+		_glass = ShaderMaterial.new()
+		_glass.shader = WET_GLASS
+		if _wipers.size() == 2:
+			var a := _wipers[0].position
+			var b := _wipers[1].position
+			_glass.set_shader_parameter("pivots", Vector4(a.x, a.y, b.x, b.y))
+		for node: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+			for i in node.mesh.get_surface_count():
+				var material := node.mesh.surface_get_material(i)
+				if material and material.resource_name == "car_glass":
+					node.set_surface_override_material(i, _glass)
+	_glass.set_shader_parameter("wet", 1.0 if wet else 0.0)
+	_glass.set_shader_parameter("speed", 1.0 if driving else 0.0)
 
 
 func set_taillights(on: bool) -> void:

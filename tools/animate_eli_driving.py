@@ -21,9 +21,9 @@ SIZE = 1.78 / 0.98 * 0.94       # the same size as everyone else in the car
 HIP = 0.40                       # his hips, in the model's own units...
 SEAT = 0.92                      # ...rest this high above the seat's spot
 # the steering wheel, measured from the seat's spot (y up, he faces +z)
-WHEEL = Vector((0.0, float(os.environ.get("WHEEL_Y", 1.196)), float(os.environ.get("WHEEL_Z", 0.39))))
-WHEEL_UP = Vector((0, 0.867, 0.5)).normalized()
-RIM = 0.205
+WHEEL = Vector((0.0105, float(os.environ.get("WHEEL_Y", 1.369)), float(os.environ.get("WHEEL_Z", 0.37))))
+WHEEL_UP = Vector((0, 0.91, 0.42)).normalized()
+RIM = 0.232
 
 
 def G(x, y, z):
@@ -136,6 +136,17 @@ def aim(bone, target, roll_to=None):
     q = (m.to_3x3() @ Vector((0, 1, 0))).rotation_difference(target - at).to_matrix().to_4x4()
     b.matrix = Matrix.Translation(at) @ q @ Matrix.Translation(-at) @ m
     bpy.context.view_layer.update()
+def grip_hand(bone, k, fingers, palm, half=False):
+    """Turn a hand so its fingers point along `fingers` and its palm faces `palm`. In the
+    model's own pose the fingers point sideways, the palms face forward, thumbs up."""
+    b = P[bone]; rest = b.bone.matrix_local; at = b.matrix.translation.copy()
+    d0 = (rest.to_3x3() @ Vector((0, 1, 0))).normalized(); n0 = Vector((0, -1, 0)); n0 = (n0 - d0 * n0.dot(d0)).normalized()
+    d = fingers.normalized(); n = (palm - d * palm.dot(d)).normalized()
+    frame = lambda a, c: Matrix((a, c, a.cross(c))).transposed()
+    turned = (frame(d, n) @ frame(d0, n0).transposed() @ rest.to_3x3()).to_4x4()
+    if half:  # only roll part of the way (the forearm shares the twist with the wrist)
+        now = b.matrix.to_quaternion(); turned = now.slerp(turned.to_quaternion(), .55).to_matrix().to_4x4()
+    b.matrix = Matrix.Translation(at) @ turned; bpy.context.view_layer.update()
 def reach(k, target, elbow):
     """Two-bone arm: the wrist lands on `target`, the elbow leans toward `elbow`."""
     a = P["UpArm" + k].matrix.translation.copy()
@@ -147,7 +158,7 @@ def reach(k, target, elbow):
     return (d.length - dist)
 
 
-X, UP, FWD = Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0))
+X, UP, FWD = Vector((-1, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0))
 worst = 0
 for f in range(N + 1):
     t = f / FPS
@@ -176,14 +187,21 @@ for f in range(N + 1):
     hub = M(WHEEL); wm = P["Wheel"].matrix
     P["Wheel"].matrix = Matrix.Translation(hub) @ spin @ Matrix.Translation(-hub) @ wm
     for k, s in (("L", 1), ("R", -1)):
-        ang = math.radians(28)                                 # hands at ten and two
+        ang = math.radians(14)                                 # hands at ten and two
         rim = spin @ (Vector((s * math.cos(ang), 0, 0)) * RIM + M(WHEEL_UP) * math.sin(ang) * RIM)
         grip = hub + rim
-        wrist = grip + axis * .035 + rim.normalized() * .012 - M(WHEEL_UP) * .055
-        worst = max(worst, reach(k, wrist, Vector((s * .75, .1, -1))))
-        aim("Hand" + k, grip + axis * .022 + M(WHEEL_UP) * .01)
-        # knuckles away from the wheel, then the fingers close around the rim
-        aim("Fingers" + k, grip - axis * .06 + M(WHEEL_UP) * .012)
+        out = rim.normalized(); along = (Vector((-s * math.sin(ang), 0, 0)) + M(WHEEL_UP) * math.cos(ang)); along = spin.to_3x3() @ along
+        into = -axis                                            # from him toward the dashboard
+        # (his right hand is modelled flatter than the left: it has to reach round further)
+        fingers = into * .93 + along * .22 - out * (.12 if k == "L" else .42)
+        wrist = grip - fingers.normalized() * .075 + out * (.010 if k == "L" else .004)
+        worst = max(worst, reach(k, wrist, Vector((s * .55, .1, -1))))
+        fore = (P["Fore" + k].matrix.to_3x3() @ Vector((0, 1, 0))).normalized()
+        grip_hand("Fore" + k, k, fore, -out, half=True)
+        grip_hand("Hand" + k, k, fingers, -out)
+        # the fingers close around the rim
+        curl = into * .35 - out * .93 + along * .05 if k == "L" else -out * .9 - into * .35
+        grip_hand("Fingers" + k, k, curl, -into - out * .3)
     # eyes on the road whatever the body does; he looks into the bend before he's in it
     ahead = bump(t, 1.2, 2.4, 3.2, 4.6) - .55 * bump(t, 8.4, 9.4, 9.9, 11.0)
     yaw = 9 * ahead + 3 * wave(t, 3, .7) + 1.5 * wave(t, 8) - 30 * mirror
@@ -206,7 +224,7 @@ print("WROTE", os.path.getsize(os.path.join(FOLDER, "eli_drive.glb")) // 1000, "
 
 if PREVIEW:
     os.makedirs(PREVIEW, exist_ok=True)
-    bpy.ops.mesh.primitive_torus_add(major_radius=RIM, minor_radius=.014); ring = bpy.context.object
+    bpy.ops.mesh.primitive_torus_add(major_radius=RIM, minor_radius=.013); ring = bpy.context.object
     ring.rotation_mode = "QUATERNION"; ring.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(axis); ring.location = hub
     sc.render.engine = "CYCLES"; sc.cycles.samples = 10; sc.render.resolution_x, sc.render.resolution_y = 640, 560
     wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; wd.node_tree.nodes["Background"].inputs[0].default_value = (.75, .8, .9, 1)

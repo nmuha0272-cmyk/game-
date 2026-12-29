@@ -10,6 +10,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 SOURCE, OUT = sys.argv[-2], sys.argv[-1]
+ROUND = 1.19
 # name: (box the loose parts must fit in: x, y up, z forward), where it turns
 PARTS = {"SteeringWheel": (((.13, .63), (.81, 1.18), (.28, .50)), (.379, .996, .39)),
          "Wiper_A": (((-.21, .57), (1.17, 1.30), (.97, 1.07)), None), "Wiper_B": (((-.68, .08), (1.18, 1.29), (.90, 1.13)), None)}
@@ -40,4 +41,6 @@ for name, (box, pivot) in PARTS.items():
         p = y_up[pick]; end = p[p[:, 0] > p[:, 0].max() - .02].mean(0); pivot = tuple(end)
     at = Vector((pivot[0], -pivot[2], pivot[1]))
     new.data.transform(Matrix.Translation(-at)); new.location = body.matrix_world @ at
+    if name == "SteeringWheel":  # the whole car was stretched upward: make the wheel round again
+        new.data.transform(Matrix.Scale(ROUND, 4, Vector((0, -.5, .867)).normalized()))
 bpy.ops.export_scene.gltf(filepath=OUT)

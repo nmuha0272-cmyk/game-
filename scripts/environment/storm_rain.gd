@@ -89,7 +89,7 @@ func _streaks(amount: int, room: Vector3, size: Vector2) -> GPUParticles3D:
 ## Drops bursting on the road, each for a moment, sliding back with the road.
 func _make_splashes() -> GPUParticles3D:
 	var many := GPUParticles3D.new()
-	many.amount = 700
+	many.amount = 1500
 	many.lifetime = 0.22
 	many.visibility_aabb = AABB(Vector3(-14, -1, -32), Vector3(28, 3, 48))
 	many.position = Vector3(0.9, 0.02, -9)
@@ -99,8 +99,8 @@ func _make_splashes() -> GPUParticles3D:
 	move.gravity = Vector3.ZERO
 	move.spread = 0.0
 	move.angle_max = 360.0
-	move.scale_min = 0.05
-	move.scale_max = 0.14
+	move.scale_min = 0.012
+	move.scale_max = 0.045
 	var grow := Curve.new()
 	grow.add_point(Vector2(0, 0.2))
 	grow.add_point(Vector2(0.45, 1.0))
@@ -117,7 +117,7 @@ func _make_splashes() -> GPUParticles3D:
 	var look := StandardMaterial3D.new()
 	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	look.vertex_color_use_as_albedo = true
-	look.albedo_color = Color(0.761, 0.8, 0.788, 0.35)
+	look.albedo_color = Color(0.761, 0.8, 0.788, 0.28)
 	look.roughness = 0.1
 	look.cull_mode = BaseMaterial3D.CULL_DISABLED
 	many.draw_pass_1 = _splash_shape()

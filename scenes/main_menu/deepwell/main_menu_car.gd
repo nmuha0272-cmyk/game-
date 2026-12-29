@@ -197,7 +197,7 @@ const CAR_MODEL_OFFSET := Vector3(0.0, 0.0, -0.1)  # move it (meters): x right, 
 ## The real car's seats are lower than the box car's: Eli, Cole and the cameras
 ## inside the car all move by this much.
 const REAL_CABIN_SHIFT := Vector3(0.0, -0.2, 0.0)
-const REAL_MIRROR_POS := Vector3(0.0, 1.585, -0.3)
+const REAL_MIRROR_POS := Vector3(0.0, 1.585, -0.45)
 
 var state := State.MENU
 var hovered := ""
@@ -247,6 +247,8 @@ var _joining_ui: Control
 var _voice: AudioStreamPlayer
 var _engine: AudioStreamPlayer
 var _engine_db := -60.0
+var _rain_inside: AudioStreamPlayer
+var _rain_outside: AudioStreamPlayer
 
 var _mirror_cam: Camera3D
 var _mirror_view: SubViewport
@@ -281,7 +283,11 @@ var _local_ready := false  # (when not embedded: running this scene by itself)
 ## The little things that make the car feel alive.
 var _wipers: Array[Node3D] = []
 var _dog_tag: Node3D
-var _rain: GPUParticles3D
+var _storm: StormRain
+## Eli with bones, driving (tools/animate_eli_driving.py): he turns the real wheel.
+var _driver: Node3D
+var _driver_bones: Skeleton3D
+var _driver_face: Array[MeshInstance3D] = []
 var _hands: Node3D
 var _duffel: Node3D
 var _sign: Node3D
@@ -350,6 +356,7 @@ func _process(delta: float) -> void:
 
 	var driving := _speed > 0.5
 	_update_engine(delta)
+	_update_rain_sound(delta)
 	var shake := 1.0 if driving else 0.12
 	_car.position.y = (sin(_time * 9.0) * 0.008 + sin(_time * 2.3) * 0.012) * shake
 	_car.rotation.z = sin(_time * 1.7) * 0.006 * shake
@@ -363,10 +370,10 @@ func _process(delta: float) -> void:
 	if _dog_tag:
 		_dog_tag.rotation_degrees.x = sin(_time * 1.9) * 10.0 * shake + sin(_time * 7.0) * 2.0 * shake
 		_dog_tag.rotation_degrees.z = sin(_time * 1.3 + 1.0) * 7.0 * shake
-	if _rain:
-		_rain.emitting = state == State.MENU or state == State.TALK or state == State.MEETING
-	if _hands:
-		_hands.visible = state == State.MENU or state == State.TALK
+	if _storm:
+		_storm.set_raining(state == State.MENU or state == State.TALK or state == State.MEETING)
+		_storm.set_wind(_speed)
+	_update_driver(wiping)
 	if _road_fill:
 		_road_fill.visible = state == State.MENU or state == State.TALK
 
@@ -385,7 +392,69 @@ func _process(delta: float) -> void:
 		_select_ui.modulate.a = move_toward(_select_ui.modulate.a, 1.0, delta * 4.0)
 
 
+## Eli drives: his hands and the car's real steering wheel move together.
+func _update_driver(wiping: bool) -> void:
+	var eli: Dictionary = _figures.get("eli", {})
+	var driving := _driver != null and state in [State.MENU, State.TALK, State.MEETING] and str(eli.get("mode", "")) == "seat"
+	if _driver:
+		_driver.visible = driving
+		(eli["model"] as Node3D).visible = not driving
+	if _hands:
+		_hands.visible = not driving and (state == State.MENU or state == State.TALK)
+	var real := _hero_car.get_node_or_null("RealCar") as RealCar
+	if real == null:
+		return
+	real.set_wet(state in [State.MENU, State.TALK, State.MEETING], _speed > 2.0)
+	real.wipe(_time * 4.2, wiping or state == State.MEETING)
+	if driving:
+		var bone := _driver_bones.find_bone("Wheel")
+		var turned := _driver_bones.get_bone_global_pose(bone).basis * _driver_bones.get_bone_global_rest(bone).basis.inverse()
+		var q := turned.get_rotation_quaternion()
+		real.steer(2.0 * atan2(Vector3(q.x, q.y, q.z).dot(RealCar.TOWARD_DRIVER.normalized()), q.w))
+
+
+## Only with the real car: the box car has no wheel for him to hold.
+func _build_driver(holder: Node3D) -> void:
+	var path := "res://assets/models/characters/eli_drive.glb"
+	if not _hero_car.has_node("RealCar") or not ResourceLoader.exists(path):
+		return
+	_driver = (load(path) as PackedScene).instantiate() as Node3D
+	_driver.rotation.y = PI
+	_driver.position.z = -0.13  # as close to the wheel as his arms are long
+	holder.add_child(_driver)
+	_driver_bones = _driver.find_children("*", "Skeleton3D", true, false)[0]
+	for part: MeshInstance3D in _driver.find_children("*", "MeshInstance3D", true, false):
+		part.extra_cull_margin = 1.0
+		if part.find_blend_shape_by_name("talk") >= 0:
+			_driver_face.append(part)
+	var player := _driver.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var clip: String = player.get_animation_list()[0]
+	player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	player.play(clip)
+
+
 ## Whoever has the line moves their mouth (and nods a little); the rest listen.
+func _rain_loop(path: String) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.volume_db = -60.0
+	add_child(player)
+	if ResourceLoader.exists(path):
+		var rain := (load(path) as AudioStreamWAV).duplicate() as AudioStreamWAV
+		rain.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		rain.loop_end = int(rain.get_length() * rain.mix_rate)
+		player.stream = rain
+		player.play()
+	return player
+
+
+## Drumming on the roof while they drive; all around once they're out of the car.
+func _update_rain_sound(delta: float) -> void:
+	var inside := state == State.TALK or state == State.MENU
+	var quiet := 4.0 if _voice.playing else 0.0
+	_rain_inside.volume_db = move_toward(_rain_inside.volume_db, (-7.0 - quiet) if inside else -60.0, delta * 40.0)
+	_rain_outside.volume_db = move_toward(_rain_outside.volume_db, (-14.0 - quiet) if state == State.MEETING else -60.0, delta * 40.0)
+
+
 ## The engine, heard from inside: quieter on the menu and under the talking.
 func _update_engine(delta: float) -> void:
 	var loud := -60.0
@@ -423,6 +492,9 @@ func _update_faces(delta: float) -> void:
 		var head: Vector2 = (data.get("head", Vector2.ZERO) as Vector2).lerp(nod, minf(delta * 3.0, 1.0))
 		data["head"] = head
 		PoseShader.set_face(data.get("model"), talk if talk > 0.02 else 0.0, head)
+		if id == "eli":
+			for part in _driver_face:
+				part.set_blend_shape_value(part.find_blend_shape_by_name("talk"), talk)
 
 
 func _animate_figures() -> void:
@@ -1391,37 +1463,11 @@ func _build_car_details() -> void:
 	_duffel.rotation_degrees = Vector3(0, 0, 90)
 	_hero_car.add_child(_duffel)
 
-	# Rain falling past the car (it streams back as the car drives).
-	_rain = GPUParticles3D.new()
-	_rain.amount = 900
-	_rain.lifetime = 1.2
-	_rain.visibility_aabb = AABB(Vector3(-15, -2, -30), Vector3(30, 14, 50))
-	_rain.position = Vector3(0, 9, -6)
-	var process := ParticleProcessMaterial.new()
-	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	process.emission_box_extents = Vector3(12, 0.5, 18)
-	process.direction = Vector3(0, -1, 0.35)
-	process.spread = 2.0
-	process.initial_velocity_min = 14.0
-	process.initial_velocity_max = 17.0
-	process.gravity = Vector3(0, -6, 0)
-	_rain.process_material = process
-	var streak := QuadMesh.new()
-	streak.size = Vector2(0.012, 0.45)
-	var rain_mat := StandardMaterial3D.new()
-	rain_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rain_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	rain_mat.albedo_color = Color(0.7, 0.75, 0.85, 0.35)
-	rain_mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-	streak.material = rain_mat
-	_rain.draw_pass_1 = streak
-	add_child(_rain)
+	# A storm all around the car (made after the rain.blend we were sent).
+	_storm = StormRain.new()
+	add_child(_storm)
 	# No rain inside the car.
-	process.collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT
-	var dry := GPUParticlesCollisionBox3D.new()
-	dry.size = Vector3(1.7, 1.6, 4.2)
-	dry.position = Vector3(0.0, 0.95, 0.1)
-	_car.add_child(dry)
+	StormRain.keep_dry(_car, Vector3(1.75, 1.5, 3.7), Vector3(0.0, 0.95, 0.3))
 
 	# "PINE HOLLOW GAS - 1 MI": the sign the headlights catch at the end of the drive.
 	_sign = Node3D.new()
@@ -1455,6 +1501,7 @@ func _build_car_details() -> void:
 	_road_fill.light_color = Color(0.55, 0.65, 0.9)
 	_road_fill.light_energy = 1.3
 	_road_fill.omni_range = 11.0
+	_road_fill.light_volumetric_fog_energy = 0.0
 	add_child(_road_fill)
 
 	# A soft light on whoever you hover at the trunk.
@@ -1710,14 +1757,18 @@ func _build_environment() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.05, 0.06, 0.08)
-	env.fog_density = 0.045
+	env.fog_density = 0.03
+	# (the graphics settings switch this kind of fog on: keep it thin, or it hides the forest)
+	env.volumetric_fog_density = 0.011
+	env.volumetric_fog_albedo = Color(0.62, 0.7, 0.82)
+	env.volumetric_fog_length = 60.0
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
 
 	var moon := DirectionalLight3D.new()
 	moon.light_color = Color(0.55, 0.65, 0.85)
-	moon.light_energy = 0.12
+	moon.light_energy = 0.5
 	moon.rotation_degrees = Vector3(-35, 30, 0)
 	add_child(moon)
 
@@ -1773,7 +1824,7 @@ func _build_road_and_forest() -> void:
 	road_mesh.size = Vector2(7.5, 260)
 	road.mesh = road_mesh
 	road.position = Vector3(0.9, 0.0, -100)
-	road.material_override = _mat(Color(0.06, 0.06, 0.065), 0.7)
+	road.material_override = _mat(Color(0.035, 0.036, 0.04), 0.22)  # wet
 	add_child(road)
 
 	var paint := _mat(Color(0.75, 0.68, 0.4), 0.6)
@@ -1784,15 +1835,26 @@ func _build_road_and_forest() -> void:
 	for x in [-2.8, 4.6]:
 		_box(self, Vector3(0.1, 0.02, 260.0), Vector3(x, 0.01, -100), edge)
 
-	# Pine trees on both sides of the road.
+	# Trees on both sides of the road.
+	var leafy := LeafyTrees.make_all()
 	var trunk_mat := _mat(Color(0.05, 0.035, 0.025))
 	var needle_mat := _mat(Color(0.02, 0.05, 0.03))
-	for i in 70:
+	for i in 110:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var tree := Node3D.new()
 		tree.set_meta("side", side)
 		tree.position = Vector3(side * randf_range(5.5, 20.0) + 0.9, 0, 30.0 - randf() * ROAD_LENGTH)
 		var height := randf_range(7.0, 13.0)
+		if not leafy.is_empty():
+			var real := MeshInstance3D.new()
+			real.mesh = leafy[i % leafy.size()]
+			real.rotation.y = randf() * TAU
+			real.scale = Vector3.ONE * randf_range(0.85, 1.25)
+			tree.add_child(real)
+			add_child(tree)
+			_scrollers.append(tree)
+			_trees.append(tree)
+			continue
 		var trunk := MeshInstance3D.new()
 		var trunk_mesh := CylinderMesh.new()
 		trunk_mesh.top_radius = 0.12
@@ -1981,7 +2043,7 @@ func _build_cars() -> void:
 		_cabin_shift = REAL_CABIN_SHIFT
 		_mirror_pos = REAL_MIRROR_POS
 		if _hero_car.has_node("DashPhone"):
-			(_hero_car.get_node("DashPhone") as Node3D).position = Vector3(0.0, 1.31, -0.84)
+			(_hero_car.get_node("DashPhone") as Node3D).position = Vector3(0.0, 1.22, -0.86)
 
 
 ## If the real car model is there, it replaces the boxes (the lights stay).
@@ -2332,6 +2394,8 @@ func _build_character(id: String) -> void:
 	_figures[id] = {"root": root, "holder": holder, "materials": materials, "label": label, "rig": rig,
 			"model": model, "limbs": limbs, "mode": "seat", "gun": hand_gun,
 			"posed": rig == null and not materials.is_empty() and materials[0] is ShaderMaterial}
+	if id == "eli" and model:
+		_build_driver(holder)
 
 
 ## The real (posed) models' faces sit higher than the simple figures' did, so
@@ -2366,6 +2430,8 @@ func _build_ui() -> void:
 	add_child(_engine)
 	if _engine.stream:
 		_engine.play()
+	_rain_inside = _rain_loop("res://assets/audio/rain_in_car.wav")
+	_rain_outside = _rain_loop("res://assets/audio/rain_storm.wav")
 	_voice = AudioStreamPlayer.new()
 	add_child(_voice)
 

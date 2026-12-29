@@ -30,3 +30,5 @@ __pycache__/
 /assets/models/morgue/
 # The splash shape from the downloaded rain.blend (we don't know its license yet).
 /assets/models/rain/
+# Bark and branch pictures someone sent us (license not known yet). Without them: simple pines.
+/assets/textures/forest_dl/

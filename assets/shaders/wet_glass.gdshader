@@ -8,7 +8,8 @@ uniform float speed = 1.0;            // the wind while driving pushes the drops
 uniform float wiper_phase = 0.0;      // the same number the wipers use
 uniform bool wiping = true;
 uniform vec4 pivots = vec4(0.558, 1.19, 0.075, 1.19); // where the two wipers turn: x, y, x, y
-uniform float wiper_length = 0.74;
+uniform float lay = 2.05;             // meters along the glass for each meter up (it leans back)
+uniform float wiper_length = 0.66;
 uniform float sweep = 1.65;           // radians
 varying vec3 spot;
 varying vec3 facing;
@@ -23,8 +24,9 @@ vec3 beads(vec2 p, float size, float grow, float seed) {
 	vec2 cell = floor(p / size);
 	vec2 at = fract(p / size) - 0.5;
 	float who = r1(cell + seed);
+	if (who < 0.52) return vec3(0.0);  // leave gaps: real drops are never even
 	float life = fract(TIME * (0.10 + 0.12 * who) + who * 9.0);
-	vec2 off = (r2(cell + seed * 3.0) - 0.5) * 0.55;
+	vec2 off = (r2(cell + seed * 3.0) - 0.5) * 0.7;
 	float big = 0.33 * (0.25 + 0.75 * r1(cell + seed * 5.0)) * smoothstep(0.0, 0.25, life) * (1.0 - smoothstep(0.85, 1.0, life)) * grow;
 	vec2 d = at - off;
 	float inside = 1.0 - smoothstep(big * 0.7, big + 0.001, length(d));
@@ -65,11 +67,11 @@ float since_wiped(vec2 q, vec2 pivot) {
 void fragment() {
 	bool front = facing.z > 0.35 && spot.z > 0.1;
 	// Flatten the glass: along the car for the side windows, across for front and back.
-	vec2 p = abs(facing.x) > 0.6 ? vec2(spot.z, spot.y) : vec2(spot.x, spot.y * 1.9);
+	vec2 p = abs(facing.x) > 0.6 ? vec2(spot.z, spot.y) : vec2(spot.x, spot.y * lay);
 	float grow = 1.0;
 	if (front && wiping) {
-		vec2 q = vec2(spot.x, 1.19 + (spot.y - 1.19) * 1.9);
-		float ago = min(since_wiped(q, pivots.xy), since_wiped(q, pivots.zw));
+		float ago = min(since_wiped(vec2(spot.x, (spot.y - pivots.y) * lay), vec2(pivots.x, 0.0)),
+				since_wiped(vec2(spot.x, (spot.y - pivots.w) * lay), vec2(pivots.z, 0.0)));
 		grow = smoothstep(0.02, 0.55, ago);
 	}
 	float dir = front ? speed * 2.0 - 1.0 : -1.0;
