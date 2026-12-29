@@ -7922,49 +7922,49 @@ surface_material_override/0 = SubResource("StandardMaterial3D_314")
 cast_shadow = 0
 
 [node name="DeskSplat" type="MeshInstance3D" parent="Station/Decay"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.912, -9.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.781, -9.8)
 mesh = SubResource("CylinderMesh_393")
 surface_material_override/0 = SubResource("StandardMaterial3D_315")
 cast_shadow = 0
 
 [node name="DeskSplatS0" type="MeshInstance3D" parent="Station/Decay"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.06515, 0.9125, -9.85136)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.06515, 0.7815, -9.85136)
 mesh = SubResource("CylinderMesh_391")
 surface_material_override/0 = SubResource("StandardMaterial3D_315")
 cast_shadow = 0
 
 [node name="DeskSplatS1" type="MeshInstance3D" parent="Station/Decay"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95504, 0.9125, -9.72254)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95504, 0.7815, -9.72254)
 mesh = SubResource("CylinderMesh_391")
 surface_material_override/0 = SubResource("StandardMaterial3D_315")
 cast_shadow = 0
 
 [node name="DeskSplatS2" type="MeshInstance3D" parent="Station/Decay"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.93647, 0.9125, -9.89402)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.93647, 0.7815, -9.89402)
 mesh = SubResource("CylinderMesh_391")
 surface_material_override/0 = SubResource("StandardMaterial3D_315")
 cast_shadow = 0
 
 [node name="DeskSplatS3" type="MeshInstance3D" parent="Station/Decay"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.91548, 0.9125, -9.80783)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.91548, 0.7815, -9.80783)
 mesh = SubResource("CylinderMesh_391")
 surface_material_override/0 = SubResource("StandardMaterial3D_315")
 cast_shadow = 0
 
 [node name="DeskSplatS4" type="MeshInstance3D" parent="Station/Decay"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.11754, 0.9125, -9.82689)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.11754, 0.7815, -9.82689)
 mesh = SubResource("CylinderMesh_391")
 surface_material_override/0 = SubResource("StandardMaterial3D_315")
 cast_shadow = 0
 
 [node name="DeskSplatS5" type="MeshInstance3D" parent="Station/Decay"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.91147, 0.9125, -9.73451)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.91147, 0.7815, -9.73451)
 mesh = SubResource("CylinderMesh_391")
 surface_material_override/0 = SubResource("StandardMaterial3D_315")
 cast_shadow = 0
 
 [node name="DeskSplatS6" type="MeshInstance3D" parent="Station/Decay"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.04471, 0.9125, -9.70743)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.04471, 0.7815, -9.70743)
 mesh = SubResource("CylinderMesh_391")
 surface_material_override/0 = SubResource("StandardMaterial3D_315")
 cast_shadow = 0

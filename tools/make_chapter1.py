@@ -736,7 +736,7 @@ for k,(x,y,roll) in enumerate([(7.1,1.25,10),(7.45,1.05,-15),(6.8,0.85,25),(7.6,
         quad(f"Handprint{k}F{f}",(x-0.045+f*0.03,y+0.1,-15.834),0.022,0.08,BLOOD_DARK,roll=roll)
     quad(f"Handprint{k}T",(x+0.07,y+0.02,-15.834),0.022,0.06,BLOOD_DARK,roll=roll-50)
     quad(f"Handprint{k}Drag",(x,y-0.25,-15.836),0.08,0.35,BLOOD_DARK,roll=roll)
-splat("DeskSplat",6.0,0.912,-9.8,0.08)
+splat("DeskSplat",6.0,0.781,-9.8,0.08)
 # The janitor's arm, still in its sleeve, holding his brass key.
 mi("SeveredArm",DEC,(6.6,0.06,-13.4),mesh("CapsuleMesh",radius="0.05",height="0.62",radial_segments="8",rings="2"),SLEEVE,pitch=90,yaw=35)
 mi("SeveredHand",DEC,(6.43,0.05,-13.18),mesh("BoxMesh",size=v3(0.08,0.035,0.1)),SKIN,yaw=35)
