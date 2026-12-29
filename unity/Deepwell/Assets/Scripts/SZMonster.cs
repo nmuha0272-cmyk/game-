@@ -37,6 +37,7 @@ namespace Deepwell
         float _wakeAt;
         int _wakeTarget;
         float _stalkAgainAt, _lookedAt;  // until he may sneak again; how long you looked at him
+        float _sniffUntil; bool _going;  // standing still, sniffing around, each time he gets to a spot
         int _escapes;                    // each time you get away, he searches longer
         float _stateTime, _sinceSeen, _nextThink, _nextSend, _blockedFor;
         GameObject _model;
@@ -347,11 +348,13 @@ namespace Deepwell
                     }
                     break;
                 case State.Investigate:
+                    if (Sniffing()) break;
                     GoTo(_goal, _d.investigate_speed);
                     if (Arrived() || _stateTime > 15f) SetState(State.Search);
                     break;
                 case State.Search:
-                    // Look around the spot where he lost you.
+                    // Look (and sniff) around the spot where he lost you.
+                    if (Sniffing()) break;
                     if (Arrived())
                     {
                         var around = _goal + new Vector3(Random.Range(-5f, 5f), 0f, Random.Range(-5f, 5f));
@@ -370,6 +373,26 @@ namespace Deepwell
                     GoTo(_goal, _d.patrol_speed);
                     break;
             }
+        }
+
+        // True while he stands and sniffs. Starts each time he arrives somewhere.
+        bool Sniffing()
+        {
+            if (Time.time < _sniffUntil)
+            {
+                Stop();
+                return true;
+            }
+            if (!Arrived())
+            {
+                _going = true;
+                return false;
+            }
+            if (!_going) return false;
+            _going = false;
+            _sniffUntil = Time.time + 2.6f;
+            Stop();
+            return true;
         }
 
         // Creeping up behind somebody. Frozen while anyone looks at him.

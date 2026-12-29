@@ -72,6 +72,8 @@ enum HidingCounter { NONE, DRAG, OVERLOAD }
 @export var search_time := 10.0
 ## How far from the last known spot it wanders while searching.
 @export var search_radius := 5.0
+## Seconds it stands still, sniffing around, each time it gets to a spot while searching.
+@export var sniff_time := 0.0
 ## Seconds it pounds on a held door before giving up.
 @export var give_up_on_door_time := 6.0
 ## Seconds after catching someone during which it ignores everyone.
@@ -113,6 +115,8 @@ var _stalk_wait := 0.0     # until it may stalk again
 var _stalk_left := 0.0     # gives up sneaking (and charges) after this long
 var _looked_at := 0.0      # how long they have been looking at it
 var _is_watched := false
+var _sniff_left := 0.0     # standing still, sniffing
+var _going := false        # on its way to a spot (it sniffs when it gets there)
 var _escapes := 0          # how often players got away from it
 var _last_known_position := Vector3.ZERO
 var _patrol_index := 0
@@ -376,6 +380,8 @@ func _sweep_radius() -> float:
 
 
 func _think_wander() -> void:
+	if state in [State.INVESTIGATE, State.SEARCH] and _sniffing():
+		return
 	match state:
 		State.PATROL:
 			if nav.is_navigation_finished():
@@ -392,6 +398,20 @@ func _think_wander() -> void:
 				_start_patrol()
 			elif nav.is_navigation_finished():
 				_wander_near(_last_known_position)
+
+
+## True while it stands and sniffs. Starts each time it arrives somewhere.
+func _sniffing() -> bool:
+	if _sniff_left > 0.0:
+		_sniff_left -= get_physics_process_delta_time()
+		return _sniff_left > 0.0
+	if not nav.is_navigation_finished():
+		_going = true
+	elif _going and sniff_time > 0.0:
+		_going = false
+		_sniff_left = sniff_time
+		return true
+	return false
 
 
 func _think_blocked(delta: float) -> void:
@@ -484,6 +504,8 @@ func server_saw_hide(player: Player, spot: HidingSpot) -> void:
 
 
 func _investigate(position_to_check: Vector3) -> void:
+	if state != State.INVESTIGATE or position_to_check.distance_to(_last_known_position) > 2.0:
+		_sniff_left = 0.0  # something new to check
 	state = State.INVESTIGATE
 	_last_known_position = position_to_check
 	nav.target_position = position_to_check
@@ -539,6 +561,7 @@ func is_blocking_path() -> bool:
 
 
 func _start_search(around: Vector3) -> void:
+	_going = true
 	state = State.SEARCH
 	target = null
 	_timer = search_time + minf(_escapes * learns, 12.0)
@@ -732,6 +755,8 @@ func _move(delta: float) -> void:
 
 
 func _current_speed() -> float:
+	if _sniff_left > 0.0 and state in [State.INVESTIGATE, State.SEARCH]:
+		return 0.0
 	if _stagger_time > 0.0:
 		return 0.0
 	match state:
