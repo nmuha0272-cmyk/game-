@@ -18,7 +18,7 @@ void fragment() {
 	float roll = smoothstep(0.12, 0.0, abs(fract(uv.y + TIME * 0.17) - 0.5));
 	snow = snow * (0.7 + 0.5 * roll) * (0.85 + 0.15 * sin(uv.y * 340.0));
 	// Head, narrow shoulders, arms that hang too low.
-	vec2 p = vec2((uv.x - 0.5) * 1.35, uv.y);
+	vec2 p = vec2((uv.x - 0.5) * 1.35, 1.0 - uv.y); // (the picture is stored upside down)
 	float body = smoothstep(0.045, 0.03, length((p - vec2(0.012, 0.24)) * vec2(1.0, 0.7)));
 	body = max(body, smoothstep(0.075, 0.06, abs(p.x)) * smoothstep(0.31, 0.34, p.y));
 	body = max(body, smoothstep(0.02, 0.012, abs(abs(p.x) - 0.115)) * smoothstep(0.34, 0.37, p.y) * smoothstep(0.93, 0.9, p.y));
