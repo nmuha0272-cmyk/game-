@@ -39,6 +39,11 @@ for p in me.polygons:
     if p.material_index==hi:
         for l,i in zip(p.loop_indices,p.vertices): pts[tuple(hu[l].uv)]=min(cap.find_nearest(me.vertices[i].co)[3],.05)
 json.dump([(*k,v) for k,v in pts.items()],open(OUT+"/cap.json","w"))
+ey=O["CC_Base_Eye"]; et=BVHTree.FromPolygons([v.co for v in ey.data.vertices],[list(p.vertices) for p in ey.data.polygons]); lid={}
+for p in me.polygons:
+    if p.material_index==hi:
+        for l,i in zip(p.loop_indices,p.vertices): lid[tuple(hu[l].uv)]=min(et.find_nearest(me.vertices[i].co)[3],.05)
+json.dump([(*k,v) for k,v in lid.items()],open(OUT+"/lid.json","w"))
 bm=bmesh.new(); bm.from_mesh(sp.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.material_index==si],context="FACES"); bm.to_mesh(sp.data); bm.free()
 hid={v.index for v in me.vertices if any(t.ray_cast(M@v.co-v.normal*.004,v.normal,.07)[0] is not None for t in cloth)}
 cov={i for i,n in enumerate(names) if n in("Std_Skin_Body","Std_Skin_Leg","Std_Skin_Arm")}; leg={i for i,n in enumerate(names) if n in("Std_Skin_Leg","Std_Nails","Std_Skin_Body")}
@@ -72,8 +77,8 @@ for m in bpy.data.materials:
     elif "Std_Eye_" in n: mat(m,"eye.jpg",.12)
     elif "Eyelash" in n: mat(m,"lash.png",.8,alpha=True)
     elif "Scalp" in n: mat(m,"scalp.png",.8,alpha=True)
-    elif "BabyHair" in n or n=="Hair_Transparency": mat(m,"hair_bangs.png",.62,alpha=True)
-    elif "Hair" in n: mat(m,"hair_long.png",.62,alpha=True)
+    elif "BabyHair" in n or n=="Hair_Transparency": mat(m,"hair_bangs.png",.82,alpha=True)
+    elif "Hair" in n: mat(m,"hair_long.png",.82,alpha=True)
     elif "pants" in n: mat(m,"cloth.jpg",.9,rmap="cloth_r.jpg")
     elif "Heels" in n or "heel" in n.lower(): mat(m,"shoes.jpg",.45)
     elif "Teeth" in n: mat(m,"teeth.jpg",.3)
@@ -94,8 +99,16 @@ arm.data.transform(K); bpy.context.view_layer.update()
 # arms straight out to the sides: the game's walking code starts from there
 for s,x in(("Left",1),("Right",-1)):
     p=arm.pose.bones[f"mixamorig_{s}Arm"]; d=arm.data.bones[f"mixamorig_{s}Hand"].head_local-arm.data.bones[f"mixamorig_{s}Arm"].head_local
-    q=Vector((d.x,0,d.z)).rotation_difference(Vector((x,0,0))); print("ARM",s,math.degrees(q.angle)); p.rotation_mode="QUATERNION"; r=arm.data.bones[p.name].matrix_local.to_quaternion(); p.location=(0,0,0); p.scale=(1,1,1); p.rotation_quaternion=r.inverted()@q@r
+    q=Vector((d.x,0,d.z)).rotation_difference(Vector((x*.985,0,-.17))); print("ARM",s,math.degrees(q.angle)); p.rotation_mode="QUATERNION"; r=arm.data.bones[p.name].matrix_local.to_quaternion(); p.location=(0,0,0); p.scale=(1,1,1); p.rotation_quaternion=r.inverted()@q@r
     bpy.context.view_layer.update(); print("POSE",s,p.head,arm.pose.bones[f"mixamorig_{s}Hand"].head)
+# relaxed hands: every finger a little bent, the outer ones more
+for s,x in(("L",1),("R",-1)):
+    for f,a in(("Index",13),("Mid",18),("Ring",22),("Pinky",26)):
+        for n in(1,2,3):
+            p=arm.pose.bones.get(f"CC_Base_{s}_{f}{n}")
+            if p is None: print("NO FINGER",s,f,n); continue
+            p.rotation_mode="QUATERNION"; r=arm.data.bones[p.name].matrix_local.to_quaternion(); p.rotation_quaternion=r.inverted()@Matrix.Rotation(math.radians(a*x),3,"Y").to_quaternion()@r
+bpy.context.view_layer.update()
 from collections import defaultdict
 for o in ms:
     c=defaultdict(float)
@@ -108,7 +121,7 @@ bpy.ops.export_scene.gltf(filepath=OUT+"/megane.glb",export_format="GLB",export_
 import struct
 f=OUT+"/megane.glb"; b=open(f,'rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); rest=b[20+n:]
 for m in j['materials']:
-    if m.get('alphaMode')=='MASK' and 'Hair' in m['name']: m['alphaCutoff']=.16; print(m['name'])
+    if m.get('alphaMode')=='MASK' and 'Hair' in m['name']: m['alphaCutoff']=.32; print(m['name'])
 s=json.dumps(j,separators=(',',':')).encode(); s+=b' '*(-len(s)%4)
 open(f,'wb').write(b'glTF'+struct.pack('<II',2,20+len(s)+len(rest))+struct.pack('<I',len(s))+b'JSON'+s+rest)
 # test pictures

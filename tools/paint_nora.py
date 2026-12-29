@@ -21,16 +21,27 @@ yy,xx=np.mgrid[0:N,0:N]/N
 lips=ss(.70,.50,blur(mask,1.2))*((yy>.482)&(yy<.548)&(xx>.43)&(xx<.57)); lips=blur(lips,1.5)
 crease=np.clip((b[...,0]-b[...,1])*3,0,1)*lips
 c=c*(1-lips[...,None]*.8)+np.array([.62,.31,.29])*(.85+.3*cloud(2)[...,None])*lips[...,None]*.8; c*=(1-.65*crease)[...,None]
-brow=((yy>.30)&(yy<.348)&(xx>.355)&(xx<.645)&(abs(xx-.5)>.017)); brow=blur(ss(.64,.52,blur(mask,1))*brow,2)
-hair=ss(.42,.60,blur(rng.standard_normal((N,N)),(2.6,.7))*1.6+.5)
-bm=np.clip(brow*(.5+.4*blur(hair,.8)),0,1)*.62; c=c*(1-bm[...,None])+np.array([.13,.08,.055])*bm[...,None]
+# eyebrows: hundreds of single hairs along a soft arch
+from PIL import ImageDraw
+Z=4; bi=Image.new("L",(N*Z,N*Z)); dr=ImageDraw.Draw(bi)
+for sd in(-1,1):
+    for _ in range(420):
+        q=rng.random(); th=.0075*(1-q)**.55*(.55+.45*min(1,q*8))+.0012; e=rng.normal()*.45
+        x=.5+sd*(.021+.108*q); y=.330-.017*np.sin(min(q*1.35,1)*1.9)+.010*max(0,q-.6)/.4+np.clip(e,-1,1)*th
+        an=np.radians(62-58*q**.6-e*22); ln=.011*(1-.35*q)
+        dr.line([x*N*Z,y*N*Z,(x+sd*np.cos(an)*ln)*N*Z,(y-np.sin(an)*ln*.8)*N*Z],fill=int(rng.uniform(120,215)),width=3)
+bm=np.asarray(bi.resize((N,N),Image.LANCZOS),np.float32)/255; bm=np.clip(bm*.85+blur(bm,4)*.35,0,.85)
+c=c*(1-bm[...,None])+np.array([.15,.095,.065])*bm[...,None]
 blush=np.exp(-(((abs(xx-.5)-.105)/.05)**2+((yy-.43)/.04)**2)); c*=1-blush[...,None]*np.array([0,.045,.04])
 import json,os
 if os.path.exists(O+"/../cap.json"):
     from scipy.interpolate import griddata
     q=np.array(json.load(open(O+"/../cap.json"))); d=griddata(q[:,:2],q[:,2],(xx,1-yy),method="linear",fill_value=.05).astype(np.float32)
-    h=blur(rng.standard_normal((N,N)),(7,.8)); h/=h.std(); k=ss(.013,.001,blur(d,7)+.0013*h)[...,None]*.93
+    h=blur(rng.standard_normal((N,N)),(7,.8)); h/=h.std(); line=.232+.9*np.abs(xx-.5)**2+.006*h; front=(abs(xx-.5)<.24)&(yy<.5); k=ss(.013,.001,blur(d,7)+.0013*h)*np.where(front,ss(line,line-.05,yy),1); k=blur(k,1)[...,None]*.9
     c=c*(1-k)+np.array([.10,.062,.045])*(1+.12*h.clip(-2,2)[...,None])*k
+if os.path.exists(O+"/../lid.json"):
+    q=np.array(json.load(open(O+"/../lid.json"))); d=griddata(q[:,:2],q[:,2],(xx,1-yy),method="linear",fill_value=.05).astype(np.float32)
+    k=ss(.0022,.0006,blur(d,.8))*((yy<.5)&(yy>.25)); c=c*(1-.72*k[...,None])+np.array([.07,.04,.03])*.72*k[...,None]
 save("head.jpg",c); save("head_n.png",np.where((nm.min(-1)>.95)[...,None],[.5,.5,1],nm))
 r=np.clip(.62-.25*lips+.12*(hd-.45),.2,.9); save("head_r.jpg",np.dstack([ao,r,0*r]))
 save("arm.jpg",skin(blur(t("8aa9","L"),1),t("2385","L"))); save("body.jpg",skin(np.full((N,N),.5),np.ones((N,N))))
