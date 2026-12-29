@@ -177,8 +177,8 @@ namespace Deepwell
                     if (moving) Play("Walk2", Mathf.Clamp(speed / WalkPace, 0.4f, 2.2f));
                     else Play("Sniff");
                     break;
-                case SZMonster.State.Stalk:  // looked at: it stops dead, in the middle of a step
-                    Play("Walk1", moving ? Mathf.Clamp(speed / WalkPace, 0.4f, 2f) : 0f);
+                case SZMonster.State.Stalk:  // on all fours; looked at: it stops dead, mid-crawl
+                    Play("Crouch", moving ? Mathf.Clamp(speed / CrawlPace, 0.4f, 2f) : 0f);
                     break;
                 case SZMonster.State.Roar:
                     Play("Roar", 1f, loop: false, from: 1.3f, blend: 0.2f);

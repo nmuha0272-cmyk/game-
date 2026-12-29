@@ -1,5 +1,7 @@
+@tool
 class_name CreepRig
 extends Node3D
+signal head_snapped  ## Its head just tipped over while it stares at you.
 ## The Creep (model by andriichykrii): Chapter 1's monster. Plays the model's
 ## own animations to match what the monster is doing.
 ##
@@ -14,12 +16,17 @@ const SIZE := 0.47
 ## How fast (m/s) the feet move in each animation at normal speed.
 const WALK_PACE := 2.8
 const CRAWL_PACE := 2.6
+## The pose it freezes in when you catch it sneaking up on you. Make your own in
+## scenes/monsters/creep_poser.tscn, press "Copy this pose", and paste it here.
+const FREEZE_POSE := {"head_tilt": 52.0, "head_turn": 0.0, "head_nod": 8.0}
 
 var _player: AnimationPlayer
 var _skeleton: Skeleton3D
 var _state := -1
 var _was_asleep := false
 var _waking := 0.0
+var _frozen := 0.0  # how long it has stood still while stalking
+var pose: CreepPose  # bends it on top of the animations
 
 
 static func is_available() -> bool:
@@ -34,6 +41,9 @@ func _ready() -> void:
 	add_child(model)
 	_player = model.find_children("*", "AnimationPlayer", true, false)[0]
 	_skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
+	pose = CreepPose.new()
+	pose.facing = self
+	_skeleton.add_child(pose)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = _skin()
 		mesh.extra_cull_margin = 3.0  # it moves far outside its resting shape
@@ -80,7 +90,7 @@ func play(clip: String, speed := 1.0, blend := 0.25, from := -1.0) -> void:
 
 ## True while it runs around on its hands and feet.
 func on_all_fours() -> bool:
-	return _state == Monster.State.CHASE or _state == Monster.State.SEARCH
+	return _state in [Monster.State.CHASE, Monster.State.SEARCH, Monster.State.STALK]
 
 
 ## Every frame: pick the animation for this state and moving speed (m/s).
@@ -93,6 +103,15 @@ func show_state(state: int, speed: float, delta: float) -> void:
 		_state = state
 		_was_asleep = state == Monster.State.DORMANT
 	var moving := speed > 0.3
+	# Caught stalking you: frozen on its hands and feet... then its head slowly
+	# tips over sideways, still staring.
+	var before := _frozen
+	_frozen = _frozen + delta if state == Monster.State.STALK and not moving else 0.0
+	if before < 0.38 and _frozen >= 0.38:
+		head_snapped.emit()
+	var amount := smoothstep(0.35, 0.5, _frozen)
+	for part: String in FREEZE_POSE:
+		pose.set(part, move_toward(pose.get(part), FREEZE_POSE[part] * amount, delta * (900.0 if amount > 0.0 else 200.0)))
 	if _waking > 0.0:
 		_waking -= delta
 		play("Sleep_finish", 1.6, 0.1)
@@ -118,8 +137,8 @@ func show_state(state: int, speed: float, delta: float) -> void:
 		Monster.State.CHASE:
 			play("Crouch", clampf(speed / CRAWL_PACE, 0.8, 3.2), 0.15)
 		Monster.State.STALK:
-			# Looked at: it stops dead, in the middle of a step.
-			play("Walk1", clampf(speed / WALK_PACE, 0.4, 2.0) if moving else 0.0)
+			# On all fours, low and quiet. Looked at: it stops dead, mid-crawl.
+			play("Crouch", clampf(speed / CRAWL_PACE, 0.4, 2.0) if moving else 0.0)
 		Monster.State.STARE:
 			play("Roar", 1.0, 0.2, 1.3)
 		Monster.State.BLOCKED:

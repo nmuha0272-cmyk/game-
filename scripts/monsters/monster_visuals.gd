@@ -75,6 +75,11 @@ func _ready() -> void:
 	_crack.unit_size = 6.0
 	_crack.position = Vector3(0, 2.4, -0.3)
 	monster.add_child.call_deferred(_crack)
+	if _creep:
+		_creep.head_snapped.connect(func() -> void:
+			_crack.volume_db = 4.0
+			_crack.pitch_scale = randf_range(0.7, 0.9)
+			_crack.play())
 	_skitter = AudioStreamPlayer3D.new()
 	_skitter.stream = SKITTER
 	_skitter.unit_size = 5.0
