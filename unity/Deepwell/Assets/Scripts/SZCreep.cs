@@ -166,7 +166,7 @@ namespace Deepwell
             switch (state)
             {
                 case SZMonster.State.Chase:  // on all fours
-                    Play("Crouch", Mathf.Clamp(speed / CrawlPace, 0.8f, 2.8f), blend: 0.15f);
+                    Play("Crouch", Mathf.Clamp(speed / CrawlPace, 0.8f, 3.2f), blend: 0.15f);
                     break;
                 case SZMonster.State.Search:
                     if (moving) Play("Crouch", Mathf.Clamp(speed / CrawlPace, 0.4f, 2f));
@@ -175,6 +175,12 @@ namespace Deepwell
                 case SZMonster.State.Investigate:
                     if (moving) Play("Walk2", Mathf.Clamp(speed / WalkPace, 0.4f, 2.2f));
                     else Play("Sniff");
+                    break;
+                case SZMonster.State.Stalk:  // looked at: it stops dead, in the middle of a step
+                    Play("Walk1", moving ? Mathf.Clamp(speed / WalkPace, 0.4f, 2f) : 0f);
+                    break;
+                case SZMonster.State.Roar:
+                    Play("Roar", 1f, loop: false, from: 1.3f, blend: 0.2f);
                     break;
                 case SZMonster.State.Stunned:
                     Play("Damage", 1f, loop: false, blend: 0.1f);

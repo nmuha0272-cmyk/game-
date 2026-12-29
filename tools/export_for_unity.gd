@@ -25,7 +25,7 @@ const SKIP_BRANCHES := ["Players", "Items", "ItemSpawnPoints", "Monsters", "Trig
 var data := {"lights": [], "doors": [], "labels": [], "spawns": [], "colliders": [],
 	"items": [], "lore": [], "lore_book": [], "checkpoints": [], "triggers": [], "monster": {},
 	"cutscenes": [], "dialogue": [], "team_car": {}, "puzzles": [], "lockers": [],
-	"moon": {}, "environment": {}}
+	"stains": [], "moon": {}, "environment": {}}
 var _export_root: Node3D
 var _mesh_count := 0
 var _level: Node
@@ -182,6 +182,11 @@ func _walk_child(child: Node, node: Node, level: Node) -> void:
 		_add_light(child)
 	elif child is Label3D and child.is_visible_in_tree():
 		_add_label(child)
+	elif child is Decal and child.is_visible_in_tree():
+		# Blood, rust and grime. The picture shines along the decal's -Y.
+		data.stains.append({"tex": str(child.texture_albedo.resource_path.get_file().get_basename()),
+			"p": pos(child.global_position), "r": rot(child.global_basis),
+			"size": [child.size.x, child.size.z]})
 	elif child is DirectionalLight3D:
 		data.moon = {"r": rot(child.global_basis), "color": color(child.light_color), "energy": child.light_energy}
 	elif child is WorldEnvironment and child.environment:
@@ -265,7 +270,8 @@ func _add_label(label: Label3D) -> void:
 	var entry := {"p": pos(label.global_position), "r": rot(label.global_basis),
 		"text": label.text, "size": label.pixel_size * label.font_size,
 		"color": color(label.modulate), "billboard": label.billboard != BaseMaterial3D.BILLBOARD_DISABLED,
-		"source": -1, "hidden_until": -1, "digit": -1}
+		"source": -1, "hidden_until": -1, "digit": -1,
+		"lit": label.shaded}
 	# A code display (scripts/puzzles/code_display.gd): shows a keypad's code,
 	# a breaker pattern or a radio frequency, once `hidden_until` is solved.
 	if _kind(label) == "code_display":

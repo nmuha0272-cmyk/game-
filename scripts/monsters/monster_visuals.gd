@@ -16,6 +16,8 @@ extends Node
 ## and then, so players can track it by ear instead.
 @export var click: AudioStreamPlayer3D
 @export var click_every := 2.5
+## Looks like the Creep (when its model files are there, see creep_rig.gd).
+@export var use_creep := false
 
 var _last_state := -1
 var _last_position := Vector3.ZERO
@@ -36,6 +38,7 @@ var _speed := 0.0
 var _crawl_amount := 0.0
 var _roll := 0.0
 var _look_yaw := 0.0
+var _creep: CreepRig = null
 
 const JUMP_SCARE_SOUND := preload("res://assets/audio/monster_screech.wav")
 const NECK_CRACK := preload("res://assets/audio/neck_crack.wav")
@@ -46,7 +49,17 @@ var _skitter: AudioStreamPlayer3D
 
 func _ready() -> void:
 	monster.get_node("SenseGlow").visible = false
-	if _rig:
+	if use_creep and CreepRig.is_available():
+		_creep = CreepRig.new()
+		_creep.rotation.y = PI  # the model faces +Z, monsters face -Z
+		for part: Node in body.get_children():
+			if part is Node3D:
+				part.visible = false
+		if _crawl:
+			_crawl.visible = false
+		_rig = null
+		body.add_child(_creep)
+	elif _rig:
 		for part in ["Sculpt", "HeadPivot"]:
 			if body.has_node(part):
 				body.get_node(part).visible = false
@@ -138,6 +151,9 @@ func _yaw_to_nearest_player() -> float:
 ## Switches between standing and crawling, and moves the arms and legs like
 ## a spider: left arm with right leg, then right arm with left leg.
 func _update_crawl(delta: float) -> void:
+	if _creep:
+		_creep.show_state(monster.state, _speed, delta)
+		return
 	if _rig:
 		_update_rig(delta)
 		return
@@ -163,6 +179,9 @@ func _update_crawl(delta: float) -> void:
 func play_jump_scare() -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
+		return
+	if _creep:
+		_creep_bite(camera)
 		return
 	if _rig:
 		_grab_and_slash(camera)
@@ -197,6 +216,57 @@ func play_jump_scare() -> void:
 	light.queue_free()
 	layer.queue_free()
 	await get_tree().create_timer(1.5).timeout
+	if is_instance_valid(sound):
+		sound.queue_free()
+
+
+## The Creep's jump scare: its open mouth comes at your face, it bites down
+## and shakes you, claw marks rip across the screen... and black.
+func _creep_bite(camera: Camera3D) -> void:
+	var beast := CreepRig.new()
+	camera.add_child(beast)  # it already faces you
+	beast.play("Bite", 1.25, 0.0, 1.7)
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.9, 0.9, 1.0)
+	light.light_energy = 1.6
+	light.omni_range = 3.0
+	light.position = Vector3(0.15, -0.3, -0.2)
+	camera.add_child(light)
+	var sound := _scare_sound(camera, 0.7)
+	var layer := _scare_layer()
+	var flash := _red_flash(layer, 0.35)
+	var camera_rest := camera.position
+	var t := 0.0
+	var slashed := false
+	while t < 1.7 and is_instance_valid(beast):
+		var dt := get_process_delta_time()
+		t += dt
+		var lunge := clampf(t / 0.18, 0.0, 1.0)
+		var held := clampf((t - 0.2) / 0.4, 0.0, 1.0)
+		var shake := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * (0.015 + 0.03 * held)
+		# Keep its head right in front of the camera, whatever the body does.
+		beast.position = Vector3(0, 0.12, lerpf(-2.4, -1.05, lunge)) - beast.head_position() + shake
+		camera.position = camera_rest + Vector3(0, 0.45 * held, 0)
+		camera.rotation.z = sin(t * 11.0) * 0.08 * held
+		flash.color.a = maxf(flash.color.a - dt * 1.2, 0.0)
+		if t > 1.2 and not slashed:
+			slashed = true
+			_claw_marks(layer)
+			flash.color = Color(0.75, 0.0, 0.0, 0.85)
+			_scare_sound(camera, 1.5).volume_db = 10.0
+		await get_tree().process_frame
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(black)
+	if is_instance_valid(beast):
+		beast.queue_free()
+	light.queue_free()
+	camera.position = camera_rest
+	camera.rotation.z = 0.0
+	await get_tree().create_timer(1.6).timeout
+	layer.queue_free()
 	if is_instance_valid(sound):
 		sound.queue_free()
 
@@ -313,6 +383,8 @@ func _claw_marks(layer: CanvasLayer) -> void:
 ## The Long Man doesn't fit in the tunnels. Under a low ceiling he folds
 ## over (shorter and hunched forward).
 func _update_folding(delta: float) -> void:
+	if _creep:
+		return  # it fits
 	var from := monster.global_position + Vector3.UP * 1.0
 	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * 2.3)
 	query.exclude = [monster.get_rid()]
@@ -345,7 +417,7 @@ func _process(delta: float) -> void:
 	_speed = lerpf(_speed, moved.length() / maxf(delta, 0.001), clampf(delta * 8.0, 0.0, 1.0))
 	if moved.length() < 1.0:  # ignore teleports
 		_walked += moved.length()
-	var crawling := monster.is_crawling()
+	var crawling := _creep.on_all_fours() if _creep else monster.is_crawling()
 	var sneaking := monster.state == Monster.State.STALK
 	if sneaking:
 		_walked = 0.0  # not a sound
@@ -374,9 +446,13 @@ func _process(delta: float) -> void:
 func _on_state_changed(new_state: int) -> void:
 	match new_state:
 		Monster.State.CHASE:
+			shriek.pitch_scale = 1.0
 			shriek.play()
 		Monster.State.STARE:
 			breath.pitch_scale = 0.6
 			breath.volume_db = 4.0
+			if _creep:  # the roar
+				shriek.pitch_scale = 0.6
+				shriek.play()
 		Monster.State.STUNNED:
 			screech.play()

@@ -732,6 +732,7 @@ namespace Deepwell
                 return;
             }
 
+            SZDread.Draw();
             if (p.HidingIn != null) DrawLockerView();
             if (p.SenseUntil > Time.time) DrawSense(p);
 
@@ -759,6 +760,8 @@ namespace Deepwell
                 _say2.normal.textColor = c;
                 Shadowed(new Rect(W * 0.15f, H * 0.72f, W * 0.7f, 90), _say, _say2);
             }
+
+            if (_world.Story != null) DrawCaption(_world.Story.Speaker, _world.Story.Line);
 
             // Bottom left: flashlight battery and stamina.
             float x = 24f, y = H - 74f;
@@ -1133,10 +1136,10 @@ namespace Deepwell
             Box(Full(), new Color(0, 0, 0, k));
             var c = GUI.color;
             GUI.color = new Color(1, 1, 1, k);
-            GUI.Label(new Rect(0, Screen.height * 0.3f, Screen.width, 90), "END OF CHAPTER 1", new GUIStyle(_title) { fontSize = 60, alignment = TextAnchor.MiddleCenter });
-            GUI.Label(new Rect(0, Screen.height * 0.3f + 90, Screen.width, 40), "THE SURFACE", new GUIStyle(_sub) { fontSize = 22, alignment = TextAnchor.MiddleCenter });
-            GUI.Label(new Rect(0, Screen.height * 0.3f + 140, Screen.width, 40), "Chapter 2 comes to the Unity version next.", new GUIStyle(_small) { alignment = TextAnchor.MiddleCenter });
-            if (k >= 1f && GUI.Button(new Rect(Screen.width / 2f - 190, Screen.height * 0.3f + 200, 380, 54), "BACK TO MENU", _button))
+            GUI.Label(new Rect(0, Screen.height * 0.3f, Screen.width, 90), "THANKS FOR PLAYING", new GUIStyle(_title) { fontSize = 60, alignment = TextAnchor.MiddleCenter });
+            GUI.Label(new Rect(0, Screen.height * 0.3f + 90, Screen.width, 40), "END OF THE DEMO", new GUIStyle(_sub) { fontSize = 22, alignment = TextAnchor.MiddleCenter });
+            GUI.Label(new Rect(0, Screen.height * 0.3f + 140, Screen.width, 90), "The elevator fell. Level B is waiting. Chapter 2 is coming.\n\nA game by Deep Static Games.  Creep creature model by andriichykrii.", new GUIStyle(_small) { alignment = TextAnchor.MiddleCenter });
+            if (k >= 1f && GUI.Button(new Rect(Screen.width / 2f - 190, Screen.height * 0.3f + 250, 380, 54), "BACK TO MENU", _button))
             {
                 _endingAt = -1f;
                 ShowMenu();

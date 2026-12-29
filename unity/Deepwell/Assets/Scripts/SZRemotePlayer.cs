@@ -13,6 +13,7 @@ namespace Deepwell
         {
             id = Id, alive = true, position = transform.position, character = Character,
             crouching = _crouching, flashlight = _flash.enabled, sprinting = _sprinting, moving = _moving,
+            forward = transform.forward,
         };
 
         Vector3 _netPos;

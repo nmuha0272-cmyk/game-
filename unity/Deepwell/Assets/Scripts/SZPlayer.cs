@@ -27,9 +27,9 @@ namespace Deepwell
     [RequireComponent(typeof(CharacterController))]
     public class SZPlayer : MonoBehaviour
     {
-        public float walkSpeed = 3.5f;
-        public float sprintSpeed = 6.0f;
-        public float crouchSpeed = 1.8f;
+        public float walkSpeed = 8.0f;
+        public float sprintSpeed = 12.0f;
+        public float crouchSpeed = 4.0f;
         public float jumpSpeed = 4.2f;
         public float gravity = 14f;
         public float reach = 2.5f;
@@ -63,7 +63,9 @@ namespace Deepwell
         {
             id = SZNet.MyId, alive = Time.time > _safeUntil && !SZCutscene.Playing, position = transform.position, character = Character,
             crouching = _crouching, flashlight = Flashlight.enabled, sprinting = _sprinting, moving = _moving,
+            forward = transform.forward,
         };
+        public float SlowUntil;  // Eli's leg is caught in something
 
         CharacterController _body;
         Transform _head;
@@ -115,7 +117,7 @@ namespace Deepwell
             torch.transform.localPosition = new Vector3(0.18f, -0.15f, 0.1f);
             Flashlight = torch.AddComponent<Light>();
             Flashlight.type = LightType.Spot;
-            Flashlight.spotAngle = 52f;
+            Flashlight.spotAngle = 66f;
             Flashlight.innerSpotAngle = 20f;
             Flashlight.range = 24f;
             Flashlight.color = new Color(1f, 0.95f, 0.85f);
@@ -197,6 +199,7 @@ namespace Deepwell
 
             float speed = _crouching ? crouchSpeed : _sprinting ? sprintSpeed : walkSpeed;
             speed *= SZCharacters.SpeedMultiplier(Character);
+            if (Time.time < SlowUntil) speed *= 0.12f;
             var velocity = transform.TransformDirection(new Vector3(input.x, 0f, input.y)) * speed;
 
             if (_body.isGrounded)

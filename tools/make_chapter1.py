@@ -843,7 +843,7 @@ sc.node("Intro","Node","Cutscenes",script=ER(S_CUT),play_on_start="true",shots=s
 if LONG_MAN_ON:
   sc.node("Reveal","Node","Cutscenes",script=ER(S_CUT),shots=shots(
     ((9.4,-7.7,-73.2),(9,-6.9,-82),(9.15,-7.6,-75.2),(9,-6.7,-82),1.8,"SUBJECT 7"),
-    ((9.25,-6.35,-80.1),(9,-6.45,-81.7),(9.08,-6.42,-80.7),(9,-6.45,-81.7),1.6,"")))
+    ((9.3,-6.9,-78.9),(9,-6.8,-81.4),(9.08,-6.85,-79.5),(9,-6.75,-81.4),1.6,"")))
   stinger("ChaseTrigger",(9,-7.5,-67),(4,3,4),msg="RUN!",script=S_CHASE,np=["monster","cutscene"],monster=NP("../../Monsters/LongMan"),cutscene=NP("../../Cutscenes/Reveal"))
 
 # ============================================================ ROOM 5: ELEVATOR ROOM
@@ -1177,7 +1177,7 @@ label("TunnelDoorSign",U,(10.97,-7.0,-65.6),-90,"DOOR E-2: CODE FROM SIGNAL LAMP
 # --- Scares
 # A real hole in the break room's east wall, behind the boards, so you can see out.
 sc.node("WindowHole","CSGBox3D","Station/EastWall",transform=xform((0,0.1,4)),size=v3(0.8,1.0,1.3),operation="2")
-sc.node("WindowFace",None,"Triggers",instance=X["lmodel"],transform=sxform((10.85,-1.0,-4),-90,(2.8,2.8,2.8)))
+sc.node("WindowFace","Node3D","Triggers",transform=xform((11.35,-0.75,-4),-90),script=ER(SC("res://scripts/monsters/creature_model.gd")))
 area("FaceAtWindow","Triggers",(6,1.5,-2.6),(6,3,4),S_SCARE,np=["show_node"],show_node=NP("../WindowFace"),show_time="0.7",sound=ER(STING),
      message=S("...was something looking in the window?"))
 area("TunnelBlackout","Triggers",(9,-7.65,-55),(4,2.7,2),S_SCARE,np=["lights"],lights="["+", ".join(NP("../../Lights/"+n) for n in ["TunnelLight1","TunnelLight2","JunctionRed"])+"]",

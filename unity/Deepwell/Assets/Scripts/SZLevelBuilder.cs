@@ -171,6 +171,7 @@ namespace Deepwell
                 moon.intensity = data.moon.energy;
                 moon.shadows = LightShadows.Soft;
                 moon.shadowStrength = 0.85f;
+                moon.gameObject.AddComponent<SZMoon>();  // no moonlight underground
             }
             SZGraphics.DarkReflections(new Color(0.02f, 0.025f, 0.035f));
         }
@@ -232,9 +233,93 @@ namespace Deepwell
                 text.anchor = TextAnchor.MiddleCenter;
                 text.alignment = TextAlignment.Center;
                 text.color = SZLevelData.C(l.color);
-                go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+                go.GetComponent<MeshRenderer>().sharedMaterial = l.lit ? PaintedSign(font) : font.material;
                 if (l.billboard) go.AddComponent<SZBillboard>();
                 if (l.source >= 0) go.AddComponent<SZCodeLabel>().Data = l;  // shows a puzzle's code
+            }
+        }
+
+        // Painted letters: dark until a light shines on them, and walls hide them.
+        static Material _paint;
+
+        static Material PaintedSign(Font font)
+        {
+            if (_paint != null) return _paint;
+            var shader = Resources.Load<Shader>("Shaders/SZSign");
+            if (shader == null || !shader.isSupported) return font.material;
+            _paint = new Material(shader) { mainTexture = font.material.mainTexture };
+            // Unity makes the letter picture bigger when new letters are needed.
+            Font.textureRebuilt += f => { if (f == font && _paint != null) _paint.mainTexture = f.material.mainTexture; };
+            return _paint;
+        }
+
+        // Blood, rust and grime. Each one is a small sheet laid on the wall or
+        // floor; the parts that would hang over a doorway are left out.
+        // (Call when the level's colliders are ready.)
+        public static void BuildStains(SZLevelData data, Transform parent)
+        {
+            var shader = Resources.Load<Shader>("Shaders/SZStain");
+            if (data.stains == null || shader == null || !shader.isSupported) return;
+            var root = new GameObject("Stains").transform;
+            root.SetParent(parent);
+            var materials = new Dictionary<string, Material>();
+            const int Cells = 8;
+            foreach (var s in data.stains)
+            {
+                if (!materials.TryGetValue(s.tex, out var mat))
+                {
+                    var tex = Resources.Load<Texture2D>("Textures/Stains/" + s.tex);
+                    if (tex == null) continue;
+                    materials[s.tex] = mat = new Material(shader) { mainTexture = tex };
+                    mat.SetFloat("_Glossiness", s.tex.StartsWith("blood") ? 0.65f : 0.1f);  // wet blood
+                }
+                Vector3 at = SZLevelData.V(s.p);
+                var turn = SZLevelData.Q(s.r);
+                Vector3 across = turn * Vector3.right, down = turn * Vector3.forward, outward = turn * Vector3.up;
+                var spots = new Vector3[Cells + 1, Cells + 1];
+                var good = new bool[Cells + 1, Cells + 1];
+                for (int i = 0; i <= Cells; i++)
+                    for (int j = 0; j <= Cells; j++)
+                    {
+                        var from = at + across * ((i / (float)Cells - 0.5f) * s.size[0]) + down * ((j / (float)Cells - 0.5f) * s.size[1]) + outward * 0.2f;
+                        if (!Physics.Raycast(from, -outward, out var hit, 0.4f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                        if (Vector3.Dot(hit.normal, outward) < 0.9f) continue;
+                        good[i, j] = true;
+                        spots[i, j] = hit.point + outward * 0.006f;
+                    }
+                var verts = new List<Vector3>();
+                var normals = new List<Vector3>();
+                var uvs = new List<Vector2>();
+                var tris = new List<int>();
+                for (int i = 0; i < Cells; i++)
+                    for (int j = 0; j < Cells; j++)
+                    {
+                        if (!good[i, j] || !good[i + 1, j] || !good[i, j + 1] || !good[i + 1, j + 1]) continue;
+                        int n = verts.Count;
+                        for (int k = 0; k < 4; k++)
+                        {
+                            int x = i + (k & 1), y = j + (k >> 1);
+                            verts.Add(spots[x, y]);
+                            normals.Add(outward);
+                            // (Godot is mirrored left to right, so the picture is too.)
+                            uvs.Add(new Vector2(1f - x / (float)Cells, 1f - y / (float)Cells));
+                        }
+                        bool facing = Vector3.Dot(Vector3.Cross(verts[n + 1] - verts[n], verts[n + 2] - verts[n]), outward) > 0f;
+                        tris.AddRange(facing ? new[] { n, n + 1, n + 2, n + 1, n + 3, n + 2 } : new[] { n, n + 2, n + 1, n + 1, n + 2, n + 3 });
+                    }
+                if (tris.Count == 0) continue;
+                var mesh = new Mesh { name = s.tex };
+                mesh.SetVertices(verts);
+                mesh.SetNormals(normals);
+                mesh.SetUVs(0, uvs);
+                mesh.SetTriangles(tris, 0);
+                mesh.RecalculateBounds();
+                var go = new GameObject("Stain " + s.tex);
+                go.transform.SetParent(root, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = go.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = mat;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
         }
 

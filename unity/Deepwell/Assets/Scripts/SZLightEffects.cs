@@ -75,4 +75,25 @@ namespace Deepwell
             if (cam) transform.rotation = Quaternion.LookRotation(transform.position - cam.transform.position);
         }
     }
+
+    // The moon shines outside and in the station, not through the ground into the tunnels.
+    public class SZMoon : MonoBehaviour
+    {
+        Light _light;
+        float _full;
+
+        void Start()
+        {
+            _light = GetComponent<Light>();
+            _full = _light.intensity;
+        }
+
+        void Update()
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            _light.intensity = _full * Mathf.InverseLerp(-3f, -0.5f, cam.transform.position.y);
+            _light.enabled = _light.intensity > 0.001f;
+        }
+    }
 }

@@ -26,6 +26,7 @@ namespace Deepwell
         public SpawnData team_car;
         public PuzzleData[] puzzles;
         public SpawnData[] lockers;   // lockers to hide in (door faces +Z)
+        public StainData[] stains;    // blood, rust and grime on walls and floors
         public MoonData moon;
         public EnvironmentData environment;
 
@@ -63,6 +64,15 @@ namespace Deepwell
         // A code display: shows a puzzle's code once hidden_until is solved.
         public int source = -1, hidden_until = -1, digit = -1;
         public string template, hidden_text;
+        public bool lit;  // painted on: you need light to read it
+    }
+
+    // A picture (Resources/Textures/Stains) lying on a wall or floor. Its "up" points out of the wall.
+    [Serializable]
+    public class StainData
+    {
+        public string tex;
+        public float[] p, r, size;
     }
 
     [Serializable]

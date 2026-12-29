@@ -18,6 +18,7 @@ namespace Deepwell
         public readonly List<SZDoor> Doors = new List<SZDoor>();
         public SZMonster Monster { get; private set; }
         public SZPuzzles Puzzles { get; private set; }
+        public SZStory Story { get; private set; }
         public readonly List<SZLocker> Lockers = new List<SZLocker>();
         readonly HashSet<string> _heard = new HashSet<string>();  // story entries the team has read or heard
         public SZPlayer Local { get; private set; }
@@ -45,6 +46,7 @@ namespace Deepwell
             public Vector3 position;
             public bool crouching, flashlight, sprinting, moving;
             public bool hidden;   // in a locker: the Long Man can't see or hear them
+            public Vector3 forward;  // which way they're looking
             public SZCharacter character;
         }
 
@@ -64,6 +66,7 @@ namespace Deepwell
             Data = SZLevelBuilder.Build(chapter, transform);
             if (Data == null) return;
             Physics.SyncTransforms();  // make sure the new floors are solid before anyone stands on them
+            SZLevelBuilder.BuildStains(Data, transform);
             BakeNavigation();
 
             var root = Group("Doors");
@@ -106,6 +109,8 @@ namespace Deepwell
                 _trunk?.Attach(opening);
             }
             if (load != null) LoadSave(load);
+            Story = gameObject.AddComponent<SZStory>();   // what the team says along the way
+            gameObject.AddComponent<SZDread>();           // heartbeat and random scares
 
             var net = SZNet.Instance;
             if (net != null)
@@ -292,6 +297,7 @@ namespace Deepwell
             if (order <= TeamCheckpoint) return;
             TeamCheckpoint = order;
             if (!show) return;
+            if (Story) Story.Reached(order);
             // The host (or you, playing solo) saves the game by itself at every checkpoint.
             bool saved = SZNet.IsAuthority && SZSave.SaveGame(this);
             SZGame.Instance.Say(saved ? "Checkpoint reached - game saved" : "Checkpoint reached", 2.5f);

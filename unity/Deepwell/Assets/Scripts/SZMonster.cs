@@ -8,6 +8,9 @@ using UnityEngine.AI;
 // - He SEES you if you're in front of him and nothing is in the way
 //   (further if your flashlight is on, less far if you crouch).
 // - He HEARS you running (Cole is louder). He goes to check the noise.
+// - He SNEAKS UP: if he finds you while nobody looks his way, he walks up
+//   behind you without a sound. Look at him and he freezes; look too long,
+//   or let him get close, and he roars and charges.
 // - He chases you, opens doors (unless Cole holds them shut), and if he
 //   catches you, you go back to the last checkpoint.
 // - Nora's camera flash stuns him for a few seconds.
@@ -16,7 +19,7 @@ namespace Deepwell
 {
     public class SZMonster : MonoBehaviour
     {
-        public enum State { Asleep, Patrol, Investigate, Chase, Search, Stunned, Leave }
+        public enum State { Asleep, Patrol, Investigate, Chase, Search, Stunned, Leave, Stalk, Roar }
 
         public State Mode { get; private set; } = State.Asleep;
         public Vector3 Eyes => transform.position + Vector3.up * 2.5f;
@@ -24,6 +27,7 @@ namespace Deepwell
         const float SightAngle = 70f;
         const float SightLit = 24f, SightDark = 14f;
         const float LoseSightAfter = 4f, SearchFor = 7f;
+        const float StalkSpeed = 3.2f, StalkAttack = 4f, StalkPatience = 2.2f, StalkCooldown = 40f;
 
         MonsterData _d;
         NavMeshAgent _agent;
@@ -32,6 +36,8 @@ namespace Deepwell
         Vector3 _lastSeen, _goal;
         float _wakeAt;
         int _wakeTarget;
+        float _stalkAgainAt, _lookedAt;  // until he may sneak again; how long you looked at him
+        int _escapes;                    // each time you get away, he searches longer
         float _stateTime, _sinceSeen, _nextThink, _nextSend, _blockedFor;
         GameObject _model;
         SZCreep _creep;
@@ -157,7 +163,7 @@ namespace Deepwell
         // A loud noise (a gunshot): he comes to look, unless he's already busy.
         public void HearNoise(Vector3 where, float range)
         {
-            if (Mode == State.Asleep || Mode == State.Chase || Mode == State.Stunned) return;
+            if (Mode == State.Asleep || Mode == State.Chase || Mode == State.Stunned || Mode == State.Stalk || Mode == State.Roar) return;
             if (Vector3.Distance(where, transform.position) > range) return;
             _goal = where;
             SetState(State.Investigate);
@@ -256,6 +262,23 @@ namespace Deepwell
                 return;
             }
 
+            if (Mode == State.Stalk)
+            {
+                Stalk(players);
+                return;
+            }
+            if (Mode == State.Roar)
+            {
+                Stop();
+                FaceTarget(players);
+                if (_stateTime >= 0f)
+                {
+                    StartChase(_target);
+                    _sinceSeen = 0f;
+                }
+                return;
+            }
+
             // Look and listen.
             int seen = -1;
             float best = float.MaxValue;
@@ -277,6 +300,16 @@ namespace Deepwell
             }
             if (seen >= 0)
             {
+                if (Mode != State.Chase && Mode != State.Leave && Time.time >= _stalkAgainAt
+                    && best > StalkAttack + 1.5f && !SomebodyIsLooking(players))
+                {
+                    _target = seen;
+                    _lookedAt = 0f;
+                    _sinceSeen = 0f;
+                    _lastSeen = players.Find(p => p.id == seen).position;
+                    SetState(State.Stalk);
+                    return;
+                }
                 if (Mode != State.Chase) StartChase(seen);
                 _target = seen;
                 _sinceSeen = 0f;
@@ -308,6 +341,7 @@ namespace Deepwell
                     GoTo(_sinceSeen <= 0f && target.alive ? target.position : _lastSeen, _d.chase_speed);
                     if (_sinceSeen > LoseSightAfter)
                     {
+                        _escapes++;
                         _goal = _lastSeen;
                         SetState(State.Search);
                     }
@@ -323,7 +357,7 @@ namespace Deepwell
                         var around = _goal + new Vector3(Random.Range(-5f, 5f), 0f, Random.Range(-5f, 5f));
                         GoTo(around, _d.investigate_speed);
                     }
-                    if (_stateTime > SearchFor) SetState(State.Patrol);
+                    if (_stateTime > SearchFor + Mathf.Min(_escapes * 3f, 12f)) SetState(State.Patrol);
                     break;
                 case State.Leave:
                     GoTo(_goal, _d.patrol_speed * 1.5f);
@@ -336,6 +370,84 @@ namespace Deepwell
                     GoTo(_goal, _d.patrol_speed);
                     break;
             }
+        }
+
+        // Creeping up behind somebody. Frozen while anyone looks at him.
+        void Stalk(List<SZWorld.PlayerView> players)
+        {
+            var target = players.Find(p => p.id == _target);
+            if (!target.alive || target.hidden)
+            {
+                EndStalk(State.Search);
+                return;
+            }
+            float dist = Vector3.Distance(transform.position, target.position);
+            bool seen = CanSee(target, dist);
+            if (seen)
+            {
+                _sinceSeen = 0f;
+                _lastSeen = target.position;
+            }
+            else
+            {
+                _sinceSeen += 0.2f;
+            }
+            if (_sinceSeen > 5f)
+            {
+                EndStalk(State.Search);
+                return;
+            }
+            if (SomebodyIsLooking(players))
+            {
+                _lookedAt += 0.2f;
+                Stop();
+                if (_agent != null) _agent.velocity = Vector3.zero;  // dead still, at once
+            }
+            else
+            {
+                OpenDoorsInTheWay();
+                if (Mode != State.Stalk) return;
+                GoTo(_lastSeen, StalkSpeed);
+            }
+            // Found out, close enough, or tired of waiting: a roar first, so
+            // there's always a moment to run.
+            if (_lookedAt >= StalkPatience || _stateTime > 25f || (seen && dist <= StalkAttack))
+            {
+                EndStalk(State.Roar);
+                _stateTime = -0.8f;
+                SZAudio.PlayAt("monster_shriek", Eyes, 0.8f, 35f);
+            }
+        }
+
+        void EndStalk(State next)
+        {
+            _stalkAgainAt = Time.time + StalkCooldown;
+            _goal = _lastSeen;
+            SetState(next);
+        }
+
+        void FaceTarget(List<SZWorld.PlayerView> players)
+        {
+            var to = players.Find(p => p.id == _target).position - transform.position;
+            to.y = 0f;
+            if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to);
+        }
+
+        // Is any player looking his way, with nothing in between?
+        bool SomebodyIsLooking(List<SZWorld.PlayerView> players)
+        {
+            foreach (var p in players)
+            {
+                if (!p.alive || p.hidden) continue;
+                var to = transform.position - p.position;
+                to.y = 0f;
+                if (to.magnitude > 26f || to.magnitude < 0.1f) continue;
+                if (Vector3.Angle(p.forward, to) > 40f) continue;
+                var head = p.position + Vector3.up * (p.crouching ? 0.9f : 1.5f);
+                if (!Physics.Linecast(Eyes - Vector3.up * 0.6f, head, out var hit, ~0, QueryTriggerInteraction.Ignore)
+                    || hit.collider.GetComponentInParent<SZPlayer>() != null) return true;
+            }
+            return false;
         }
 
         void StartChase(int playerId)
@@ -473,8 +585,8 @@ namespace Deepwell
             _lastPos = transform.position;
             if (_creep != null) _creep.Show(Mode, speed, _wakeAt > 0f, _blockedFor > 0f);
             else SZCharacters.PlayAnimation(_model, speed > 3f ? "run" : speed > 0.3f ? "walk" : "idle", speed);
-            if (_breath) _breath.volume = Mode == State.Chase ? 1f : 0.6f;
-            if (_eyeGlow) _eyeGlow.intensity = Mode == State.Chase ? 2.2f + Mathf.Sin(Time.time * 20f) * 0.4f : 1.0f;
+            if (_breath) _breath.volume = Mode == State.Chase ? 1f : Mode == State.Stalk ? 0f : 0.6f;  // not a sound
+            if (_eyeGlow) _eyeGlow.intensity = Mode == State.Stalk ? 0.3f : Mode == State.Chase ? 2.2f + Mathf.Sin(Time.time * 20f) * 0.4f : 1.0f;
             if (Mode == State.Asleep && _breath && _breath.isPlaying) _breath.volume = 0.3f;
         }
     }

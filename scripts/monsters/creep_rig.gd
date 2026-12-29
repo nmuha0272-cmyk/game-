@@ -1,0 +1,130 @@
+class_name CreepRig
+extends Node3D
+## The Creep (model by andriichykrii): Chapter 1's monster. Plays the model's
+## own animations to match what the monster is doing.
+##
+## The model's files are NOT in the public GitHub repo (see .gitignore). When
+## the folder res://assets/models/creep/ is missing, is_available() is false
+## and the game shows the old Long Man instead.
+
+const FOLDER := "res://assets/models/creep/"
+const MODEL := FOLDER + "Creep.fbx"
+## The model is 5 units tall; this makes it about 2.35 meters.
+const SIZE := 0.47
+## How fast (m/s) the feet move in each animation at normal speed.
+const WALK_PACE := 2.8
+const CRAWL_PACE := 2.6
+
+var _player: AnimationPlayer
+var _skeleton: Skeleton3D
+var _state := -1
+var _was_asleep := false
+var _waking := 0.0
+
+
+static func is_available() -> bool:
+	return ResourceLoader.exists(MODEL)
+
+
+func _ready() -> void:
+	if not is_available():
+		return
+	var model := (load(MODEL) as PackedScene).instantiate() as Node3D
+	model.scale = Vector3.ONE * SIZE
+	add_child(model)
+	_player = model.find_children("*", "AnimationPlayer", true, false)[0]
+	_skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = _skin()
+		mesh.extra_cull_margin = 3.0  # it moves far outside its resting shape
+	for clip in ["Walk1", "Walk2", "Crouch", "Idle1", "Idle2", "Sniff", "Sleep_loop", "Punch"]:
+		_player.get_animation(_name_of(clip)).loop_mode = Animation.LOOP_LINEAR
+	play("Idle1")
+
+
+func _skin() -> StandardMaterial3D:
+	var skin := StandardMaterial3D.new()
+	skin.albedo_texture = load(FOLDER + "creep_albedo.webp")
+	skin.normal_enabled = true
+	skin.normal_texture = load(FOLDER + "creep_normal.webp")
+	skin.roughness_texture = load(FOLDER + "creep_rough.webp")
+	skin.ao_enabled = true
+	skin.ao_texture = load(FOLDER + "creep_ao.webp")
+	skin.emission_enabled = true  # only its eyes
+	skin.emission_texture = load(FOLDER + "creep_eyes.webp")
+	skin.emission = Color.BLACK
+	skin.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+	skin.emission_energy_multiplier = 5.0
+	return skin
+
+
+func _name_of(clip: String) -> String:
+	return "Creep|%s_Action" % clip
+
+
+func play(clip: String, speed := 1.0, blend := 0.25, from := -1.0) -> void:
+	if _player == null:
+		return
+	if _player.assigned_animation != _name_of(clip):
+		_player.play(_name_of(clip), blend)
+		if from >= 0.0:
+			_player.seek(from)
+	_player.speed_scale = speed
+
+
+## True while it runs around on its hands and feet.
+func on_all_fours() -> bool:
+	return _state == Monster.State.CHASE or _state == Monster.State.SEARCH
+
+
+## Every frame: pick the animation for this state and moving speed (m/s).
+func show_state(state: int, speed: float, delta: float) -> void:
+	if _player == null:
+		return
+	if state != _state:
+		if _state == Monster.State.DORMANT and _was_asleep:
+			_waking = 1.5
+		_state = state
+		_was_asleep = state == Monster.State.DORMANT
+	var moving := speed > 0.3
+	if _waking > 0.0:
+		_waking -= delta
+		play("Sleep_finish", 1.6, 0.1)
+		return
+	match state:
+		Monster.State.DORMANT:
+			play("Sleep_loop")
+		Monster.State.PATROL, Monster.State.DISTRACTED:
+			if moving:
+				play("Walk1", clampf(speed / WALK_PACE, 0.4, 2.0))
+			else:
+				play("Idle1")
+		Monster.State.INVESTIGATE:
+			if moving:
+				play("Walk2", clampf(speed / WALK_PACE, 0.4, 2.2))
+			else:
+				play("Sniff")
+		Monster.State.SEARCH:
+			if moving:
+				play("Crouch", clampf(speed / CRAWL_PACE, 0.4, 2.0))
+			else:
+				play("Sniff")
+		Monster.State.CHASE:
+			play("Crouch", clampf(speed / CRAWL_PACE, 0.8, 3.2), 0.15)
+		Monster.State.STALK:
+			# Looked at: it stops dead, in the middle of a step.
+			play("Walk1", clampf(speed / WALK_PACE, 0.4, 2.0) if moving else 0.0)
+		Monster.State.STARE:
+			play("Roar", 1.0, 0.2, 1.3)
+		Monster.State.BLOCKED:
+			play("Punch", 1.3)
+		Monster.State.STUNNED:
+			play("Damage")
+
+
+## Where its head is, in this node's space.
+func head_position() -> Vector3:
+	if _skeleton == null:
+		return Vector3(0, 2.3, 0.5)
+	var head := _skeleton.get_bone_global_pose(_skeleton.find_bone("Head"))
+	return (global_transform.affine_inverse() * _skeleton.global_transform * head).origin
