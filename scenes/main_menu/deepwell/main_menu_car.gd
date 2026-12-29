@@ -1330,6 +1330,14 @@ func _build_car_details() -> void:
 	var chain := _mat(Color(0.6, 0.6, 0.6), 0.3)
 	_box(_dog_tag, Vector3(0.004, 0.13, 0.004), Vector3(0, -0.065, 0), chain)
 	_box(_dog_tag, Vector3(0.022, 0.034, 0.003), Vector3(0, -0.145, 0), _mat(Color(0.42, 0.43, 0.44), 0.3))
+	var stamp := Label3D.new()
+	stamp.text = "REYES\nMATEO J.\nO POS"
+	stamp.font_size = 40
+	stamp.pixel_size = 0.00012
+	stamp.outline_size = 0
+	stamp.modulate = Color(0.08, 0.08, 0.08)
+	stamp.position = Vector3(0, -0.145, 0.0022)
+	_dog_tag.add_child(stamp)
 	# Eli's hands on the wheel at ten and two (stand-ins until the model can hold it).
 	_hands = Node3D.new()
 	_hero_car.add_child(_hands)
@@ -1379,6 +1387,12 @@ func _build_car_details() -> void:
 	streak.material = rain_mat
 	_rain.draw_pass_1 = streak
 	add_child(_rain)
+	# No rain inside the car.
+	process.collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT
+	var dry := GPUParticlesCollisionBox3D.new()
+	dry.size = Vector3(1.7, 1.6, 4.2)
+	dry.position = Vector3(0.0, 0.95, 0.1)
+	_car.add_child(dry)
 
 	# "PINE HOLLOW GAS - 1 MI": the sign the headlights catch at the end of the drive.
 	_sign = Node3D.new()
