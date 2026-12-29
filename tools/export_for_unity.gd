@@ -186,7 +186,7 @@ func _walk_child(child: Node, node: Node, level: Node) -> void:
 		# Blood, rust and grime. The picture shines along the decal's -Y.
 		data.stains.append({"tex": str(child.texture_albedo.resource_path.get_file().get_basename()),
 			"p": pos(child.global_position), "r": rot(child.global_basis),
-			"size": [child.size.x, child.size.z]})
+			"size": [child.size.x, child.size.z], "color": color(child.modulate)})
 	elif child is DirectionalLight3D:
 		data.moon = {"r": rot(child.global_basis), "color": color(child.light_color), "energy": child.light_energy}
 	elif child is WorldEnvironment and child.environment:

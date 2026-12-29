@@ -72,7 +72,7 @@ namespace Deepwell
     public class StainData
     {
         public string tex;
-        public float[] p, r, size;
+        public float[] p, r, size, color;
     }
 
     [Serializable]

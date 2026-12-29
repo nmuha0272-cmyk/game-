@@ -60,6 +60,11 @@ def rust(x,y):
     s=noise(L2,x,y*.08); n=noise(L2,x,y); a=sm(.44,.68,s)*(1-y)**.7*(.5+n*.6)
     return .20+.12*n,.085+.045*n,.03,a*.85
 draw("rust_streak",rust)
+L5=lattice(15)
+def stripe(x,y):  # an old painted band along a wall (its color is set per room)
+    n=noise(L5,x,y); w=sm(.0,.10,y)*sm(1,.90,y)
+    return .85+.15*n,.85+.15*n,.85+.15*n,w*sm(.30,.46,n)*.9
+draw("paint_stripe",stripe)
 L3=lattice(12)
 def grime(x,y):
     n=noise(L3,x,y); d=math.hypot(x-.5,y-.5); a=sm(.38,.66,n+(.32-d)*.9)

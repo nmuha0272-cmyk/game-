@@ -44,7 +44,8 @@ func _ready() -> void:
 
 func _skin() -> StandardMaterial3D:
 	var skin := StandardMaterial3D.new()
-	skin.albedo_texture = load(FOLDER + "creep_albedo.webp")
+	skin.albedo_color = Color(0.8, 0.76, 0.76)
+	skin.albedo_texture = load(FOLDER + ("creep_color.webp" if ResourceLoader.exists(FOLDER + "creep_color.webp") else "creep_albedo.webp"))
 	skin.normal_enabled = true
 	skin.normal_texture = load(FOLDER + "creep_normal.webp")
 	skin.roughness_texture = load(FOLDER + "creep_rough.webp")
@@ -52,8 +53,8 @@ func _skin() -> StandardMaterial3D:
 	skin.ao_texture = load(FOLDER + "creep_ao.webp")
 	skin.emission_enabled = true  # only its eyes
 	skin.emission_texture = load(FOLDER + "creep_eyes.webp")
-	skin.emission = Color.BLACK
-	skin.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+	skin.emission = Color(1.0, 0.1, 0.04)  # red
+	skin.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 	skin.emission_energy_multiplier = 5.0
 	return skin
 

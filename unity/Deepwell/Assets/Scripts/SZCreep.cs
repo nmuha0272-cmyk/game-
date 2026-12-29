@@ -115,8 +115,8 @@ namespace Deepwell
         static Material Skin()
         {
             if (_skin != null) return _skin;
-            _skin = SZGraphics.Lit(Color.white, 0.5f);
-            _skin.mainTexture = Tex("creep_albedo");
+            _skin = SZGraphics.Lit(new Color(0.8f, 0.76f, 0.76f), 0.5f);
+            _skin.mainTexture = HasColor ? Tex("creep_color") : Tex("creep_albedo");
             _skin.SetTexture("_BumpMap", Tex("creep_normal"));
             _skin.EnableKeyword("_NORMALMAP");
             _skin.SetTexture("_MetallicGlossMap", Tex("creep_smooth"));
@@ -124,12 +124,13 @@ namespace Deepwell
             _skin.EnableKeyword("_METALLICGLOSSMAP");
             _skin.SetTexture("_OcclusionMap", Tex("creep_ao"));
             _skin.SetTexture("_EmissionMap", Tex("creep_eyes"));  // only its eyes glow
-            _skin.SetColor("_EmissionColor", Color.white * 4f);
+            _skin.SetColor("_EmissionColor", new Color(1f, 0.1f, 0.04f) * 5f);
             _skin.EnableKeyword("_EMISSION");
             _skin.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             return _skin;
         }
 
+        static bool HasColor => Tex("creep_color") != null;
         static Texture2D Tex(string name) => Resources.Load<Texture2D>("Creep/" + name);
 
         void Play(string clip, float speed = 1f, bool loop = true, float from = 0f, float blend = 0.25f)

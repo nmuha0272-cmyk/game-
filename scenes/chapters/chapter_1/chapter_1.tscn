@@ -1,4 +1,4 @@
-[gd_scene load_steps=722 format=3]
+[gd_scene load_steps=731 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/puzzles/hold_switch.tscn" id="1_x"]
 [ext_resource type="PackedScene" path="res://scenes/puzzles/vent_cover.tscn" id="2_x"]
@@ -139,6 +139,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/decals/blood_splat_a.png" id="714_x"]
 [ext_resource type="Texture2D" path="res://assets/textures/decals/blood_drip.png" id="715_x"]
 [ext_resource type="Texture2D" path="res://assets/textures/decals/blood_hand.png" id="716_x"]
+[ext_resource type="Texture2D" path="res://assets/textures/decals/paint_stripe.png" id="717_x"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_70"]
 albedo_color = Color(0.22, 0.27, 0.3, 1)
@@ -197,7 +198,7 @@ volumetric_fog_albedo = Color(0.7, 0.75, 0.8, 1)
 volumetric_fog_length = 45.0
 adjustment_enabled = true
 adjustment_contrast = 1.15
-adjustment_saturation = 0.6
+adjustment_saturation = 1.12
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_81"]
 geometry_parsed_geometry_type = 1
@@ -607,9 +608,9 @@ size = Vector3(0.03, 0.5, 0.03)
 size = Vector3(0.015, 0.015, 22)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_189"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(1, 0.72, 0.38, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(1, 0.72, 0.38, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="BoxMesh" id="BoxMesh_190"]
@@ -619,21 +620,21 @@ size = Vector3(1.3, 0.06, 0.28)
 size = Vector3(1.2, 0.03, 0.16)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_192"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.62, 1, 0.62, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.62, 1, 0.62, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_193"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(1, 0.55, 0.28, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(1, 0.55, 0.28, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_194"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.42, 0.75, 1, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.42, 0.75, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_195"]
@@ -1592,15 +1593,15 @@ emission_energy_multiplier = 4.0
 size = Vector3(2.2, 3, 3)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_425"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.8, 1, 0.38, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.8, 1, 0.38, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_426"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.8, 1, 0.38, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.8, 1, 0.38, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_427"]
@@ -1616,21 +1617,21 @@ emission = Color(0.3, 0.6, 0.4, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_429"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.8, 1, 0.38, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.8, 1, 0.38, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_430"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.8, 1, 0.38, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.8, 1, 0.38, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_431"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.8, 1, 0.38, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.8, 1, 0.38, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_432"]
@@ -1735,15 +1736,15 @@ size = Vector3(9, 3, 5)
 size = Vector3(4, 3, 4)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_453"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(1, 0.42, 0.25, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(1, 0.42, 0.25, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_454"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(1, 0.42, 0.25, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(1, 0.42, 0.25, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_455"]
@@ -1753,9 +1754,9 @@ emission = Color(1, 0.08, 0.04, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_456"]
-albedo_color = Color(1, 0.8, 0.55, 1)
+albedo_color = Color(1, 0.42, 0.25, 1)
 emission_enabled = true
-emission = Color(1, 0.8, 0.55, 1)
+emission = Color(1, 0.42, 0.25, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_459"]
@@ -1814,15 +1815,15 @@ emission = Color(0.1, 0.5, 0.2, 1)
 emission_energy_multiplier = 0.6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_475"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.55, 1, 0.4, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.55, 1, 0.4, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_476"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.55, 1, 0.4, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.55, 1, 0.4, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_477"]
@@ -1837,15 +1838,15 @@ radius = 0.22
 height = 1.6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_480"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.35, 1, 0.48, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.35, 1, 0.48, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_481"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.35, 1, 0.48, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.35, 1, 0.48, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_482"]
@@ -1855,15 +1856,15 @@ emission = Color(0.9, 0.3, 0.2, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_484"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.72, 0.45, 1, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.72, 0.45, 1, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_485"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.72, 0.45, 1, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.72, 0.45, 1, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_486"]
@@ -1873,24 +1874,24 @@ size = Vector3(4, 3, 2)
 size = Vector3(2.6, 2.4, 2.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_490"]
-albedo_color = Color(1, 0.8, 0.55, 1)
+albedo_color = Color(1, 0.68, 0.22, 1)
 emission_enabled = true
-emission = Color(1, 0.8, 0.55, 1)
+emission = Color(1, 0.68, 0.22, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_492"]
 size = Vector3(1.7, 0.6, 0.01)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_493"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(1, 0.68, 0.22, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(1, 0.68, 0.22, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_494"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.8, 1, 0.38, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.8, 1, 0.38, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_495"]
@@ -1963,9 +1964,9 @@ radial_segments = 10
 rings = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_515"]
-albedo_color = Color(0.8, 0.9, 1, 1)
+albedo_color = Color(0.3, 0.85, 1, 1)
 emission_enabled = true
-emission = Color(0.8, 0.9, 1, 1)
+emission = Color(0.3, 0.85, 1, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_517"]
@@ -2001,9 +2002,9 @@ transparency = 1
 roughness = 0.1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_528"]
-albedo_color = Color(0.85, 0.95, 1, 1)
+albedo_color = Color(0.45, 1, 0.88, 1)
 emission_enabled = true
-emission = Color(0.85, 0.95, 1, 1)
+emission = Color(0.45, 1, 0.88, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_529"]
@@ -2169,27 +2170,27 @@ rings = 4
 size = Vector3(3.2, 0.18, 0.18)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_575"]
-albedo_color = Color(0.82, 0.95, 0.88, 1)
+albedo_color = Color(0.8, 1, 0.38, 1)
 emission_enabled = true
-emission = Color(0.82, 0.95, 0.88, 1)
+emission = Color(0.8, 1, 0.38, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_576"]
-albedo_color = Color(0.82, 0.95, 0.88, 1)
+albedo_color = Color(0.8, 1, 0.38, 1)
 emission_enabled = true
-emission = Color(0.82, 0.95, 0.88, 1)
+emission = Color(0.8, 1, 0.38, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_577"]
-albedo_color = Color(0.82, 0.95, 0.88, 1)
+albedo_color = Color(0.8, 1, 0.38, 1)
 emission_enabled = true
-emission = Color(0.82, 0.95, 0.88, 1)
+emission = Color(0.8, 1, 0.38, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_578"]
-albedo_color = Color(0.82, 0.95, 0.88, 1)
+albedo_color = Color(0.8, 1, 0.38, 1)
 emission_enabled = true
-emission = Color(0.82, 0.95, 0.88, 1)
+emission = Color(0.8, 1, 0.38, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_579"]
@@ -2257,9 +2258,9 @@ radial_segments = 8
 rings = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_593"]
-albedo_color = Color(0.6, 0.8, 0.7, 1)
+albedo_color = Color(0.8, 1, 0.38, 1)
 emission_enabled = true
-emission = Color(0.6, 0.8, 0.7, 1)
+emission = Color(0.8, 1, 0.38, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_594"]
@@ -2280,9 +2281,9 @@ roughness = 0.4
 metallic = 0.8
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_598"]
-albedo_color = Color(0.82, 0.95, 0.88, 1)
+albedo_color = Color(0.8, 1, 0.38, 1)
 emission_enabled = true
-emission = Color(0.82, 0.95, 0.88, 1)
+emission = Color(0.8, 1, 0.38, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_599"]
@@ -2303,15 +2304,15 @@ radius = 0.32
 height = 0.9
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_603"]
-albedo_color = Color(1, 0.9, 0.72, 1)
+albedo_color = Color(1, 0.6, 0.3, 1)
 emission_enabled = true
-emission = Color(1, 0.9, 0.72, 1)
+emission = Color(1, 0.6, 0.3, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_604"]
-albedo_color = Color(1, 0.88, 0.7, 1)
+albedo_color = Color(1, 0.6, 0.3, 1)
 emission_enabled = true
-emission = Color(1, 0.88, 0.7, 1)
+emission = Color(1, 0.6, 0.3, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_605"]
@@ -2354,33 +2355,33 @@ radial_segments = 10
 rings = 5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_616"]
-albedo_color = Color(0.85, 0.95, 0.9, 1)
+albedo_color = Color(0.45, 0.85, 1, 1)
 emission_enabled = true
-emission = Color(0.85, 0.95, 0.9, 1)
+emission = Color(0.45, 0.85, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_617"]
-albedo_color = Color(0.85, 0.95, 0.9, 1)
+albedo_color = Color(0.45, 0.85, 1, 1)
 emission_enabled = true
-emission = Color(0.85, 0.95, 0.9, 1)
+emission = Color(0.45, 0.85, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_618"]
-albedo_color = Color(0.85, 0.95, 0.9, 1)
+albedo_color = Color(0.45, 0.85, 1, 1)
 emission_enabled = true
-emission = Color(0.85, 0.95, 0.9, 1)
+emission = Color(0.45, 0.85, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_619"]
-albedo_color = Color(0.85, 0.95, 0.9, 1)
+albedo_color = Color(0.45, 0.85, 1, 1)
 emission_enabled = true
-emission = Color(0.85, 0.95, 0.9, 1)
+emission = Color(0.45, 0.85, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_620"]
-albedo_color = Color(0.85, 0.95, 0.9, 1)
+albedo_color = Color(0.45, 0.85, 1, 1)
 emission_enabled = true
-emission = Color(0.85, 0.95, 0.9, 1)
+emission = Color(0.45, 0.85, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_621"]
@@ -2417,24 +2418,24 @@ size = Vector3(0.9, 0.6, 0.5)
 size = Vector3(0.75, 0.45, 0.01)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_629"]
-albedo_color = Color(0.7, 0.9, 1, 1)
+albedo_color = Color(0.45, 0.85, 1, 1)
 emission_enabled = true
-emission = Color(0.7, 0.9, 1, 1)
+emission = Color(0.45, 0.85, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="BoxMesh" id="BoxMesh_630"]
 size = Vector3(0.02, 0.9, 2.2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_631"]
-albedo_color = Color(1, 0.85, 0.6, 1)
+albedo_color = Color(0.45, 0.85, 1, 1)
 emission_enabled = true
-emission = Color(1, 0.85, 0.6, 1)
+emission = Color(0.45, 0.85, 1, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_632"]
-albedo_color = Color(0.6, 1, 0.7, 1)
+albedo_color = Color(0.45, 0.85, 1, 1)
 emission_enabled = true
-emission = Color(0.6, 1, 0.7, 1)
+emission = Color(0.45, 0.85, 1, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_633"]
@@ -2455,33 +2456,33 @@ rings = 1
 size = Vector3(3.6, 2.7, 3.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_639"]
-albedo_color = Color(0.85, 0.95, 0.9, 1)
+albedo_color = Color(0.3, 0.5, 1, 1)
 emission_enabled = true
-emission = Color(0.85, 0.95, 0.9, 1)
+emission = Color(0.3, 0.5, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_640"]
-albedo_color = Color(0.85, 0.95, 0.9, 1)
+albedo_color = Color(0.3, 0.5, 1, 1)
 emission_enabled = true
-emission = Color(0.85, 0.95, 0.9, 1)
+emission = Color(0.3, 0.5, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_641"]
-albedo_color = Color(0.85, 0.95, 0.9, 1)
+albedo_color = Color(0.3, 0.5, 1, 1)
 emission_enabled = true
-emission = Color(0.85, 0.95, 0.9, 1)
+emission = Color(0.3, 0.5, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_642"]
-albedo_color = Color(0.85, 0.95, 0.9, 1)
+albedo_color = Color(0.3, 0.5, 1, 1)
 emission_enabled = true
-emission = Color(0.85, 0.95, 0.9, 1)
+emission = Color(0.3, 0.5, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_643"]
-albedo_color = Color(0.85, 0.95, 0.9, 1)
+albedo_color = Color(0.3, 0.5, 1, 1)
 emission_enabled = true
-emission = Color(0.85, 0.95, 0.9, 1)
+emission = Color(0.3, 0.5, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_644"]
@@ -2517,33 +2518,33 @@ size = Vector3(6, 2.7, 5)
 size = Vector3(1.8, 3, 2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_654"]
-albedo_color = Color(0.9, 0.85, 0.7, 1)
+albedo_color = Color(1, 0.62, 0.2, 1)
 emission_enabled = true
-emission = Color(0.9, 0.85, 0.7, 1)
+emission = Color(1, 0.62, 0.2, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_655"]
-albedo_color = Color(0.9, 0.85, 0.7, 1)
+albedo_color = Color(1, 0.62, 0.2, 1)
 emission_enabled = true
-emission = Color(0.9, 0.85, 0.7, 1)
+emission = Color(1, 0.62, 0.2, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_656"]
-albedo_color = Color(0.9, 0.85, 0.7, 1)
+albedo_color = Color(1, 0.62, 0.2, 1)
 emission_enabled = true
-emission = Color(0.9, 0.85, 0.7, 1)
+emission = Color(1, 0.62, 0.2, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_657"]
-albedo_color = Color(0.9, 0.85, 0.7, 1)
+albedo_color = Color(1, 0.62, 0.2, 1)
 emission_enabled = true
-emission = Color(0.9, 0.85, 0.7, 1)
+emission = Color(1, 0.62, 0.2, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_658"]
-albedo_color = Color(1, 0.45, 0.2, 1)
+albedo_color = Color(1, 0.6, 0.22, 1)
 emission_enabled = true
-emission = Color(1, 0.45, 0.2, 1)
+emission = Color(1, 0.6, 0.22, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_659"]
@@ -2607,27 +2608,27 @@ emission = Color(0.75, 0.9, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_673"]
-albedo_color = Color(0.75, 0.9, 1, 1)
+albedo_color = Color(0.5, 0.82, 1, 1)
 emission_enabled = true
-emission = Color(0.75, 0.9, 1, 1)
+emission = Color(0.5, 0.82, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_674"]
-albedo_color = Color(0.75, 0.9, 1, 1)
+albedo_color = Color(0.5, 0.82, 1, 1)
 emission_enabled = true
-emission = Color(0.75, 0.9, 1, 1)
+emission = Color(0.5, 0.82, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_675"]
-albedo_color = Color(0.75, 0.9, 1, 1)
+albedo_color = Color(0.5, 0.82, 1, 1)
 emission_enabled = true
-emission = Color(0.75, 0.9, 1, 1)
+emission = Color(0.5, 0.82, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_676"]
-albedo_color = Color(0.75, 0.9, 1, 1)
+albedo_color = Color(0.5, 0.82, 1, 1)
 emission_enabled = true
-emission = Color(0.75, 0.9, 1, 1)
+emission = Color(0.5, 0.82, 1, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_677"]
@@ -2672,18 +2673,18 @@ size = Vector3(1.9, 0.6, 0.575625)
 size = Vector3(1.9, 0.6, 0.57125)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_695"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.4, 0.6, 1, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.4, 0.6, 1, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_696"]
 size = Vector3(2.6, 0.7, 0.01)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_697"]
-albedo_color = Color(0.8, 1, 0.88, 1)
+albedo_color = Color(0.4, 0.6, 1, 1)
 emission_enabled = true
-emission = Color(0.8, 1, 0.88, 1)
+emission = Color(0.4, 0.6, 1, 1)
 emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_698"]
@@ -2720,19 +2721,67 @@ emission_enabled = true
 emission = Color(1, 0.55, 0.2, 1)
 emission_energy_multiplier = 2.5
 
-[sub_resource type="BoxMesh" id="BoxMesh_717"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_718"]
+albedo_color = Color(0.45, 1, 0.3, 1)
+emission_enabled = true
+emission = Color(0.45, 1, 0.3, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_719"]
+albedo_color = Color(1, 0.42, 0.25, 1)
+emission_enabled = true
+emission = Color(1, 0.42, 0.25, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_720"]
+albedo_color = Color(0.35, 1, 0.48, 1)
+emission_enabled = true
+emission = Color(0.35, 1, 0.48, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_721"]
+albedo_color = Color(0.72, 0.45, 1, 1)
+emission_enabled = true
+emission = Color(0.72, 0.45, 1, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_722"]
+albedo_color = Color(0.5, 0.82, 1, 1)
+emission_enabled = true
+emission = Color(0.5, 0.82, 1, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_723"]
+albedo_color = Color(0.3, 0.5, 1, 1)
+emission_enabled = true
+emission = Color(0.3, 0.5, 1, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_724"]
+albedo_color = Color(0.4, 0.6, 1, 1)
+emission_enabled = true
+emission = Color(0.4, 0.6, 1, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_725"]
+albedo_color = Color(0.3, 0.85, 1, 1)
+emission_enabled = true
+emission = Color(0.3, 0.85, 1, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_726"]
 size = Vector3(0.12, 2.7, 0.16)
 
-[sub_resource type="BoxMesh" id="BoxMesh_718"]
+[sub_resource type="BoxMesh" id="BoxMesh_727"]
 size = Vector3(4, 0.12, 0.16)
 
-[sub_resource type="BoxMesh" id="BoxMesh_719"]
+[sub_resource type="BoxMesh" id="BoxMesh_728"]
 size = Vector3(0.16, 2.7, 0.1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_720"]
+[sub_resource type="BoxMesh" id="BoxMesh_729"]
 size = Vector3(0.16, 0.12, 2)
 
-[sub_resource type="BoxMesh" id="BoxMesh_721"]
+[sub_resource type="BoxMesh" id="BoxMesh_730"]
 size = Vector3(16, 0.28, 0.24)
 
 [node name="Chapter1" type="Node3D"]
@@ -5245,8 +5294,8 @@ script = ExtResource("25_x")
 
 [node name="OfficeLight" type="OmniLight3D" parent="Puzzles/BuildingLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3, -8)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.9
+light_color = Color(1, 0.72, 0.38, 1)
+light_energy = 1.215
 shadow_enabled = true
 omni_range = 8
 script = ExtResource("33_x")
@@ -5267,8 +5316,8 @@ cast_shadow = 0
 
 [node name="HallLight" type="OmniLight3D" parent="Puzzles/BuildingLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 3, -8)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.6
+light_color = Color(0.62, 1, 0.62, 1)
+light_energy = 0.81
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -5289,8 +5338,8 @@ cast_shadow = 0
 
 [node name="DirectorLight" type="OmniLight3D" parent="Puzzles/BuildingLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -11)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.8
+light_color = Color(1, 0.55, 0.28, 1)
+light_energy = 1.08
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -5311,8 +5360,8 @@ cast_shadow = 0
 
 [node name="BreakLight" type="OmniLight3D" parent="Puzzles/BuildingLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -3)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.6
+light_color = Color(0.42, 0.75, 1, 1)
+light_energy = 0.81
 shadow_enabled = true
 omni_range = 5
 script = ExtResource("33_x")
@@ -5628,8 +5677,8 @@ cast_shadow = 0
 
 [node name="Spark1" type="OmniLight3D" parent="Station/Decay"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.16041, -10.5)
-light_color = Color(0.6, 0.75, 1, 1)
-light_energy = 1.4
+light_color = Color(0.62, 1, 0.62, 1)
+light_energy = 1.89
 shadow_enabled = false
 omni_range = 3.0
 script = ExtResource("33_x")
@@ -5673,8 +5722,8 @@ cast_shadow = 0
 
 [node name="Spark4" type="OmniLight3D" parent="Station/Decay"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.6708, -13.8)
-light_color = Color(0.6, 0.75, 1, 1)
-light_energy = 1.4
+light_color = Color(1, 0.55, 0.28, 1)
+light_energy = 1.89
 shadow_enabled = false
 omni_range = 3.0
 script = ExtResource("33_x")
@@ -7974,8 +8023,8 @@ cast_shadow = 0
 
 [node name="VendingGlow" type="OmniLight3D" parent="Station/Decay"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.2, -4.7)
-light_color = Color(0.75, 0.9, 0.7, 1)
-light_energy = 0.5
+light_color = Color(0.42, 0.75, 1, 1)
+light_energy = 0.675
 shadow_enabled = false
 omni_range = 3.0
 script = ExtResource("33_x")
@@ -8312,8 +8361,8 @@ puzzle_controlled = true
 
 [node name="TunnelLight1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -6.6, -52)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.6
+light_color = Color(0.8, 1, 0.38, 1)
+light_energy = 0.81
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -8340,8 +8389,8 @@ cast_shadow = 0
 
 [node name="TunnelLight2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -6.6, -66)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.5
+light_color = Color(0.8, 1, 0.38, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -8424,8 +8473,8 @@ item_id = "fuse"
 
 [node name="AlcoveA3Light" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, -6.7, -71)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.4
+light_color = Color(0.8, 1, 0.38, 1)
+light_energy = 0.54
 shadow_enabled = true
 omni_range = 4
 script = ExtResource("33_x")
@@ -8452,8 +8501,8 @@ cast_shadow = 0
 
 [node name="ELight1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -6.6, -68)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.5
+light_color = Color(0.8, 1, 0.38, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -8480,8 +8529,8 @@ cast_shadow = 0
 
 [node name="ELight2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -6.6, -68)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.5
+light_color = Color(0.8, 1, 0.38, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -8856,8 +8905,8 @@ script = ExtResource("25_x")
 
 [node name="Bright1" type="OmniLight3D" parent="Puzzles/RoomLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, -5.6, -64)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 1.2
+light_color = Color(1, 0.42, 0.25, 1)
+light_energy = 1.62
 shadow_enabled = true
 omni_range = 10
 
@@ -8881,8 +8930,8 @@ cast_shadow = 0
 
 [node name="Bright2" type="OmniLight3D" parent="Puzzles/RoomLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, -5.6, -72)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 1.2
+light_color = Color(1, 0.42, 0.25, 1)
+light_energy = 1.62
 shadow_enabled = true
 omni_range = 10
 
@@ -8936,8 +8985,8 @@ lamp = NodePath("../GeneratorLamp")
 
 [node name="GeneratorLamp" type="OmniLight3D" parent="Puzzles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, -7, -74.8)
-light_color = Color(1, 0.8, 0.55, 1)
-light_energy = 0.8
+light_color = Color(1, 0.42, 0.25, 1)
+light_energy = 1.08
 shadow_enabled = true
 omni_range = 4
 
@@ -9196,8 +9245,8 @@ shaded = true
 
 [node name="LabHall1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, -6.6, -66)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.35
+light_color = Color(0.55, 1, 0.4, 1)
+light_energy = 0.472
 shadow_enabled = true
 omni_range = 5
 script = ExtResource("33_x")
@@ -9224,8 +9273,8 @@ cast_shadow = 0
 
 [node name="LabHall2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, -6.6, -66)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.3
+light_color = Color(0.55, 1, 0.4, 1)
+light_energy = 0.405
 shadow_enabled = true
 omni_range = 5
 script = ExtResource("33_x")
@@ -9516,8 +9565,8 @@ script = ExtResource("25_x")
 
 [node name="LabBright1" type="OmniLight3D" parent="Puzzles/LabLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, -5.6, -66)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 1.0
+light_color = Color(0.35, 1, 0.48, 1)
+light_energy = 1.35
 shadow_enabled = true
 omni_range = 10
 
@@ -9541,8 +9590,8 @@ cast_shadow = 0
 
 [node name="LabBright2" type="OmniLight3D" parent="Puzzles/LabLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, -5.6, -66)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 1.0
+light_color = Color(0.35, 1, 0.48, 1)
+light_energy = 1.35
 shadow_enabled = true
 omni_range = 10
 
@@ -9808,8 +9857,8 @@ shaded = true
 
 [node name="ArchiveLight1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, -6.6, -88)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.3
+light_color = Color(0.72, 0.45, 1, 1)
+light_energy = 0.405
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -9836,8 +9885,8 @@ cast_shadow = 0
 
 [node name="ArchiveLight2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, -6.6, -94)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.35
+light_color = Color(0.72, 0.45, 1, 1)
+light_energy = 0.472
 shadow_enabled = true
 omni_range = 5
 script = ExtResource("33_x")
@@ -9995,8 +10044,8 @@ script = ExtResource("25_x")
 
 [node name="PowerGenLamp" type="OmniLight3D" parent="Puzzles/GenRunning"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, -7, -45.2)
-light_color = Color(1, 0.8, 0.55, 1)
-light_energy = 0.8
+light_color = Color(1, 0.68, 0.22, 1)
+light_energy = 1.08
 shadow_enabled = true
 omni_range = 5
 
@@ -10095,8 +10144,8 @@ script = ExtResource("25_x")
 
 [node name="PowerBright1" type="OmniLight3D" parent="Puzzles/PowerRoomLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, -5.6, -42)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 1.0
+light_color = Color(1, 0.68, 0.22, 1)
+light_energy = 1.35
 shadow_enabled = true
 omni_range = 9
 
@@ -10120,8 +10169,8 @@ cast_shadow = 0
 
 [node name="PowerBright2" type="OmniLight3D" parent="Puzzles/PowerRoomLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -6.6, -48)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.9
+light_color = Color(0.8, 1, 0.38, 1)
+light_energy = 1.215
 shadow_enabled = true
 omni_range = 8
 
@@ -10528,8 +10577,8 @@ surface_material_override/0 = ExtResource("63_x")
 
 [node name="PumpLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, -5.7, -78)
-light_color = Color(0.8, 0.9, 1, 1)
-light_energy = 0.5
+light_color = Color(0.3, 0.85, 1, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 7
 script = ExtResource("33_x")
@@ -10927,8 +10976,8 @@ use_collision = true
 
 [node name="InfLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 3, -7)
-light_color = Color(0.85, 0.95, 1, 1)
-light_energy = 0.6
+light_color = Color(0.45, 1, 0.88, 1)
+light_energy = 0.81
 shadow_enabled = true
 omni_range = 8
 script = ExtResource("33_x")
@@ -11851,8 +11900,8 @@ shaded = true
 
 [node name="BypassTube0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, -6.5, -57.6)
-light_color = Color(0.82, 0.95, 0.88, 1)
-light_energy = 0.55
+light_color = Color(0.8, 1, 0.38, 1)
+light_energy = 0.743
 shadow_enabled = true
 omni_range = 3.6
 script = ExtResource("33_x")
@@ -11873,8 +11922,8 @@ cast_shadow = 0
 
 [node name="BypassTube1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, -6.5, -60)
-light_color = Color(0.82, 0.95, 0.88, 1)
-light_energy = 0.55
+light_color = Color(0.8, 1, 0.38, 1)
+light_energy = 0.743
 shadow_enabled = true
 omni_range = 3.6
 script = ExtResource("33_x")
@@ -11895,8 +11944,8 @@ cast_shadow = 0
 
 [node name="BypassTube2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, -6.5, -64.4)
-light_color = Color(0.82, 0.95, 0.88, 1)
-light_energy = 0.55
+light_color = Color(0.8, 1, 0.38, 1)
+light_energy = 0.743
 shadow_enabled = true
 omni_range = 3.6
 script = ExtResource("33_x")
@@ -11917,8 +11966,8 @@ cast_shadow = 0
 
 [node name="BypassTube3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, -6.5, -61)
-light_color = Color(0.82, 0.95, 0.88, 1)
-light_energy = 0.4
+light_color = Color(0.8, 1, 0.38, 1)
+light_energy = 0.54
 shadow_enabled = true
 omni_range = 3.6
 script = ExtResource("33_x")
@@ -12082,8 +12131,8 @@ item_id = "ammo_9mm"
 
 [node name="ShowerGlow" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.4, -6.6, -57.65)
-light_color = Color(0.6, 0.8, 0.7, 1)
-light_energy = 0.18
+light_color = Color(0.8, 1, 0.38, 1)
+light_energy = 0.243
 shadow_enabled = false
 omni_range = 3
 script = ExtResource("33_x")
@@ -12162,8 +12211,8 @@ shaded = true
 
 [node name="ArmoryHallTube" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.2, -6.5, -64.4)
-light_color = Color(0.82, 0.95, 0.88, 1)
-light_energy = 0.4
+light_color = Color(0.8, 1, 0.38, 1)
+light_energy = 0.54
 shadow_enabled = true
 omni_range = 3.5
 script = ExtResource("33_x")
@@ -12236,8 +12285,8 @@ shape = SubResource("CylinderShape3D_602")
 
 [node name="ArmoryLight1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -6.6, -59.5)
-light_color = Color(1, 0.9, 0.72, 1)
-light_energy = 0.9
+light_color = Color(1, 0.6, 0.3, 1)
+light_energy = 1.215
 shadow_enabled = true
 omni_range = 7
 script = ExtResource("33_x")
@@ -12264,8 +12313,8 @@ cast_shadow = 0
 
 [node name="ArmoryLight2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -6.6, -64)
-light_color = Color(1, 0.88, 0.7, 1)
-light_energy = 0.7
+light_color = Color(1, 0.6, 0.3, 1)
+light_energy = 0.945
 shadow_enabled = true
 omni_range = 6
 script = ExtResource("33_x")
@@ -12651,8 +12700,8 @@ shaded = true
 
 [node name="ObsTube0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, -6.5, -56)
-light_color = Color(0.85, 0.95, 0.9, 1)
-light_energy = 0.5
+light_color = Color(0.45, 0.85, 1, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -12673,8 +12722,8 @@ cast_shadow = 0
 
 [node name="ObsTube1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, -6.5, -50.5)
-light_color = Color(0.85, 0.95, 0.9, 1)
-light_energy = 0.5
+light_color = Color(0.45, 0.85, 1, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -12695,8 +12744,8 @@ cast_shadow = 0
 
 [node name="ObsTube2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.5, -6.5, -48.9)
-light_color = Color(0.85, 0.95, 0.9, 1)
-light_energy = 0.5
+light_color = Color(0.45, 0.85, 1, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -12717,8 +12766,8 @@ cast_shadow = 0
 
 [node name="ObsTube3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.1, -6.5, -45)
-light_color = Color(0.85, 0.95, 0.9, 1)
-light_energy = 0.5
+light_color = Color(0.45, 0.85, 1, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -12739,8 +12788,8 @@ cast_shadow = 0
 
 [node name="ObsTube4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, -6.5, -38.5)
-light_color = Color(0.85, 0.95, 0.9, 1)
-light_energy = 0.5
+light_color = Color(0.45, 0.85, 1, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -12863,8 +12912,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.2, -8.2, -54.55)
 
 [node name="BoothLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, -6.5, -52.5)
-light_color = Color(0.7, 0.9, 1, 1)
-light_energy = 0.45
+light_color = Color(0.45, 0.85, 1, 1)
+light_energy = 0.608
 shadow_enabled = true
 omni_range = 4
 script = ExtResource("33_x")
@@ -12939,8 +12988,8 @@ lore_id = "tape_vault_guard"
 
 [node name="AnteLight" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, -6.6, -37)
-light_color = Color(1, 0.85, 0.6, 1)
-light_energy = 0.35
+light_color = Color(0.45, 0.85, 1, 1)
+light_energy = 0.472
 shadow_enabled = true
 omni_range = 5
 script = ExtResource("33_x")
@@ -12970,8 +13019,8 @@ script = ExtResource("25_x")
 
 [node name="VaultLight" type="OmniLight3D" parent="Puzzles/VaultLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.3, -6.6, -38.3)
-light_color = Color(0.6, 1, 0.7, 1)
-light_energy = 0.7
+light_color = Color(0.45, 0.85, 1, 1)
+light_energy = 0.945
 shadow_enabled = true
 omni_range = 7
 
@@ -13174,8 +13223,8 @@ shaded = true
 
 [node name="CommsTube0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, -6.5, -55)
-light_color = Color(0.85, 0.95, 0.9, 1)
-light_energy = 0.5
+light_color = Color(0.3, 0.5, 1, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -13196,8 +13245,8 @@ cast_shadow = 0
 
 [node name="CommsTube1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, -6.5, -46.5)
-light_color = Color(0.85, 0.95, 0.9, 1)
-light_energy = 0.5
+light_color = Color(0.3, 0.5, 1, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -13218,8 +13267,8 @@ cast_shadow = 0
 
 [node name="CommsTube2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, -6.5, -50.8)
-light_color = Color(0.85, 0.95, 0.9, 1)
-light_energy = 0.5
+light_color = Color(0.3, 0.5, 1, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -13240,8 +13289,8 @@ cast_shadow = 0
 
 [node name="CommsTube3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.75, -6.5, -49.5)
-light_color = Color(0.85, 0.95, 0.9, 1)
-light_energy = 0.5
+light_color = Color(0.3, 0.5, 1, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -13262,8 +13311,8 @@ cast_shadow = 0
 
 [node name="CommsTube4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.5, -6.5, -40.5)
-light_color = Color(0.85, 0.95, 0.9, 1)
-light_energy = 0.5
+light_color = Color(0.3, 0.5, 1, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -13616,8 +13665,8 @@ shaded = true
 
 [node name="BoilerTube0" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, -6.5, -80)
-light_color = Color(0.9, 0.85, 0.7, 1)
-light_energy = 0.45
+light_color = Color(1, 0.62, 0.2, 1)
+light_energy = 0.608
 shadow_enabled = true
 omni_range = 4
 script = ExtResource("33_x")
@@ -13638,8 +13687,8 @@ cast_shadow = 0
 
 [node name="BoilerTube1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, -6.5, -84.9)
-light_color = Color(0.9, 0.85, 0.7, 1)
-light_energy = 0.45
+light_color = Color(1, 0.62, 0.2, 1)
+light_energy = 0.608
 shadow_enabled = true
 omni_range = 4
 script = ExtResource("33_x")
@@ -13660,8 +13709,8 @@ cast_shadow = 0
 
 [node name="BoilerTube2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.9, -6.5, -89)
-light_color = Color(0.9, 0.85, 0.7, 1)
-light_energy = 0.45
+light_color = Color(1, 0.62, 0.2, 1)
+light_energy = 0.608
 shadow_enabled = true
 omni_range = 4
 script = ExtResource("33_x")
@@ -13682,8 +13731,8 @@ cast_shadow = 0
 
 [node name="BoilerTube3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.25, -6.5, -91)
-light_color = Color(0.9, 0.85, 0.7, 1)
-light_energy = 0.45
+light_color = Color(1, 0.62, 0.2, 1)
+light_energy = 0.608
 shadow_enabled = true
 omni_range = 4
 script = ExtResource("33_x")
@@ -13704,7 +13753,7 @@ cast_shadow = 0
 
 [node name="BoilerGlow" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, -6, -92)
-light_color = Color(1, 0.45, 0.2, 1)
+light_color = Color(1, 0.6, 0.22, 1)
 light_energy = 0.9
 shadow_enabled = true
 omni_range = 9
@@ -14016,8 +14065,8 @@ cast_shadow = 0
 
 [node name="MorgueTube1" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.1, -6.5, -77)
-light_color = Color(0.75, 0.9, 1, 1)
-light_energy = 0.45
+light_color = Color(0.5, 0.82, 1, 1)
+light_energy = 0.608
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -14038,8 +14087,8 @@ cast_shadow = 0
 
 [node name="MorgueTube2" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, -6.5, -84)
-light_color = Color(0.75, 0.9, 1, 1)
-light_energy = 0.45
+light_color = Color(0.5, 0.82, 1, 1)
+light_energy = 0.608
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -14060,8 +14109,8 @@ cast_shadow = 0
 
 [node name="MorgueTube3" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, -6.5, -84)
-light_color = Color(0.75, 0.9, 1, 1)
-light_energy = 0.45
+light_color = Color(0.5, 0.82, 1, 1)
+light_energy = 0.608
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -14082,8 +14131,8 @@ cast_shadow = 0
 
 [node name="MorgueTube4" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, -6.5, -92)
-light_color = Color(0.75, 0.9, 1, 1)
-light_energy = 0.45
+light_color = Color(0.5, 0.82, 1, 1)
+light_energy = 0.608
 shadow_enabled = true
 omni_range = 4.5
 script = ExtResource("33_x")
@@ -14888,8 +14937,8 @@ item_id = "flare"
 
 [node name="DormBunkLight" type="OmniLight3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -6.7, -52)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.55
+light_color = Color(0.4, 0.6, 1, 1)
+light_energy = 0.743
 shadow_enabled = true
 omni_range = 7
 script = ExtResource("33_x")
@@ -14984,8 +15033,8 @@ shaded = true
 
 [node name="DormUtilLight" type="OmniLight3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, -6.7, -52)
-light_color = Color(0.8, 1, 0.88, 1)
-light_energy = 0.5
+light_color = Color(0.4, 0.6, 1, 1)
+light_energy = 0.675
 shadow_enabled = true
 omni_range = 7
 script = ExtResource("33_x")
@@ -16498,206 +16547,2662 @@ upper_fade = 0.05
 lower_fade = 0.05
 cull_mask = 1
 
+[node name="Stain115" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 4, -8.15, -42.25)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.62, 0.09, 0.06, 1)
+
+[node name="Stain116" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 4, -8.15, -37.75)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.62, 0.09, 0.06, 1)
+
+[node name="Stain117" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 14, -8.15, -42.25)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.62, 0.09, 0.06, 1)
+
+[node name="Stain118" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 14, -8.15, -37.75)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.62, 0.09, 0.06, 1)
+
+[node name="Stain119" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 6.5, -8.15, -44.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.62, 0.09, 0.06, 1)
+
+[node name="Stain120" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 11.5, -8.15, -44.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.62, 0.09, 0.06, 1)
+
+[node name="Stain121" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 6.5, -8.15, -35.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.62, 0.09, 0.06, 1)
+
+[node name="Stain122" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 11.5, -8.15, -35.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.62, 0.09, 0.06, 1)
+
+[node name="Stain123" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 16.5, -8.15, -44.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.85, 0.55, 0.06, 1)
+
+[node name="Stain124" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 16.5, -8.15, -39.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.85, 0.55, 0.06, 1)
+
+[node name="Stain125" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 25.5, -8.15, -44.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.85, 0.55, 0.06, 1)
+
+[node name="Stain126" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 25.5, -8.15, -39.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.85, 0.55, 0.06, 1)
+
+[node name="Stain127" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 18.75, -8.15, -47)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.85, 0.55, 0.06, 1)
+
+[node name="Stain128" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 23.25, -8.15, -47)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.85, 0.55, 0.06, 1)
+
+[node name="Stain129" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 18.75, -8.15, -37)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.85, 0.55, 0.06, 1)
+
+[node name="Stain130" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 23.25, -8.15, -37)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.85, 0.55, 0.06, 1)
+
+[node name="Stain131" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 13.5, -8.15, -54)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain132" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 13.5, -8.15, -50)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain133" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 22.5, -8.15, -54)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain134" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 22.5, -8.15, -50)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain135" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 15.75, -8.15, -56)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain136" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 20.25, -8.15, -56)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain137" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 15.75, -8.15, -48)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain138" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 20.25, -8.15, -48)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain139" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 23, -8.15, -54)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain140" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 23, -8.15, -50)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain141" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 29, -8.15, -54)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain142" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 29, -8.15, -50)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain143" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 24.5, -8.15, -56)
+size = Vector3(3.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain144" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 27.5, -8.15, -56)
+size = Vector3(3.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain145" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 24.5, -8.15, -48)
+size = Vector3(3.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain146" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 27.5, -8.15, -48)
+size = Vector3(3.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.15, 0.28, 0.65, 1)
+
+[node name="Stain147" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 24.7, -8.15, -63.7)
+size = Vector3(4.22, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.55, 0.16, 0.05, 1)
+
+[node name="Stain148" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 24.7, -8.15, -59.5)
+size = Vector3(4.22, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.55, 0.16, 0.05, 1)
+
+[node name="Stain149" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 29.4, -8.15, -63.7)
+size = Vector3(4.22, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.55, 0.16, 0.05, 1)
+
+[node name="Stain150" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 29.4, -8.15, -59.5)
+size = Vector3(4.22, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.55, 0.16, 0.05, 1)
+
+[node name="Stain151" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 27.05, -8.15, -65.8)
+size = Vector3(4.72, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.55, 0.16, 0.05, 1)
+
+[node name="Stain152" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 27.05, -8.15, -57.4)
+size = Vector3(4.72, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.55, 0.16, 0.05, 1)
+
+[node name="Stain153" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 16.5, -8.15, -80)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.06, 0.45, 0.55, 1)
+
+[node name="Stain154" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 16.5, -8.15, -76)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.06, 0.45, 0.55, 1)
+
+[node name="Stain155" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 24.5, -8.15, -80)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.06, 0.45, 0.55, 1)
+
+[node name="Stain156" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 24.5, -8.15, -76)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.06, 0.45, 0.55, 1)
+
+[node name="Stain157" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 18.5, -8.15, -82)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.06, 0.45, 0.55, 1)
+
+[node name="Stain158" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 22.5, -8.15, -82)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.06, 0.45, 0.55, 1)
+
+[node name="Stain159" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 18.5, -8.15, -74)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.06, 0.45, 0.55, 1)
+
+[node name="Stain160" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 22.5, -8.15, -74)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.06, 0.45, 0.55, 1)
+
+[node name="Stain161" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 4, -8.15, -83.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.28, 0.42, 0.08, 1)
+
+[node name="Stain162" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 4, -8.15, -78.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.28, 0.42, 0.08, 1)
+
+[node name="Stain163" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 14, -8.15, -83.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.28, 0.42, 0.08, 1)
+
+[node name="Stain164" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 14, -8.15, -78.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.28, 0.42, 0.08, 1)
+
+[node name="Stain165" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 6.5, -8.15, -86)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.28, 0.42, 0.08, 1)
+
+[node name="Stain166" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 11.5, -8.15, -86)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.28, 0.42, 0.08, 1)
+
+[node name="Stain167" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 6.5, -8.15, -76)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.28, 0.42, 0.08, 1)
+
+[node name="Stain168" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 11.5, -8.15, -76)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.28, 0.42, 0.08, 1)
+
+[node name="Stain169" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 30, -8.15, -74.75)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain170" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 30, -8.15, -70.25)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain171" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 30, -8.15, -65.75)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain172" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 30, -8.15, -61.25)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain173" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 46, -8.15, -74.75)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain174" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 46, -8.15, -70.25)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain175" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 46, -8.15, -65.75)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain176" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 46, -8.15, -61.25)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain177" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 32, -8.15, -77)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain178" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 36, -8.15, -77)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain179" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 40, -8.15, -77)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain180" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 44, -8.15, -77)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain181" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 32, -8.15, -59)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain182" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 36, -8.15, -59)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain183" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 40, -8.15, -59)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain184" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 44, -8.15, -59)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.7, 0.12, 0.06, 1)
+
+[node name="Stain185" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 47, -8.15, -66)
+size = Vector3(2.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.2, 0.6, 0.15, 1)
+
+[node name="Stain186" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 64, -8.15, -66)
+size = Vector3(2.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.2, 0.6, 0.15, 1)
+
+[node name="Stain187" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 49.125, -8.15, -67)
+size = Vector3(4.27, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.2, 0.6, 0.15, 1)
+
+[node name="Stain188" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 53.375, -8.15, -67)
+size = Vector3(4.27, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.2, 0.6, 0.15, 1)
+
+[node name="Stain189" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 57.625, -8.15, -67)
+size = Vector3(4.27, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.2, 0.6, 0.15, 1)
+
+[node name="Stain190" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 61.875, -8.15, -67)
+size = Vector3(4.27, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.2, 0.6, 0.15, 1)
+
+[node name="Stain191" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 49.125, -8.15, -65)
+size = Vector3(4.27, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.2, 0.6, 0.15, 1)
+
+[node name="Stain192" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 53.375, -8.15, -65)
+size = Vector3(4.27, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.2, 0.6, 0.15, 1)
+
+[node name="Stain193" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 57.625, -8.15, -65)
+size = Vector3(4.27, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.2, 0.6, 0.15, 1)
+
+[node name="Stain194" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 61.875, -8.15, -65)
+size = Vector3(4.27, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.2, 0.6, 0.15, 1)
+
+[node name="Stain195" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 64, -8.15, -72)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain196" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 64, -8.15, -68)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain197" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 64, -8.15, -64)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain198" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 64, -8.15, -60)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain199" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 80, -8.15, -72)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain200" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 80, -8.15, -68)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain201" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 80, -8.15, -64)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain202" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 80, -8.15, -60)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain203" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 66, -8.15, -74)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain204" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 70, -8.15, -74)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain205" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 74, -8.15, -74)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain206" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 78, -8.15, -74)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain207" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 66, -8.15, -58)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain208" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 70, -8.15, -58)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain209" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 74, -8.15, -58)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain210" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 78, -8.15, -58)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.6, 0.2, 1)
+
+[node name="Stain211" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 65, -8.15, -94)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain212" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 65, -8.15, -90)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain213" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 65, -8.15, -86)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain214" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 79, -8.15, -94)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain215" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 79, -8.15, -90)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain216" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 79, -8.15, -86)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain217" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 66.75, -8.15, -96)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain218" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 70.25, -8.15, -96)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain219" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 73.75, -8.15, -96)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain220" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 77.25, -8.15, -96)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain221" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 66.75, -8.15, -84)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain222" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 70.25, -8.15, -84)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain223" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 73.75, -8.15, -84)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain224" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 77.25, -8.15, -84)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.35, 0.16, 0.55, 1)
+
+[node name="Stain225" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 46, -8.15, -53)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.12, 0.42, 0.6, 1)
+
+[node name="Stain226" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 50, -8.15, -53)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.12, 0.42, 0.6, 1)
+
+[node name="Stain227" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 48, -8.15, -55)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.12, 0.42, 0.6, 1)
+
+[node name="Stain228" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 48, -8.15, -51)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.12, 0.42, 0.6, 1)
+
+[node name="Stain229" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 50, -8.15, -38.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.12, 0.42, 0.6, 1)
+
+[node name="Stain230" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 57, -8.15, -38.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.12, 0.42, 0.6, 1)
+
+[node name="Stain231" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 51.75, -8.15, -41)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.12, 0.42, 0.6, 1)
+
+[node name="Stain232" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 55.25, -8.15, -41)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.12, 0.42, 0.6, 1)
+
+[node name="Stain233" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 51.75, -8.15, -36)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.12, 0.42, 0.6, 1)
+
+[node name="Stain234" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 55.25, -8.15, -36)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.12, 0.42, 0.6, 1)
+
+[node name="Stain235" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 64.5, -8.15, -51.75)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain236" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 64.5, -8.15, -47.25)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain237" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 71, -8.15, -51.75)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain238" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 71, -8.15, -47.25)
+size = Vector3(4.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain239" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 66.125, -8.15, -54)
+size = Vector3(3.27, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain240" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 69.375, -8.15, -54)
+size = Vector3(3.27, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain241" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 66.125, -8.15, -45)
+size = Vector3(3.27, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain242" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 69.375, -8.15, -45)
+size = Vector3(3.27, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain243" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 73, -8.15, -42.25)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain244" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 73, -8.15, -38.75)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain245" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 80, -8.15, -42.25)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain246" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 80, -8.15, -38.75)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain247" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 74.75, -8.15, -44)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain248" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 78.25, -8.15, -44)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain249" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 74.75, -8.15, -37)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain250" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 78.25, -8.15, -37)
+size = Vector3(3.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.1, 0.2, 0.65, 1)
+
+[node name="Stain251" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 38, -8.15, -94.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.9, 0.4, 0.04, 1)
+
+[node name="Stain252" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 38, -8.15, -89.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.9, 0.4, 0.04, 1)
+
+[node name="Stain253" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 48, -8.15, -94.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.9, 0.4, 0.04, 1)
+
+[node name="Stain254" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 48, -8.15, -89.5)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.9, 0.4, 0.04, 1)
+
+[node name="Stain255" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 40.5, -8.15, -97)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.9, 0.4, 0.04, 1)
+
+[node name="Stain256" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 45.5, -8.15, -97)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.9, 0.4, 0.04, 1)
+
+[node name="Stain257" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 40.5, -8.15, -87)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.9, 0.4, 0.04, 1)
+
+[node name="Stain258" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 45.5, -8.15, -87)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.9, 0.4, 0.04, 1)
+
+[node name="Stain259" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 26.5, -8.15, -91)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.9, 0.4, 0.04, 1)
+
+[node name="Stain260" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 32, -8.15, -91)
+size = Vector3(5.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.9, 0.4, 0.04, 1)
+
+[node name="Stain261" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 29.25, -8.15, -93.5)
+size = Vector3(5.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.9, 0.4, 0.04, 1)
+
+[node name="Stain262" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 29.25, -8.15, -88.5)
+size = Vector3(5.52, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.9, 0.4, 0.04, 1)
+
+[node name="Stain263" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 49, -8.15, -86)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.45, 0.65, 0.75, 1)
+
+[node name="Stain264" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 49, -8.15, -82)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.45, 0.65, 0.75, 1)
+
+[node name="Stain265" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 61, -8.15, -86)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.45, 0.65, 0.75, 1)
+
+[node name="Stain266" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 61, -8.15, -82)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.45, 0.65, 0.75, 1)
+
+[node name="Stain267" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 51, -8.15, -88)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.45, 0.65, 0.75, 1)
+
+[node name="Stain268" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 55, -8.15, -88)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.45, 0.65, 0.75, 1)
+
+[node name="Stain269" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 59, -8.15, -88)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.45, 0.65, 0.75, 1)
+
+[node name="Stain270" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 51, -8.15, -80)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.45, 0.65, 0.75, 1)
+
+[node name="Stain271" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 55, -8.15, -80)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.45, 0.65, 0.75, 1)
+
+[node name="Stain272" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 59, -8.15, -80)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.45, 0.65, 0.75, 1)
+
+[node name="Stain273" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 7, -8.15, -72.8929)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain274" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 7, -8.15, -68.6786)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain275" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 7, -8.15, -64.4643)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain276" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 7, -8.15, -60.25)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain277" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 7, -8.15, -56.0357)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain278" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 7, -8.15, -51.8214)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain279" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 7, -8.15, -47.6071)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain280" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 11, -8.15, -72.8929)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain281" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 11, -8.15, -68.6786)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain282" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 11, -8.15, -64.4643)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain283" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 11, -8.15, -60.25)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain284" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 11, -8.15, -56.0357)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain285" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 11, -8.15, -51.8214)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain286" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 11, -8.15, -47.6071)
+size = Vector3(4.23429, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain287" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 9, -8.15, -75)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain288" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 9, -8.15, -45.5)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain289" type="Decal" parent="Stains"]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 11, -8.15, -68)
+size = Vector3(2.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain290" type="Decal" parent="Stains"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 31, -8.15, -68)
+size = Vector3(2.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain291" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 13, -8.15, -69)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain292" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 17, -8.15, -69)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain293" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 21, -8.15, -69)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain294" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 25, -8.15, -69)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain295" type="Decal" parent="Stains"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 29, -8.15, -69)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain296" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 13, -8.15, -67)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain297" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 17, -8.15, -67)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain298" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 21, -8.15, -67)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain299" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 25, -8.15, -67)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="Stain300" type="Decal" parent="Stains"]
+transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 29, -8.15, -67)
+size = Vector3(4.02, 0.5, 0.34)
+texture_albedo = ExtResource("717_x")
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+upper_fade = 0.05
+lower_fade = 0.05
+cull_mask = 1
+modulate = Color(0.5, 0.45, 0.06, 1)
+
+[node name="ColorCell" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, -5.6, -84)
+light_color = Color(0.45, 1, 0.3, 1)
+light_energy = 0.743
+shadow_enabled = false
+omni_range = 7
+script = ExtResource("33_x")
+brokenness = 0.35
+fixture_material = SubResource("StandardMaterial3D_718")
+
+[node name="Bulb" type="MeshInstance3D" parent="Lights/ColorCell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("SphereMesh_138")
+surface_material_override/0 = SubResource("StandardMaterial3D_718")
+cast_shadow = 0
+
+[node name="Cage" type="MeshInstance3D" parent="Lights/ColorCell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("CylinderMesh_139")
+surface_material_override/0 = ExtResource("64_x")
+cast_shadow = 0
+
+[node name="Cable" type="MeshInstance3D" parent="Lights/ColorCell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("CylinderMesh_140")
+surface_material_override/0 = SubResource("StandardMaterial3D_72")
+cast_shadow = 0
+
+[node name="ColorElevator" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, -5.5, -74)
+light_color = Color(1, 0.42, 0.25, 1)
+light_energy = 0.743
+shadow_enabled = false
+omni_range = 9
+script = ExtResource("33_x")
+brokenness = 0.35
+fixture_material = SubResource("StandardMaterial3D_719")
+
+[node name="Bulb" type="MeshInstance3D" parent="Lights/ColorElevator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("SphereMesh_138")
+surface_material_override/0 = SubResource("StandardMaterial3D_719")
+cast_shadow = 0
+
+[node name="Cage" type="MeshInstance3D" parent="Lights/ColorElevator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("CylinderMesh_139")
+surface_material_override/0 = ExtResource("64_x")
+cast_shadow = 0
+
+[node name="Cable" type="MeshInstance3D" parent="Lights/ColorElevator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("CylinderMesh_140")
+surface_material_override/0 = SubResource("StandardMaterial3D_72")
+cast_shadow = 0
+
+[node name="ColorLab" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, -5.6, -60.5)
+light_color = Color(0.35, 1, 0.48, 1)
+light_energy = 0.743
+shadow_enabled = false
+omni_range = 8
+script = ExtResource("33_x")
+brokenness = 0.35
+fixture_material = SubResource("StandardMaterial3D_720")
+
+[node name="Bulb" type="MeshInstance3D" parent="Lights/ColorLab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("SphereMesh_138")
+surface_material_override/0 = SubResource("StandardMaterial3D_720")
+cast_shadow = 0
+
+[node name="Cage" type="MeshInstance3D" parent="Lights/ColorLab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("CylinderMesh_139")
+surface_material_override/0 = ExtResource("64_x")
+cast_shadow = 0
+
+[node name="Cable" type="MeshInstance3D" parent="Lights/ColorLab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("CylinderMesh_140")
+surface_material_override/0 = SubResource("StandardMaterial3D_72")
+cast_shadow = 0
+
+[node name="ColorArchive" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71, -5.6, -91)
+light_color = Color(0.72, 0.45, 1, 1)
+light_energy = 0.743
+shadow_enabled = false
+omni_range = 9
+script = ExtResource("33_x")
+brokenness = 0.35
+fixture_material = SubResource("StandardMaterial3D_721")
+
+[node name="Bulb" type="MeshInstance3D" parent="Lights/ColorArchive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("SphereMesh_138")
+surface_material_override/0 = SubResource("StandardMaterial3D_721")
+cast_shadow = 0
+
+[node name="Cage" type="MeshInstance3D" parent="Lights/ColorArchive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("CylinderMesh_139")
+surface_material_override/0 = ExtResource("64_x")
+cast_shadow = 0
+
+[node name="Cable" type="MeshInstance3D" parent="Lights/ColorArchive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("CylinderMesh_140")
+surface_material_override/0 = SubResource("StandardMaterial3D_72")
+cast_shadow = 0
+
+[node name="ColorMorgue" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, -6.7, -84)
+light_color = Color(0.5, 0.82, 1, 1)
+light_energy = 0.743
+shadow_enabled = false
+omni_range = 8
+script = ExtResource("33_x")
+brokenness = 0.35
+fixture_material = SubResource("StandardMaterial3D_722")
+
+[node name="Bulb" type="MeshInstance3D" parent="Lights/ColorMorgue"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("SphereMesh_138")
+surface_material_override/0 = SubResource("StandardMaterial3D_722")
+cast_shadow = 0
+
+[node name="Cage" type="MeshInstance3D" parent="Lights/ColorMorgue"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("CylinderMesh_139")
+surface_material_override/0 = ExtResource("64_x")
+cast_shadow = 0
+
+[node name="Cable" type="MeshInstance3D" parent="Lights/ColorMorgue"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("CylinderMesh_140")
+surface_material_override/0 = SubResource("StandardMaterial3D_72")
+cast_shadow = 0
+
+[node name="ColorComms" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, -6.7, -48)
+light_color = Color(0.3, 0.5, 1, 1)
+light_energy = 0.743
+shadow_enabled = false
+omni_range = 6
+script = ExtResource("33_x")
+brokenness = 0.35
+fixture_material = SubResource("StandardMaterial3D_723")
+
+[node name="Bulb" type="MeshInstance3D" parent="Lights/ColorComms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("SphereMesh_138")
+surface_material_override/0 = SubResource("StandardMaterial3D_723")
+cast_shadow = 0
+
+[node name="Cage" type="MeshInstance3D" parent="Lights/ColorComms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("CylinderMesh_139")
+surface_material_override/0 = ExtResource("64_x")
+cast_shadow = 0
+
+[node name="Cable" type="MeshInstance3D" parent="Lights/ColorComms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("CylinderMesh_140")
+surface_material_override/0 = SubResource("StandardMaterial3D_72")
+cast_shadow = 0
+
+[node name="ColorDorm" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -6.7, -54)
+light_color = Color(0.4, 0.6, 1, 1)
+light_energy = 0.743
+shadow_enabled = false
+omni_range = 5
+script = ExtResource("33_x")
+brokenness = 0.35
+fixture_material = SubResource("StandardMaterial3D_724")
+
+[node name="Bulb" type="MeshInstance3D" parent="Lights/ColorDorm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("SphereMesh_138")
+surface_material_override/0 = SubResource("StandardMaterial3D_724")
+cast_shadow = 0
+
+[node name="Cage" type="MeshInstance3D" parent="Lights/ColorDorm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("CylinderMesh_139")
+surface_material_override/0 = ExtResource("64_x")
+cast_shadow = 0
+
+[node name="Cable" type="MeshInstance3D" parent="Lights/ColorDorm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("CylinderMesh_140")
+surface_material_override/0 = SubResource("StandardMaterial3D_72")
+cast_shadow = 0
+
+[node name="ColorPump" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -5.7, -80)
+light_color = Color(0.3, 0.85, 1, 1)
+light_energy = 0.743
+shadow_enabled = false
+omni_range = 6
+script = ExtResource("33_x")
+brokenness = 0.35
+fixture_material = SubResource("StandardMaterial3D_725")
+
+[node name="Bulb" type="MeshInstance3D" parent="Lights/ColorPump"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("SphereMesh_138")
+surface_material_override/0 = SubResource("StandardMaterial3D_725")
+cast_shadow = 0
+
+[node name="Cage" type="MeshInstance3D" parent="Lights/ColorPump"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("CylinderMesh_139")
+surface_material_override/0 = ExtResource("64_x")
+cast_shadow = 0
+
+[node name="Cable" type="MeshInstance3D" parent="Lights/ColorPump"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("CylinderMesh_140")
+surface_material_override/0 = SubResource("StandardMaterial3D_72")
+cast_shadow = 0
+
 [node name="RibT0_L" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.06, -7.65, -47.6)
-mesh = SubResource("BoxMesh_717")
+mesh = SubResource("BoxMesh_726")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibT0_R" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.94, -7.65, -47.6)
-mesh = SubResource("BoxMesh_717")
+mesh = SubResource("BoxMesh_726")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibTTop0" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -6.37, -47.6)
-mesh = SubResource("BoxMesh_718")
+mesh = SubResource("BoxMesh_727")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibT1_L" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.06, -7.65, -51.4)
-mesh = SubResource("BoxMesh_717")
+mesh = SubResource("BoxMesh_726")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibT1_R" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.94, -7.65, -51.4)
-mesh = SubResource("BoxMesh_717")
+mesh = SubResource("BoxMesh_726")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibTTop1" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -6.37, -51.4)
-mesh = SubResource("BoxMesh_718")
+mesh = SubResource("BoxMesh_727")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibT2_L" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.06, -7.65, -57.2)
-mesh = SubResource("BoxMesh_717")
+mesh = SubResource("BoxMesh_726")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibT2_R" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.94, -7.65, -57.2)
-mesh = SubResource("BoxMesh_717")
+mesh = SubResource("BoxMesh_726")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibTTop2" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -6.37, -57.2)
-mesh = SubResource("BoxMesh_718")
+mesh = SubResource("BoxMesh_727")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibT3_L" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.06, -7.65, -65.2)
-mesh = SubResource("BoxMesh_717")
+mesh = SubResource("BoxMesh_726")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibT3_R" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.94, -7.65, -65.2)
-mesh = SubResource("BoxMesh_717")
+mesh = SubResource("BoxMesh_726")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibTTop3" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -6.37, -65.2)
-mesh = SubResource("BoxMesh_718")
+mesh = SubResource("BoxMesh_727")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibT4_L" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.06, -7.65, -69.8)
-mesh = SubResource("BoxMesh_717")
+mesh = SubResource("BoxMesh_726")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibT4_R" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.94, -7.65, -69.8)
-mesh = SubResource("BoxMesh_717")
+mesh = SubResource("BoxMesh_726")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibTTop4" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -6.37, -69.8)
-mesh = SubResource("BoxMesh_718")
+mesh = SubResource("BoxMesh_727")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibT5_L" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.06, -7.65, -73.9)
-mesh = SubResource("BoxMesh_717")
+mesh = SubResource("BoxMesh_726")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibT5_R" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.94, -7.65, -73.9)
-mesh = SubResource("BoxMesh_717")
+mesh = SubResource("BoxMesh_726")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibTTop5" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -6.37, -73.9)
-mesh = SubResource("BoxMesh_718")
+mesh = SubResource("BoxMesh_727")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibE0_S" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.4, -7.65, -68.94)
-mesh = SubResource("BoxMesh_719")
+mesh = SubResource("BoxMesh_728")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibE0_N" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.4, -7.65, -67.06)
-mesh = SubResource("BoxMesh_719")
+mesh = SubResource("BoxMesh_728")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibETop0" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.4, -6.37, -68)
-mesh = SubResource("BoxMesh_720")
+mesh = SubResource("BoxMesh_729")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibE1_S" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.4, -7.65, -68.94)
-mesh = SubResource("BoxMesh_719")
+mesh = SubResource("BoxMesh_728")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibE1_N" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.4, -7.65, -67.06)
-mesh = SubResource("BoxMesh_719")
+mesh = SubResource("BoxMesh_728")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibETop1" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.4, -6.37, -68)
-mesh = SubResource("BoxMesh_720")
+mesh = SubResource("BoxMesh_729")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibE2_S" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2, -7.65, -68.94)
-mesh = SubResource("BoxMesh_719")
+mesh = SubResource("BoxMesh_728")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibE2_N" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2, -7.65, -67.06)
-mesh = SubResource("BoxMesh_719")
+mesh = SubResource("BoxMesh_728")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibETop2" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2, -6.37, -68)
-mesh = SubResource("BoxMesh_720")
+mesh = SubResource("BoxMesh_729")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibE3_S" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.2, -7.65, -68.94)
-mesh = SubResource("BoxMesh_719")
+mesh = SubResource("BoxMesh_728")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibE3_N" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.2, -7.65, -67.06)
-mesh = SubResource("BoxMesh_719")
+mesh = SubResource("BoxMesh_728")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="RibETop3" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.2, -6.37, -68)
-mesh = SubResource("BoxMesh_720")
+mesh = SubResource("BoxMesh_729")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="BeamRoom0" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, -5.15, -62)
-mesh = SubResource("BoxMesh_721")
+mesh = SubResource("BoxMesh_730")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="BeamRoom1" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, -5.15, -66)
-mesh = SubResource("BoxMesh_721")
+mesh = SubResource("BoxMesh_730")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="BeamRoom2" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, -5.15, -70)
-mesh = SubResource("BoxMesh_721")
+mesh = SubResource("BoxMesh_730")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0
 
 [node name="BeamRoom3" type="MeshInstance3D" parent="Underground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, -5.15, -74)
-mesh = SubResource("BoxMesh_721")
+mesh = SubResource("BoxMesh_730")
 surface_material_override/0 = ExtResource("63_x")
 cast_shadow = 0

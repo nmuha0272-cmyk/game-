@@ -29,7 +29,7 @@ namespace Deepwell.EditorTools
             var name = Path.GetFileNameWithoutExtension(assetPath);
             importer.maxTextureSize = 2048;
             if (name == "creep_normal") importer.textureType = TextureImporterType.NormalMap;
-            else importer.sRGBTexture = name == "creep_albedo" || name == "creep_eyes";
+            else importer.sRGBTexture = name == "creep_albedo" || name == "creep_color" || name == "creep_eyes";
         }
 
         // If the files came in before this script did, import them once more.

@@ -252,7 +252,7 @@ namespace Deepwell
         public float vignette = 0.75f;
         public float grain = 0.06f;
         public float fringe = 0.004f;
-        public float saturation = 0.92f;
+        public float saturation = 1.12f;
         public Color tint = new Color(0.98f, 0.98f, 1.0f);
 
         // 0..1, fade by themselves.

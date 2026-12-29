@@ -52,7 +52,7 @@ night_sky=sc.sub("ShaderMaterial", shader=ER(sc.ext("Shader","res://assets/shade
 sky=sc.sub("Sky", sky_material=SR(night_sky))
 env=sc.sub("Environment", background_mode="2", sky=SR(sky), ambient_light_source="2", ambient_light_color=col(0.18,0.22,0.28), ambient_light_energy="0.22",
            tonemap_mode="2", tonemap_exposure="1.25", ssao_enabled="true", glow_enabled="true", glow_intensity="1.0", glow_bloom="0.08", glow_hdr_threshold="0.9", volumetric_fog_enabled="true", volumetric_fog_density="0.022",
-           volumetric_fog_albedo=col(0.7,0.75,0.8), volumetric_fog_length="45.0", adjustment_enabled="true", adjustment_contrast="1.15", adjustment_saturation="0.6")
+           volumetric_fog_albedo=col(0.7,0.75,0.8), volumetric_fog_length="45.0", adjustment_enabled="true", adjustment_contrast="1.15", adjustment_saturation="1.12")
 navmesh=sc.sub("NavigationMesh", geometry_parsed_geometry_type="1", geometry_source_geometry_mode="1", geometry_source_group_name='&"chapter1_nav"', agent_height="2.0", agent_radius="0.5", agent_max_climb="0.25", filter_baking_aabb="AABB(0, -10, -100, 90, 6, 66)")
 
 sc.node("Chapter1","Node3D",script=ER(S_CHAPTER))
@@ -105,10 +105,43 @@ def barrel(name,parent,x,y,z):
     prop(name,parent,"barrel",(x,y,z),random.uniform(0,360),collide=("cyl",0.32,0.9,(0,0.45,0)))
 def crate(name,parent,x,y,z,size,yaw=0):
     prop(name,parent,"crate",(x,y+size/2,z),yaw,(size,size,size),WOOD,("box",(size,size,size),(0,0,0)))
+# Every area has its own color, so you can feel where you are (and find your
+# way back): x1, x2, z1, z2, the color of its lights, the color of its painted stripe.
+ROOM_COLORS=[
+ (-19,-10,-13,0,  (0.45,1.0,0.88),(0.25,0.75,0.65)),   # infirmary: hospital teal
+ (-10,-1,-16,0,   (1.0,0.72,0.38),None),               # office: old amber
+ (-1,2,-16,0,     (0.62,1.0,0.62),None),               # hall: sick green tubes
+ (2,10,-16,-6,    (1.0,0.55,0.28),None),               # the director: deep orange
+ (2,10,-6,0,      (0.42,0.75,1.0),None),               # break room: vending machine blue
+ (4,14,-45,-35,   (1.0,0.25,0.15),(0.62,0.09,0.06)),   # junction: red
+ (14,25.6,-47.2,-36.9,(1.0,0.68,0.22),(0.85,0.55,0.06)), # power room: yellow
+ (13.4,29.1,-56.1,-47.9,(0.40,0.60,1.0),(0.15,0.28,0.65)), # dorm: cold blue
+ (24.5,29.5,-65.9,-57.3,(1.0,0.60,0.30),(0.55,0.16,0.05)), # armory: rust orange
+ (16.4,24.6,-82.1,-73.9,(0.30,0.85,1.0),(0.06,0.45,0.55)), # pumps: water cyan
+ (4,14,-86.1,-75.9,(0.45,1.0,0.30),(0.28,0.42,0.08)),  # the cell: rotten green
+ (30,46,-77.1,-58.9,(1.0,0.42,0.25),(0.70,0.12,0.06)), # elevator room: warning red
+ (46,64,-67.1,-64.9,(0.55,1.0,0.40),(0.20,0.60,0.15)), # lab hall: green
+ (64,80,-74.1,-57.9,(0.35,1.0,0.48),(0.10,0.60,0.20)), # lab: glowing green
+ (65,79,-96.1,-74.1,(0.72,0.45,1.0),(0.35,0.16,0.55)), # archive: dusty violet
+ (43,65,-56,-35,  (0.45,0.85,1.0),(0.12,0.42,0.60)),   # observation wing: glass blue
+ (64.3,80.1,-57.9,-36.9,(0.30,0.50,1.0),(0.10,0.20,0.65)), # comms: radio blue
+ (26.4,48.1,-100,-77.1,(1.0,0.62,0.20),(0.90,0.40,0.04)), # boilers: furnace orange
+ (48.9,61.1,-95.1,-77,(0.50,0.82,1.0),(0.45,0.65,0.75)), # morgue: ice
+ (7,31,-75.1,-45.4,(0.80,1.0,0.38),(0.50,0.45,0.06)),  # the tunnels: sour yellow-green
+]
+def room_color(x,y,z):
+    if y>5 or -5<y<-0.5: return None
+    for x1,x2,z1,z2,lamp,band in ROOM_COLORS:
+        if x1<=x<=x2 and z1<=z<=z2 and (z1>=-16.1)==(y>-1): return lamp
+    return None
 def light(name,parent,pos,color=(0.8,1,0.88),energy=1.0,rng=7.0,flicker=None,pulse=False,shadow=True,fixture="auto"):
     """A light plus the thing it comes from: a caged bulb underground, a
     fluorescent tube indoors. Each gets its own glow material so it can
     flicker by itself."""
+    # Pale lamps take on their room's color (red alarms and the like keep their own).
+    if min(color)/max(color)>0.5:
+        tint=room_color(*pos)
+        if tint: color=tint; energy=round(energy*1.35,3)
     if fixture=="auto":
         x,y,z=pos
         fixture="bulb" if y<-0.5 else ("tube" if -10<=x<=10 and -16<=z<=0 and y>2 else None)
@@ -1485,7 +1518,7 @@ for n,c,s in [("BoilerSlot",(42.5,-7.475,-77.3),(1.8,3.05,1.0)),
 label("BoilerSign",U,(42.5,-5.6,-76.95),0,"BOILER ROOM\nDANGER - HIGH PRESSURE",size=0.003,font=32,color=(1,0.6,0.3))
 for k,(x,z) in enumerate([(42.5,-80),(37,-84.9),(32.9,-89),(29.25,-91)]):
     light(f"BoilerTube{k}","Lights",(x,-6.5,z),color=(0.9,0.85,0.7),energy=0.45,rng=4,flicker=[0.7,0.5,0.9,0.4][k],fixture="tube")
-light("BoilerGlow","Lights",(43,-6.0,-92),color=(1,0.45,0.2),energy=0.9,rng=9,flicker=0.3)
+light("BoilerGlow","Lights",(43,-6.0,-92),color=(1,0.6,0.22),energy=0.9,rng=9,flicker=0.3)
 pipe("BoilerPipeH1",(43.25,-6.7,-77.8),(43.25,-6.7,-84.2)); pipe("BoilerPipeH2",(32.2,-6.7,-84.15),(43.2,-6.7,-84.15),0.12,RUST)
 pipe("GaugePipe",(33.65,-6.75,-86),(33.65,-6.75,-91.8),0.06,BLACK)
 for k,(x,z,w,d) in enumerate([(42.5,-82,1.2,1.8),(35,-84.9,1.8,1.2),(32.9,-91,1.2,1.4),(44,-89,2,1.6)]):
@@ -1690,12 +1723,12 @@ item("medkit",(26.8,-8.85,-46.4)); item("battery",(27.1,-8.85,-46.7)); item("fla
 # ============================================================ STAINS (blood, rust, grime: Decals on walls and floors)
 TEXD=lambda k: ER(sc.ext("Texture2D",f"res://assets/textures/decals/{k}.png"))
 random.seed(1999); STAINS=[0]
-def decal(tex,pos,w,h,side,spin=0):
+def decal(tex,pos,w,h,side,spin=0,tint=None):
     """side: "floor", or the way the wall faces: "+x" "-x" "+z" "-z"."""
     yaw,pitch=(spin,0) if side=="floor" else ({"+z":0,"+x":90,"-z":180,"-x":-90}[side],90)
     STAINS[0]+=1
     sc.node(f"Stain{STAINS[0]}","Decal","Stains",transform=xform(pos,yaw,pitch),size=v3(w,0.5,h),texture_albedo=TEXD(tex),
-            distance_fade_enabled="true",distance_fade_begin="18.0",distance_fade_length="6.0",upper_fade="0.05",lower_fade="0.05",cull_mask="1")
+            distance_fade_enabled="true",distance_fade_begin="18.0",distance_fade_length="6.0",upper_fade="0.05",lower_fade="0.05",cull_mask="1",**({"modulate":col(*tint)} if tint else {}))
 sc.node("Stains","Node3D",".")
 # walls that every long room gets: rust running down from the pipes, damp, cracks
 def dirty_wall(side,fixed,a,b,step=3.2):
@@ -1726,6 +1759,25 @@ for tex,pos,w,h,side,spin in [
     ("blood_splat_a",(56,-9,-66.2),1.4,1.4,"floor",50),("blood_drip",(61,-7.6,-67),1.4,1.9,"+z",0),("blood_splat_b",(74,-9,-70),2.0,2.0,"floor",120),
     ("blood_drip",(64,-7.6,-71.5),1.8,2.2,"+x",0)]:
     decal(tex,pos,w,h,side,spin)
+# A worn band of paint along the walls, in the room's color.
+def paint_band(side,fixed,a,b,tint):
+    n=max(1,round((b-a)/4.0)); step=(b-a)/n
+    for k in range(n):
+        t=a+step*(k+0.5)
+        decal("paint_stripe",(fixed,-8.15,t) if side[1]=="x" else (t,-8.15,fixed),step+0.02,0.34,side,tint=tint)
+for rooms,tint_at in [([(4,14,-44.5,-35.5)],(9,-40)),([(16.5,25.5,-47,-37)],(21,-42)),([(13.5,22.5,-56,-48),(23,29,-56,-48)],(18,-52)),
+                      ([(24.7,29.4,-65.8,-57.4)],(27,-60)),([(16.5,24.5,-82,-74)],(20,-78)),([(4,14,-86,-76)],(9,-81)),([(30,46,-77,-59)],(38,-68)),
+                      ([(47,64,-67,-65)],(55,-66)),([(64,80,-74,-58)],(72,-66)),([(65,79,-96,-84)],(72,-90)),([(46,50,-55,-51),(50,57,-41,-36)],(48,-53)),
+                      ([(64.5,71,-54,-45),(73,80,-44,-37)],(68,-50)),([(38,48,-97,-87),(26.5,32,-93.5,-88.5)],(43,-92)),([(49,61,-88,-80)],(55,-84)),
+                      ([(7,11,-75,-45.5),(11,31,-69,-67)],(9,-60))]:
+    band=next(c[5] for c in ROOM_COLORS if c[0]<=tint_at[0]<=c[1] and c[2]<=tint_at[1]<=c[3])
+    for x1,x2,z1,z2 in rooms:
+        paint_band("+x",x1,z1,z2,band); paint_band("-x",x2,z1,z2,band); paint_band("+z",z1,x1,x2,band); paint_band("-z",z2,x1,x2,band)
+# Colored lamps in the big rooms that only had one or two pale ones.
+for name,pos,rng in [("ColorCell",(6.5,-5.6,-84),7),("ColorElevator",(33,-5.5,-74),9),("ColorLab",(77,-5.6,-60.5),8),("ColorArchive",(71,-5.6,-91),9),
+                     ("ColorMorgue",(55,-6.7,-84),8),("ColorComms",(68,-6.7,-48),6),("ColorDorm",(15,-6.7,-54),5),("ColorPump",(18,-5.7,-80),6)]:
+    light(name,"Lights",pos,energy=0.55,rng=rng,flicker=0.35,shadow=False)
+
 # steel ribs along the tunnels, so they feel like real tunnels
 for k,z in enumerate([-47.6,-51.4,-57.2,-65.2,-69.8,-73.9]):
     for x in (7.06,10.94): mi(f"RibT{k}_{'L' if x<9 else 'R'}",U,(x,-7.65,z),mesh("BoxMesh",size=v3(0.12,2.7,0.16)),METAL,shadow=False)

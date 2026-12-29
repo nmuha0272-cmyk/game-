@@ -266,11 +266,13 @@ namespace Deepwell
             const int Cells = 8;
             foreach (var s in data.stains)
             {
-                if (!materials.TryGetValue(s.tex, out var mat))
+                var tint = SZLevelData.C(s.color);  // (painted stripes are in their room's color)
+                var key = s.tex + ColorUtility.ToHtmlStringRGB(tint);
+                if (!materials.TryGetValue(key, out var mat))
                 {
                     var tex = Resources.Load<Texture2D>("Textures/Stains/" + s.tex);
                     if (tex == null) continue;
-                    materials[s.tex] = mat = new Material(shader) { mainTexture = tex };
+                    materials[key] = mat = new Material(shader) { mainTexture = tex, color = tint };
                     mat.SetFloat("_Glossiness", s.tex.StartsWith("blood") ? 0.65f : 0.1f);  // wet blood
                 }
                 Vector3 at = SZLevelData.V(s.p);
