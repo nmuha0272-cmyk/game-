@@ -9,3 +9,4 @@
 - Made with Godot Engine.
 
 - Eli's voice: made with ElevenLabs (voice "Jeremy")
+- Part of the Creep's roar: "Monster Roar 02" by freesound_community (Pixabay)
