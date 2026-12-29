@@ -245,7 +245,7 @@ func _show_figure() -> void:
 	forward.y = 0.0
 	forward = forward.normalized().rotated(Vector3.UP, deg_to_rad(randf_range(-35.0, 35.0)))
 	var from := cam.global_position
-	var to := from + forward * randf_range(11.0, 16.0)
+	var to := from + forward * randf_range(8.0, 13.0)
 	var space := _player.get_world_3d().direct_space_state
 	var ray := PhysicsRayQueryParameters3D.create(from, to, 1, [_player.get_rid()])
 	if not space.intersect_ray(ray).is_empty():
