@@ -61,6 +61,7 @@ func _ready() -> void:
 	GameState.game_started.connect(_on_game_started)
 	GameState.restart_requested.connect(_restart_level)
 	GameState.chapter_completed.connect(_on_chapter_completed)
+	GameState.demo_ended.connect(_on_demo_ended)
 	GameState.next_chapter_requested.connect(_on_next_chapter)
 	GameState.load_requested.connect(_load_saved_level)
 	$Menus/PauseMenu.save_requested.connect(_quick_save)
@@ -518,6 +519,18 @@ func _load_saved_level(path: String) -> void:
 			player.downed._teleport.rpc_id(player.get_multiplayer_authority(), at)
 	GameState.pending_positions = {}
 	GameState.server_announce("Game loaded.")
+
+
+## The demo ends after the elevator falls: "Thanks for playing", then back to the menu.
+func _on_demo_ended() -> void:
+	GameState.menu_open = true  # no pause menu or walking behind the end screen
+	var end := DemoEnd.new()
+	add_child(end)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	end.menu_requested.connect(func() -> void:
+		end.queue_free()
+		NetworkManager.leave_game()
+		_return_to_menu(""))
 
 
 ## The chapter ended: everyone goes back to the lobby (Chapter 2 comes later).

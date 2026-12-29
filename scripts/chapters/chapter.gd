@@ -13,6 +13,10 @@ const CHAPTER2_STORY := preload("res://scripts/chapters/chapter2_narrative.gd")
 
 
 func _ready() -> void:
+	# Every player gets their own scares (heartbeat, knocks, shapes in the dark).
+	var dread := DreadDirector.new()
+	dread.name = "DreadDirector"
+	add_child(dread)
 	# Only the host knows which checkpoint we restarted from, so it decides.
 	if not multiplayer.is_server():
 		return

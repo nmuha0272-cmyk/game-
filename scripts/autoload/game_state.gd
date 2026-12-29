@@ -40,6 +40,9 @@ var voice_mode: String = "normal"
 var pulse_active: bool = false
 
 signal chapter_completed(text: String)
+## The demo build stops after Chapter 1's elevator fall (a "Thanks for playing" screen).
+signal demo_ended
+const DEMO_BUILD := true
 ## The next chapter starts (path of its level scene).
 signal next_chapter_requested(path: String)
 
@@ -377,6 +380,16 @@ func _next_chapter(path: String) -> void:
 	checkpoint_inventories = {}
 	level_progress = {}
 	next_chapter_requested.emit(path)
+
+
+func server_demo_end() -> void:
+	if multiplayer.is_server():
+		_demo_end.rpc()
+
+
+@rpc("authority", "call_local", "reliable")
+func _demo_end() -> void:
+	demo_ended.emit()
 
 
 func server_complete_chapter(text: String) -> void:
