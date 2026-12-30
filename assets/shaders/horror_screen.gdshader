@@ -7,7 +7,7 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform float strength : hint_range(0.0, 1.0) = 1.0;
 uniform float vignette = 0.55;
 uniform float grain = 0.035;
-uniform float fringe = 0.0008;
+uniform float fringe = 0.0003;
 // Extra darkness and redness when hurt (set from the HUD when downed).
 uniform float hurt : hint_range(0.0, 1.0) = 0.0;
 
@@ -27,9 +27,17 @@ void fragment() {
 	col.g = texture(screen_tex, uv).g;
 	col.b = texture(screen_tex, uv - shift).b;
 
-	// Vignette.
-	float v = smoothstep(0.85, 0.2, dist * (1.0 + vignette * strength));
-	col *= mix(1.0, v, strength);
+	// Bright lamps bleed a little warm light into the dark around them, like on film.
+	vec3 soft = textureLod(screen_tex, uv, 4.0).rgb;
+	col += max(soft - 0.35, 0.0) * vec3(0.30, 0.16, 0.09) * strength;
+
+	// Vignette: the corners get darker, but you can always see what's there.
+	float v = smoothstep(0.28, 0.80, dist);
+	col *= 1.0 - v * clamp(vignette * 1.1, 0.0, 0.8) * strength;
+
+	// Shadows lean a little blue-green, lights a little warm.
+	float light = clamp(dot(col, vec3(0.3, 0.6, 0.1)), 0.0, 1.0);
+	col *= mix(vec3(1.0), mix(vec3(0.93, 1.02, 1.05), vec3(1.04, 1.0, 0.94), smoothstep(0.05, 0.5, light)), strength);
 
 	// Grain that changes every frame.
 	float n = rand(uv * vec2(1920.0, 1080.0) + fract(TIME * 7.13)) - 0.5;

@@ -297,6 +297,10 @@ while len(tufts)<750:
     x=random.uniform(-22,22); z=random.uniform(22.4,49.5)
     if 35.8<z<42.2 or (abs(x)<2.7 and z<37): continue
     tufts.append((x,z,random.uniform(0.6,1.4),random.uniform(0,math.tau)))
+while len(tufts)<1350:
+    x=random.uniform(-14.6,14.6); z=random.uniform(0.9,21.6)
+    if abs(x)<1.5+random.random()*0.5 or (8<x<12 and 10<z<14): continue
+    tufts.append((x,z,random.uniform(0.35,1.1),random.uniform(0,math.tau)))
 sc.node("Forest","Node3D",E,script=ER(SC("res://scripts/environment/pine_forest.gd")),places=floats(trees),solid_places=floats(near),grass=floats(tufts))
 sc.node("OldCar","StaticBody3D",E,transform=xform((14.2,0,31.2),62,0,1.5),script=ER(SC("res://scripts/environment/old_car.gd")))
 # A lamp on a bent arm over the gate, so you can read the sign.
@@ -415,6 +419,9 @@ BX("WestWall",St,-10.15,-9.85,0,H,-16,0,WALL); BX("EastWall",St,9.85,10.15,0,H,-
 BX("HallWestA",St,-1.15,-0.85,0,H,-16,-4,WALL); BX("HallWestB",St,-1.15,-0.85,0,H,-2.5,0,WALL)
 BX("HallEastA",St,1.85,2.15,0,H,-16,-11,WALL); BX("HallEastB",St,1.85,2.15,0,H,-9,-3,WALL); BX("HallEastC",St,1.85,2.15,0,H,-1.5,0,WALL)
 BX("DirectorWall",St,2,10,0,H,-6.3,-6.0,WALL)
+# The walls go on above the two open doorways.
+BX("LintelOffice",St,-1.15,-0.85,2.25,H,-4,-2.5,WALL); BX("LintelBreak",St,1.85,2.15,2.25,H,-3,-1.5,WALL)
+sc.node("Clutter","Node3D",St,script=ER(SC("res://scripts/environment/station_clutter.gd")))
 # The roof has fallen in over the west office (HOLE): it's built in four pieces round the gap.
 HOLE=(-5.5,-3.0,-8.5,-6.5)  # x1, x2, z1, z2
 BX("RoofN",St,-10.3,10.3,H,H+0.3,-16.3,HOLE[2],CONC); BX("RoofS",St,-10.3,10.3,H,H+0.3,HOLE[3],0.3,CONC)
@@ -1161,7 +1168,7 @@ for k,z in enumerate([-10.8,-7.0,-3.2]):
     BX(f"InfMattress{k}",St,-12.35,-10.65,0.6,0.7,z-0.45,z+0.45,PAPER,collide=False)
     for j,(dx,dz) in enumerate([(-0.85,-0.45),(0.85,-0.45),(-0.85,0.45),(0.85,0.45)]):
         BX(f"InfBedLeg{k}_{j}",St,-11.5+dx-0.03,-11.5+dx+0.03,0,0.45,z+dz-0.03,z+dz+0.03,METAL,collide=False)
-    mi(f"Curtain{k}",St,(-13.2,1.2,z),mesh("BoxMesh",size=v3(0.02,2.0,1.6)),SR(sc.sub("StandardMaterial3D", albedo_color=col(0.55,0.62,0.55,0.8), transparency="1", cull_mode="2")),shadow=False)
+    # (the curtains hang in station_clutter.gd)
     sc.node(f"BedTag{k}","Label3D","Puzzles",node_paths=["source"],transform=xform((-10.58,0.9,z),90),pixel_size="0.003",text=S(""),font_size="36",
             modulate=col(0.25,0.2,0.15),outline_size="0",script=ER(S_CODE),source=NP("../MedKeypad"),digit=str(k),template=S(f"BED {k+1}\nTAG: %s"))
 # the medicine cabinet (hollow, with a door that slides open)
