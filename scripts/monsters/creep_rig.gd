@@ -26,6 +26,7 @@ var _skeleton: Skeleton3D
 var _state := -1
 var _was_asleep := false
 var _waking := 0.0
+var eating := false  ## asleep = busy eating somebody (creep_victim.gd)
 var _frozen := 0.0  # how long it has stood still while stalking
 var pose: CreepPose  # bends it on top of the animations
 
@@ -48,7 +49,7 @@ func _ready() -> void:
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = _skin()
 		mesh.extra_cull_margin = 3.0  # it moves far outside its resting shape
-	for clip in ["Walk1", "Walk2", "Crouch", "Idle1", "Idle2", "Sniff", "Sleep_loop", "Punch"]:
+	for clip in ["Walk1", "Walk2", "Crouch", "Idle1", "Idle2", "Sniff", "Sleep_loop", "Eating", "Punch"]:
 		_player.get_animation(_name_of(clip)).loop_mode = Animation.LOOP_LINEAR
 	play("Idle1")
 
@@ -102,7 +103,7 @@ func show_state(state: int, speed: float, delta: float) -> void:
 		if _state == Monster.State.DORMANT and _was_asleep:
 			_waking = 1.5
 		_state = state
-		_was_asleep = state == Monster.State.DORMANT
+		_was_asleep = state == Monster.State.DORMANT and not eating
 	var moving := speed > 0.3
 	# Caught stalking you: frozen on its hands and feet... then its head slowly
 	# tips over sideways, still staring.
@@ -119,7 +120,11 @@ func show_state(state: int, speed: float, delta: float) -> void:
 		return
 	match state:
 		Monster.State.DORMANT:
-			play("Sleep_loop")
+			if eating:
+				_was_asleep = false
+				play("Eating", 1.0, 0.6)
+			else:
+				play("Sleep_loop")
 		Monster.State.PATROL, Monster.State.DISTRACTED:
 			if moving:
 				play("Walk1", clampf(speed / WALK_PACE, 0.4, 2.0))

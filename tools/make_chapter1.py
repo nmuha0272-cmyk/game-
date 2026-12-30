@@ -892,10 +892,15 @@ sc.node("Intro","Node","Cutscenes",script=ER(S_CUT),play_on_start="true",shots=s
     ((7,2.2,15),(-5,3.4,-9),(3,2.8,9),(-5,3.4,-9),4.0,"2015. Eight people are missing. Four are going in."),
     ((0.5,1.7,30),(0,1.4,22),(0.2,1.65,26),(0,1.3,22),2.5,"CHAPTER 1  -  THE SURFACE")))
 if LONG_MAN_ON:
+  # He's eating Owen Pratt (the fifth name on the missing poster) when you find him.
+  sc.node("Victim","Node3D","Monsters",node_paths=["monster"],transform=xform((9.25,-9,-80.5)),script=ER(SC("res://scripts/monsters/creep_victim.gd")),monster=NP("../LongMan"))
   sc.node("Reveal","Node","Cutscenes",script=ER(S_CUT),shots=shots(
-    ((9.4,-7.7,-73.2),(9,-6.9,-82),(9.15,-7.6,-75.2),(9,-6.7,-82),1.8,"SUBJECT 7"),
-    ((9.3,-6.9,-78.9),(9,-6.8,-81.4),(9.08,-6.85,-79.5),(9,-6.75,-81.4),1.6,"")))
-  stinger("ChaseTrigger",(9,-7.5,-67),(4,3,4),msg="RUN!",script=S_CHASE,np=["monster","cutscene"],monster=NP("../../Monsters/LongMan"),cutscene=NP("../../Cutscenes/Reveal"))
+    ((9.5,-7.5,-71.6),(9.1,-8.1,-81),(9.25,-7.75,-75.4),(9.1,-8.3,-81),2.6,""),
+    ((11.3,-8.35,-79.3),(9.1,-8.45,-80.9),(10.75,-8.4,-79.35),(9.1,-8.4,-80.9),1.9,""),
+    ((9.5,-8.0,-78.2),(9.05,-8.0,-81.2),(9.25,-7.7,-78.7),(9,-6.85,-81.6),2.2,"SUBJECT 7")))
+  area("HearHimEat","Triggers",(9,-7.5,-54.5),(4,3,2),S_SCARE,message=S("Wet sounds from the end of the tunnel. Something down there is chewing."))
+  inst("lpersonal","OwenWallet","Lore",(10.6,-8.96,-79.2),20,entry=ER(LORE("personal_owen_pratt")))
+  stinger("ChaseTrigger",(9,-7.5,-67),(4,3,4),msg="RUN!",script=S_CHASE,rise_after="4.4",np=["monster","cutscene"],monster=NP("../../Monsters/LongMan"),cutscene=NP("../../Cutscenes/Reveal"))
 
 # ============================================================ ROOM 5: ELEVATOR ROOM
 sc.node("RoomLights","Node3D","Puzzles",script=ER(S_LIGHTS))
