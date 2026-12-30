@@ -20,3 +20,6 @@
 - Filing cabinets (repainted) and four bloody handprint pictures (darkened): makers not known yet
 - Broken old desk (painted by us) and old writing desk: makers not known yet
 - Nora's model "Mégane" (made with Reallusion Character Creator; painted by us from its helper pictures): maker not known yet
+- Audio story (Ethan and Nolan): metal gate by silentstrikez (Freesound 389646), plus a metal chain,
+  a squeaky door, hallway footsteps and a machine gun. All free to use (checked by Deep Static Games);
+  makers of the last four not written down yet
