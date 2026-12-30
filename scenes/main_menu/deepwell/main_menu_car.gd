@@ -295,6 +295,7 @@ var _driver_face: Array[MeshInstance3D] = []
 var _hands: Node3D
 var _duffel: Node3D
 var _sign: Node3D
+var _sign_at := Vector3.ZERO  # beside the road, as if it were straight
 var _hover_light: SpotLight3D
 ## Gear in the trunk: character id -> Array of {"node": Node3D, "home": Vector3, "rot": Vector3}.
 var _gear := {}
@@ -341,6 +342,11 @@ func _input(event: InputEvent) -> void:
 		_using_pad = false
 
 
+func _place_sign() -> void:
+	var here := ForestRoad.on_road(_sign_at) if _forest else Transform3D(Basis(), _sign_at)
+	_sign.transform = here.rotated_local(Vector3.UP, deg_to_rad(160.0))
+
+
 func _process(delta: float) -> void:
 	_time += delta
 
@@ -356,7 +362,8 @@ func _process(delta: float) -> void:
 	for flat in _flat_ground:
 		flat.visible = not _forest.visible
 	if _sign and _sign.visible:
-		_sign.position.z += _speed * delta
+		_sign_at.z += _speed * delta
+		_place_sign()
 
 	for car: Node3D in [_hero_car, _placeholder_car]:
 		if car.visible and car.has_node("RealCar"):
@@ -811,7 +818,8 @@ func _enter_scene(scene: String) -> void:
 func _start_beat(beat: String) -> void:
 	match beat:
 		"sign":
-			_sign.position = Vector3(4.6, 0.0, -78.0)
+			_sign_at = Vector3(5.3, 0.0, -78.0)
+			_place_sign()
 			_sign.show()
 		"turn":
 			_fade.show()
@@ -1837,18 +1845,19 @@ func _build_road_and_forest() -> void:
 
 	var paint := _mat(Color(0.75, 0.68, 0.4), 0.6)
 	var edge := _mat(Color(0.55, 0.55, 0.52), 0.6)
+	var straight: Array[Node3D] = [ground, road]  # what the forest road (it bends) comes instead of
 	for i in int(ROAD_LENGTH / 6.0):
 		var dash := _box(self, Vector3(0.12, 0.02, 2.4), Vector3(-0.9 + 1.8, 0.01, 25.0 - i * 6.0), paint)
 		_scrollers.append(dash)
+		straight.append(dash)
 	for x in [-2.8, 4.6]:
-		_box(self, Vector3(0.1, 0.02, 260.0), Vector3(x, 0.01, -100), edge)
+		straight.append(_box(self, Vector3(0.1, 0.02, 260.0), Vector3(x, 0.01, -100), edge))
 
 	# Trees on both sides of the road.
 	if LeafyTrees.ready_to_use():
 		_forest = ForestRoad.new()
 		add_child(_forest)
 		_trees.append(_forest)
-		_flat_ground = [ground, road]
 	var trunk_mat := _mat(Color(0.05, 0.035, 0.025))
 	var needle_mat := _mat(Color(0.02, 0.05, 0.03))
 	for i in (0 if _forest else 70):
@@ -1885,6 +1894,9 @@ func _build_road_and_forest() -> void:
 	for i in 12:
 		var post := _box(self, Vector3(0.08, 0.9, 0.08), Vector3(5.1, 0.45, 25.0 - i * 14.0), post_mat)
 		_scrollers.append(post)
+		straight.append(post)
+	if _forest:
+		_flat_ground = straight
 
 
 ## The Blackwater Weather Station: fence and gate on the road, the 1960s

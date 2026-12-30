@@ -30,6 +30,11 @@ static func ready_to_use() -> bool:
 	return true
 
 
+static func bark() -> Material:
+	ready_to_use()
+	return _bark
+
+
 ## wide: big old trees whose branches reach out over the road.
 static func trees(kinds: int, wide := false) -> Array[Mesh]:
 	var out: Array[Mesh] = []
