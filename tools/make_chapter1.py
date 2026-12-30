@@ -436,6 +436,10 @@ def desk(name,x1,x2,z1,z2):
     if w>=d: yaw,scale=0,(w,1,d/0.6)
     else: yaw,scale=90,(d,1,w/0.6)
     prop(name,St,"desk",((x1+x2)/2,0,(z1+z2)/2),yaw,scale,WOOD,("box",(scale[0]*1.0,0.9,0.6*scale[2]),(0,0.45,0)))
+    if name in ("EngineerDesk","FileDesk","RecordsDesk","InfDesk"):  # a downloaded broken desk (without it: our own, above)
+        root=next(n for n in reversed(sc.nodes) if n[0]==name)
+        root[6].update(script=ER(sc.ext("Script","res://scripts/environment/model_prop.gd")),turn="180.0",
+                       model=S("res://assets/models/desk/"+("desk" if name in ("EngineerDesk","RecordsDesk") else "desk_mirrored")+".glb"))
 def chair(name,x,z,yaw,tipped=False):
     prop(name,St,"chair",(x,0.27 if tipped else 0,z),yaw,roll=80 if tipped else 0)
 BX("OfficeFloor",St,-10,10,0,0.02,-16,0,LINO,collide=False)
@@ -1184,7 +1188,7 @@ gate("MedGate","Puzzles",["../MedKeypad"],["../MedDoor"],msg="The medicine cabin
 label("MedLabel",St,(-17.36,2.05,-10.9),90,"MEDICINE - LOCKED\n(code: the bed tags, 1-2-3)",size=0.0028,font=32,color=(0.75,0.2,0.15))
 item("gas_mask",(-17.65,1.05,-11.1)); item("gas_mask",(-17.65,1.05,-10.6)); item("medkit",(-17.65,0.1,-10.9))
 inst("lfile","InfirmaryLog","Lore",(-14.5,0.9,-2.6),0,entry=ER(LORE("file_infirmary_log")))
-BX("InfDesk",St,-15.4,-13.6,0,0.9,-2.9,-2.2,WOOD)
+desk("InfDesk",-15.3,-13.7,-2.98,-2.18)
 light("InfLight","Lights",(-14,3.0,-7),color=(0.85,0.95,1),energy=0.6,rng=8,flicker=0.5,fixture="tube")
 stinger("InfSting",(-14,1.5,-7),(7,3,9),msg="It smells like old medicine. One of the curtains is moving... no wind in here.")
 # --- the airlock (x 47..50 in the Lab Wing corridor)
@@ -1204,6 +1208,7 @@ sc.node("GasCloud","FogVolume","Lights",transform=xform((57.5,-7.65,-66)),size=v
 area("LabGas","Triggers",(57.5,-7.65,-66),(11,2.7,2),S_GAS,np=["cleared_by","cloud"],cleared_by=NP("../../Puzzles/FanGate"),cloud=NP("../../Lights/GasCloud"),seconds_until_downed="3.5")
 inst("lever","FanLever","Puzzles",(63.6,-7.7,-65.05),180,one_way="true",prompt_text=S("Pull the ventilation lever"))
 gate("FanGate","Puzzles",["../FanLever"],["../ComputerDoor"],msg="The fans roar to life. The gas clears out of the corridor... and halfway down it, a door unlocks.")
+sc.node("Clutter","Node3D",U,script=ER(SC("res://scripts/environment/underground_clutter.gd")))
 # --- the computer room (optional): its door opens when the fans come on. Everything in it
 # is dead until someone walks in (computer_room.gd).
 for n,c,sz in [("ComputerDoorSlot",(57,-7.475,-64.2),(2,3.05,1.7)),("ComputerRoom",(57,-7.425,-57),(6.8,3.15,13))]:

@@ -1,140 +1,96 @@
 #!/usr/bin/env python3
-"""Turns "Old Study Table Setup" by MAIESHA RAHMAN (CC-BY-4.0) into the game's desk.
+"""Paints the downloaded broken desk (it comes without pictures) and saves it for the game.
 
-    BLENDER_PYTHON tools/convert_desk.py FOLDER OUT_PREVIEW.png
+    BLENDER_PYTHON tools/convert_desk.py Old_Desk.fbx [PREVIEW.png]
 
-FOLDER holds scene.gltf, scene.bin and in/<part><B|M|N|E>.webp (colour, metal/rough,
-normal, glow). Changes from the original: smaller pictures, real book covers swapped
-for plain cloth ones, the drink logo taken off the cans. Writes assets/models/study/.
-"""
-import json, math, os, sys
-import bpy, numpy as np
+The shapes stay the same, only a little bigger, so things on top still sit at 0.9 m. Dark
+veneer with chipped edges, cup rings, dirt in the corners and rusty handles. Writes
+desk.glb and desk_mirrored.glb to assets/models/desk/ (private: we don't know the license)."""
+import os, sys
+import bpy
 from mathutils import Matrix, Vector
 
-SRC, PREVIEW = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "")
-OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "assets", "models", "study"))
-os.makedirs(OUT, exist_ok=True)
-# material number in the gltf: (our name, pictures, size, plain colour when there's no picture)
-PARTS = {0: ("table", "tab", 1024, None), 1: ("lamp", "lamp", 1024, None), 2: ("clock", "clk", 1024, None),
-         3: ("tv_front", "tva", 1024, None), 4: ("tv_trim", "tvt", 512, (0.05, 0.045, 0.04)),
-         5: ("tv_back", "tvb", 1024, None), 6: ("tv_sides", "tvc", 1024, None), 7: ("tv_screen", "scr", 512, None),
-         8: ("can", "can", 512, None), 9: ("clipboard", "clip", 512, None), 10: ("books", "book", 1024, None),
-         11: ("chair", "chr", 1024, None)}
-
-
-def pixels(img):
-    a = np.empty(img.size[0] * img.size[1] * 4, np.float32); img.pixels.foreach_get(a)
-    return a.reshape(img.size[1], img.size[0], 4)
-
-
-def plain_books(a):
-    """Every cover (a block between the grey gaps) becomes one faded cloth colour with worn edges."""
-    h, w = a.shape[:2]
-    cols = [(0.0, 0.2075), (0.2075, 0.4135), (0.4135, 0.62), (0.62, 0.8265)]
-    cloth = [(.16, .05, .04), (.05, .09, .07), (.07, .08, .13), (.15, .10, .05), (.09, .06, .05), (.13, .12, .10), (.04, .05, .06)]
-    rng = np.random.default_rng(3); n = 0
-    pages = a[int(h * .005):int(h * .045), int(w * .23):int(w * .93)].copy()
-    out = a.copy(); out[:] = (.12, .10, .08, 1)
-    noise = rng.random((h, w)); fine = (noise + np.roll(noise, 1, 0) + np.roll(noise, 1, 1)) / 3
-    big = np.kron(rng.random((h // 32 + 1, w // 32 + 1)), np.ones((32, 32)))[:h, :w]
-    for _ in range(40): big = (big + np.roll(big, 1, 0) + np.roll(big, -1, 0) + np.roll(big, 1, 1) + np.roll(big, -1, 1)) / 5
-    for x0, x1 in cols:
-        for k in range(7):
-            y0, y1 = 1 - (k + 1) / 7.0, 1 - k / 7.0
-            sl = (slice(int(y0 * h), int(y1 * h)), slice(int(x0 * w), int(x1 * w)))
-            c = np.array(cloth[(n * 3 + k) % len(cloth)]) * rng.uniform(.8, 1.3); n += 1
-            shade = (.75 + .35 * fine[sl] + .9 * (big[sl] - .5))[..., None]
-            out[sl][..., :3] = np.clip(c * shade * 1.6, 0, 1)
-            ww = sl[1].stop - sl[1].start; mid = sl[1].start + ww // 2
-            for s in (-1, 1):  # two gold lines on the spine
-                for at in (.2, .8):
-                    y = sl[0].start + int((sl[0].stop - sl[0].start) * at)
-                    out[y:y + max(h // 340, 2), mid - ww // 22:mid + ww // 22, :3] = (.42, .33, .16)
-    out[int(h * .005):int(h * .045), int(w * .23):int(w * .93)] = pages * (.8, .72, .58, 1)
-    return out
-
-
-def no_logo(a):
-    red = a[..., 0] > a[..., 1] + .06
-    for _ in range(3): red = red | np.roll(red, 1, 0) | np.roll(red, -1, 0) | np.roll(red, 1, 1) | np.roll(red, -1, 1)
-    a[red, :3] = np.median(a[~red][:, :3], 0)
-    return a
-
-
-def picture(key, kind, size, colour_data):
-    path = os.path.join(SRC, "in", key + kind + ".webp")
-    if not os.path.exists(path): return None
-    img = bpy.data.images.load(path)
-    a = pixels(img)
-    if key + kind == "bookB": a = plain_books(a)
-    if key + kind == "canB": a = no_logo(a)
-    if key != "clk" or kind != "B": a[..., 3] = 1
-    new = bpy.data.images.new(key + kind, img.size[0], img.size[1], alpha=False)
-    new.colorspace_settings.name = "sRGB" if colour_data else "Non-Color"
-    new.pixels.foreach_set(a.ravel()); new.scale(size, size); new.pack()
-    return new
-
-
+OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "assets", "models", "desk")); os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
-g = json.load(open(os.path.join(SRC, "scene.gltf")))
-for key in ("images", "textures", "samplers"): g.pop(key, None)
-g["materials"] = [{"name": "m%d" % k} for k in range(12)]
-g.pop("extensionsUsed", None)
-tmp = os.path.join(SRC, "bare.gltf"); json.dump(g, open(tmp, "w"))
-bpy.ops.import_scene.gltf(filepath=tmp)
-for k, (name, key, size, colour) in PARTS.items():
-    mat = next(m for m in bpy.data.materials if m.name == "m%d" % k); mat.name = "study_" + name
-    mat.use_nodes = True; nt = mat.node_tree; b = nt.nodes["Principled BSDF"]
-
-    def tex(kind, srgb):
-        img = picture(key, kind, size, srgb)
-        if img is None: return None
-        t = nt.nodes.new("ShaderNodeTexImage"); t.image = img; return t
-    t = tex("B", True)
-    if t: nt.links.new(t.outputs[0], b.inputs["Base Color"])
-    else: b.inputs["Base Color"].default_value = (*colour, 1)
-    t = tex("M", False)
-    if t:
-        sep = nt.nodes.new("ShaderNodeSeparateColor"); nt.links.new(t.outputs[0], sep.inputs[0])
-        nt.links.new(sep.outputs[1], b.inputs["Roughness"]); nt.links.new(sep.outputs[2], b.inputs["Metallic"])
-    else: b.inputs["Roughness"].default_value = .55
-    t = tex("N", False)
-    if t:
-        nm = nt.nodes.new("ShaderNodeNormalMap"); nt.links.new(t.outputs[0], nm.inputs["Color"]); nt.links.new(nm.outputs[0], b.inputs["Normal"])
-# the clock's glass would hide its face (its see-through part is lost in a small JPEG): take it off
-import bmesh
-for o in bpy.data.objects:
-    if o.type == "MESH" and o.data.materials[0].name == "study_clock":
-        bm = bmesh.new(); bm.from_mesh(o.data); uv = bm.loops.layers.uv[0]
-        glass = [f for f in bm.faces if (sum((l[uv].uv for l in f.loops), Vector((0, 0))) / len(f.loops) - Vector((.156, .158))).length < .155]
-        print("GLASS", len(glass)); bmesh.ops.delete(bm, geom=glass, context="FACES"); bm.to_mesh(o.data)
-# flatten: one object per thing, real world size (the seat of the chair at 45 cm)
-things = {}
+sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 10; sc.render.bake.margin = 8
+bpy.ops.import_scene.fbx(filepath=sys.argv[1]); bpy.context.view_layer.update()
+groups = {"wood": [], "metal": [], "glass": []}
 for o in [o for o in bpy.data.objects if o.type == "MESH"]:
-    n = o.data.materials[0].name.replace("study_", ""); n = "tv" if n.startswith("tv_") else n
-    things.setdefault(n, []).append(o)
-for n, obs in things.items():
-    for o in obs:
-        m = o.matrix_world.copy(); o.parent = None; o.matrix_world = Matrix.Scale(0.01, 4) @ m  # centimetres to meters
-for o in [o for o in bpy.data.objects if o.type != "MESH"]: bpy.data.objects.remove(o)
-def box(obs):
-    p = [o.matrix_world @ Vector(c) for o in obs for c in o.bound_box]
-    return Vector([min(q[i] for q in p) for i in range(3)]), Vector([max(q[i] for q in p) for i in range(3)])
-for n, obs in things.items(): a, b_ = box(obs); print("SIZE", n, len(obs), [round(v, 3) for v in a], [round(v, 3) for v in b_])
-for n, obs in things.items():
+    M = o.matrix_world.copy(); o.parent = None; o.data = o.data.copy(); o.data.transform(M); o.matrix_world = Matrix()
+    if M.determinant() < 0: o.data.flip_normals()
+    glassy = len(o.data.materials) == 1 and "Glass" in o.data.materials[0].name
+    groups["glass" if glassy or o.name == "glass_001_mesh" else "metal" if o.name.startswith(("handle", "latch")) else "wood"].append(o)
+P = [v.co for g in groups.values() for o in g for v in o.data.vertices]
+lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)])
+fit = Matrix.Diagonal((1.6 / (hi.x - lo.x), .8 / (hi.y - lo.y), .9 / hi.z, 1)) @ Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, 0))
+ob = {}
+for k, g in groups.items():
     bpy.ops.object.select_all(action="DESELECT")
-    for o in obs: o.select_set(True)
-    bpy.context.view_layer.objects.active = obs[0]
-    if len(obs) > 1: bpy.ops.object.join()
-    bpy.context.view_layer.objects.active.name = n
-    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "study_desk.glb"), export_image_format="JPEG", export_jpeg_quality=88)
-if PREVIEW:
-    a, b_ = box([o for o in bpy.data.objects if o.type == "MESH"]); mid = (a + b_) / 2; size = (b_ - a).length
-    s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.samples = 16; s.render.resolution_x = 1400; s.render.resolution_y = 900
-    w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.7, .7, .75, 1)
-    l = bpy.data.lights.new("s", "SUN"); l.energy = 3; o = bpy.data.objects.new("s", l); o.rotation_euler = (.6, .2, .4); s.collection.objects.link(o)
-    c = bpy.data.cameras.new("c"); c.lens = 45; o = bpy.data.objects.new("c", c); s.collection.objects.link(o); s.camera = o
-    for k, d in enumerate([Vector((.5, -1, .55)), Vector((-.5, 1, .55))]):
-        o.location = mid + d.normalized() * size * 1.35; o.rotation_euler = (mid - o.location).to_track_quat("-Z", "Y").to_euler()
-        s.render.filepath = PREVIEW.replace(".png", "%d.png" % k); bpy.ops.render.render(write_still=True)
+    for o in g: o.select_set(True)
+    bpy.context.view_layer.objects.active = g[0]; bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = k; o.data.transform(fit); o.data.materials.clear(); ob[k] = o; print(k, len(o.data.vertices))
+w = ob["wood"]; bpy.ops.object.select_all(action="DESELECT"); w.select_set(True); bpy.context.view_layer.objects.active = w
+bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.004); bpy.ops.object.mode_set(mode="OBJECT")
+
+m = bpy.data.materials.new("Veneer"); m.use_nodes = True; t = m.node_tree; N, L = t.nodes, t.links; N.clear(); w.data.materials.append(m)
+def new(kind, **v):
+    n = N.new(kind)
+    for k, x in v.items(): setattr(n, k, x)
+    return n
+def mix(a, b, f):
+    n = new("ShaderNodeMix", data_type="RGBA")
+    if isinstance(f, float): n.inputs[0].default_value = f
+    else: L.new(f, n.inputs[0])
+    for s, x in ((6, a), (7, b)):
+        if isinstance(x, tuple): n.inputs[s].default_value = (*x, 1)
+        else: L.new(x, n.inputs[s])
+    return n.outputs[2]
+def ramp(x, a, b):
+    n = new("ShaderNodeMapRange", interpolation_type="SMOOTHSTEP"); L.new(x, n.inputs[0]); n.inputs[1].default_value = a; n.inputs[2].default_value = b; return n.outputs[0]
+def math(op, a, b=0.0):
+    n = new("ShaderNodeMath", operation=op)
+    for s, x in enumerate((a, b)):
+        if isinstance(x, (int, float)): n.inputs[s].default_value = x
+        else: L.new(x, n.inputs[s])
+    return n.outputs[0]
+where = new("ShaderNodeTexCoord")
+def noise(scale, stretch=(1, 1, 1), detail=8):
+    g = new("ShaderNodeMapping"); L.new(where.outputs["Object"], g.inputs[0]); g.inputs[3].default_value = stretch
+    n = new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = scale; n.inputs["Detail"].default_value = detail; n.inputs["Distortion"].default_value = .35; L.new(g.outputs[0], n.inputs["Vector"]); return n.outputs[0]
+def pick(a, b, f):  # one grain or the other, by which way the board faces
+    return math("ADD", math("MULTIPLY", a, math("SUBTRACT", 1.0, f)), math("MULTIPLY", b, f))
+geo = new("ShaderNodeNewGeometry"); bev = new("ShaderNodeBevel", samples=8); bev.inputs[0].default_value = .010
+dot = new("ShaderNodeVectorMath", operation="DOT_PRODUCT"); L.new(geo.outputs["Normal"], dot.inputs[0]); L.new(bev.outputs[0], dot.inputs[1])
+edge = ramp(dot.outputs["Value"], .995, .78)
+nx = new("ShaderNodeSeparateXYZ"); L.new(geo.outputs["Normal"], nx.inputs[0]); side = ramp(math("ABSOLUTE", nx.outputs[0]), .4, .6); up = ramp(nx.outputs[2], .8, .95)
+xyz = new("ShaderNodeSeparateXYZ"); L.new(where.outputs["Object"], xyz.inputs[0]); top = math("MULTIPLY", up, ramp(xyz.outputs[2], .86, .885))
+grain = pick(noise(26, (.045, 1, 1)), noise(26, (1, 1, .045)), side); fibre = pick(noise(150, (.02, 1, 1), 3), noise(150, (1, 1, .02), 3), side)
+big, fine = noise(4.5), noise(42); ao = new("ShaderNodeAmbientOcclusion", samples=8); ao.inputs["Distance"].default_value = .07
+base = mix((.036, .017, .0085), (.115, .058, .027), ramp(grain, .33, .68)); base = mix(base, (.022, .011, .006), math("MULTIPLY", ramp(fibre, .55, .72), .55))
+base = mix(base, (.20, .125, .068), math("MULTIPLY", math("MULTIPLY", top, ramp(big, .42, .70)), .38))      # the top has faded where people worked
+for x, y, r in ((-.42, .12, .044), (-.33, .05, .044), (.30, -.12, .05), (.12, .2, .041), (.52, .18, .06)):   # cup rings
+    dx, dy = math("SUBTRACT", xyz.outputs[0], x), math("SUBTRACT", xyz.outputs[1], y); d = math("SQRT", math("ADD", math("MULTIPLY", dx, dx), math("MULTIPLY", dy, dy)))
+    ring = ramp(math("ABSOLUTE", math("SUBTRACT", d, r)), .0045, .0015); base = mix(base, (.012, .006, .004), math("MULTIPLY", math("MULTIPLY", ring, top), math("MULTIPLY", ramp(fine, .3, .55), .8)))
+chip = ramp(math("ADD", math("MULTIPLY", edge, .36), fine), .70, .76); base = mix(base, mix((.24, .165, .095), (.15, .10, .058), ramp(fibre, .4, .6)), chip)  # pale chipboard under the veneer
+low = ramp(xyz.outputs[2], .22, .0); base = mix(base, (.018, .015, .011), math("MULTIPLY", math("ADD", low, ramp(big, .60, .75)), .55))
+base = mix((.007, .0055, .004), base, ramp(ao.outputs["AO"], .30, .95))
+rough = math("ADD", math("ADD", .40, math("MULTIPLY", chip, .45)), math("ADD", math("MULTIPLY", big, .28), math("MULTIPLY", low, .2)))
+e = new("ShaderNodeEmission"); out = new("ShaderNodeOutputMaterial"); L.new(e.outputs[0], out.inputs[0]); pic = new("ShaderNodeTexImage"); N.active = pic; got = {}
+for what, sock, space in (("colour", base, "sRGB"), ("rough", rough, "Non-Color")):
+    im = bpy.data.images.new(f"desk_{what}", 2048 if what == "colour" else 1024, 2048 if what == "colour" else 1024); im.colorspace_settings.name = space
+    pic.image = im; L.new(sock, e.inputs[0]); bpy.ops.object.bake(type="EMIT"); im.pack(); got[what] = im
+f = bpy.data.materials.new("desk_veneer"); f.use_nodes = True; t = f.node_tree; b = t.nodes["Principled BSDF"]
+c = t.nodes.new("ShaderNodeTexImage"); c.image = got["colour"]; t.links.new(c.outputs[0], b.inputs["Base Color"])
+r = t.nodes.new("ShaderNodeTexImage"); r.image = got["rough"]; s = t.nodes.new("ShaderNodeSeparateColor"); t.links.new(r.outputs[0], s.inputs[0]); t.links.new(s.outputs[1], b.inputs["Roughness"]); w.data.materials[0] = f
+for k, col, ro, me, al in (("metal", (.17, .13, .09), .5, .8, 1), ("glass", (.10, .13, .10), .22, 0, .45)):
+    q = bpy.data.materials.new("desk_" + k); q.use_nodes = True; b = q.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (*col, 1); b.inputs["Roughness"].default_value = ro; b.inputs["Metallic"].default_value = me; b.inputs["Alpha"].default_value = al; ob[k].data.materials.append(q)
+def save(name):
+    bpy.ops.object.select_all(action="SELECT"); bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), use_selection=True, export_format="GLB", export_image_format="JPEG", export_image_quality=88, export_animations=False)
+save("desk")
+if len(sys.argv) > 2:
+    wd = bpy.data.worlds.new("w"); wd.use_nodes = True; wd.node_tree.nodes["Background"].inputs[0].default_value = (.45, .46, .5, 1); sc.world = wd
+    l = bpy.data.lights.new("s", "SUN"); l.energy = 3; lo_ = bpy.data.objects.new("s", l); lo_.rotation_euler = (.8, .3, .5); sc.collection.objects.link(lo_)
+    ca = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", ca); sc.collection.objects.link(co); sc.camera = co; ca.lens = 50; sc.cycles.samples = 24
+    co.location = (1.5, -2.5, 1.7); co.rotation_euler = (Vector((0, 0, .45)) - co.location).to_track_quat("-Z", "Y").to_euler()
+    sc.render.resolution_x = 1000; sc.render.resolution_y = 700; sc.render.filepath = sys.argv[2]; bpy.ops.render.render(write_still=True); bpy.data.objects.remove(co); bpy.data.objects.remove(lo_)
+for o in ob.values(): o.data.transform(Matrix.Diagonal((-1, 1, 1, 1))); o.data.flip_normals()
+save("desk_mirrored")

@@ -44,6 +44,9 @@ func _ready() -> void:
 	_infirmary()
 	_fallen_roof()
 	_kit.finish(self)
+	for node in get_children():  # not worth drawing from the road, or from downstairs
+		if node is GeometryInstance3D:
+			(node as GeometryInstance3D).visibility_range_end = 38.0
 
 
 ## Skirting boards along the walls, and a wooden frame around every open doorway.

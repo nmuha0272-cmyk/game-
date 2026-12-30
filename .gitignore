@@ -38,3 +38,5 @@ __pycache__/
 /assets/models/cabinets/
 # Nora's new model someone sent us (license not known yet). Without it: journalist.glb.
 /assets/models/nora/
+# A broken desk someone sent us (license not known yet). Without it: our own desk.
+/assets/models/desk/

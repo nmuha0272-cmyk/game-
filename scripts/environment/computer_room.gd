@@ -72,6 +72,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# From far away none of it can be seen (it's behind a door and a corner): switch it off.
+	var eye := get_viewport().get_camera_3d()
+	var close := eye == null or eye.global_position.distance_to(global_position) < 26.0
+	if close != visible:
+		visible = close
 	if awake < 0.0:
 		_wait -= delta
 		if _wait > 0.0:
@@ -84,9 +89,7 @@ func _process(delta: float) -> void:
 				return
 		return
 	awake += delta
-	# Nobody close by: nothing to show, so rest.
-	var camera := get_viewport().get_camera_3d()
-	if camera and camera.global_position.distance_to(global_position) > 24.0:
+	if not visible:
 		return
 	show_moment(awake)
 	_look_around(delta)

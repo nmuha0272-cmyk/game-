@@ -28,8 +28,16 @@ func _ready() -> void:
 	bark.roughness = 0.95
 	var trees := places.duplicate()
 	trees.append_array(solid_places)
+	# (Only the trees around the yard and the road throw shadows: the rest is lost in the fog.)
+	var near := PackedFloat32Array()
+	var far := PackedFloat32Array()
+	for i in range(0, trees.size(), 4):
+		var close := absf(trees[i]) < 38.0 and trees[i + 1] > -34.0 and trees[i + 1] < 68.0
+		(near if close else far).append_array(trees.slice(i, i + 4))
 	for kind in KINDS:
-		_plant(_pine(kind + 3, needles, bark), trees, kind, KINDS, true)
+		var pine := _pine(kind + 3, needles, bark)
+		_plant(pine, near, kind, KINDS, true)
+		_plant(pine, far, kind, KINDS, false)
 	if not grass.is_empty():
 		var tuft := ForestRoad.new()
 		_plant(tuft._grass(), grass, 0, 1, false)
