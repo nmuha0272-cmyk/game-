@@ -472,7 +472,7 @@ func _ward() -> void:
 	_lamp(Vector3(5.0, 2.80, -22.0), 1, false)
 	_prop("Cabinet_Instrument_Stainless_1m2_Looted", Vector3(WARD.position.x + 0.03, 0, -22.9), 90.0, Vector3(1.2, 1.9, 0.5))
 	_prop("Bag_Waste_Yellow_Tied", Vector3(2.3, 0, -25.4), 100.0)
-	_prop("Trolley_Instrument_Stainless_Empty", Vector3(5.6, 0, -21.0), 25.0, Vector3(0.75, 0.9, 0.45))
+	_prop("Trolley_Instrument_Stainless_Empty", Vector3(6.28, 0, -20.35), 80.0, Vector3(0.75, 0.9, 0.45))
 	_prop("Wheelchair_Steel_Navy_Sling_Broken", Vector3(3.2, 0, -22.7), 130.0, Vector3(0.6, 0.8, 0.8))
 	_prop("Wheel_Wheelchair_Detached", Vector3(3.9, 0.014, -21.9), 0.0)
 	_prop("Pillow_Ticking_Stained", Vector3(4.6, 0.012, -23.2), 40.0)
