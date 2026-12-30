@@ -70,9 +70,9 @@ const RADIO_NOISE := 16.0
 
 
 const PHONE_MESSAGES := [
-	"ETHAN, 14 days ago: \"stopped for gas. almost there. dont worry about me little bro\"",
-	"YOU, 13 days ago: \"where are you??\"  (not delivered)",
-	"YOU, 9 days ago: \"Ethan answer me.\"  (not delivered)",
+	"ETHAN, 21 days ago: \"stopped for gas. almost there. dont worry about me little bro\"",
+	"YOU, 20 days ago: \"where are you??\"  (not delivered)",
+	"YOU, 16 days ago: \"Ethan answer me.\"  (not delivered)",
 	"No service. 9% battery. The clock says 3:17. It has said 3:17 since you got here.",
 ]
 

@@ -43,7 +43,7 @@ official story was a gas leak).
 
 **Why they go in (2015):** seven people have gone missing near the station
 since August, including Eli's two best friends, **Marcus Bell** and **Jenna
-Park**, who went in to find out what really happened to his parents. Two weeks
+Park**, who went in to find out what really happened to his parents. Three weeks
 ago the count became eight when Eli's twin brother, **Ethan Reyes**,
 vanished after following them. Four people go in after them, led by **Cole
 Brennan**, the soldier who raised Eli like a son after his parents died.
@@ -108,13 +108,13 @@ reel-to-reel tapes, propaganda posters, gas masks, bulky old computers.
 | Name | Who or what |
 |---|---|
 | **Eli Reyes** | The Son, age 21. College student and Army Reserve soldier, trained by his father as a kid |
-| **Ethan Reyes** | Eli's twin brother, age 21. Went missing near the weather station two weeks before the game starts — the eighth person to vanish |
+| **Ethan Reyes** | Eli's twin brother, age 21. Went missing near the weather station three weeks before the game starts — the eighth person to vanish |
 | **Sgt. Daniel Reyes** | Eli's father, Volunteer 14. Officially died in the 1999 sealing; really Walter took him into Project ECHO, and he became **Echo** |
 | **Dr. Maria Reyes** | Eli's mother, a Deepwell doctor. Murdered by Walter in 1999 when she tried to get the volunteers out; her last message is on a reel tape in Chapter 1 |
 | **Marcus Bell** | Eli's best friend, 21, engineering student. Missing. Found alive in Chapter 4, then playable (see "The Walter twist") |
 | **Jenna Park** | Eli's best friend, 20. Missing with Marcus |
 | **The Missing Seven** | Daniel Marsh (Nora's source), Ruth Alvarez, Tomas Greer, Kelly Ann Doss, Owen Pratt, Marcus Bell, Jenna Park |
-| **The Eighth** | **Ethan Reyes**, missing since two weeks ago. The newspaper headline is "EIGHTH PERSON MISSING" |
+| **The Eighth** | **Ethan Reyes**, missing since three weeks ago. The newspaper headline is "EIGHTH PERSON MISSING" |
 | **Nora Vance** | The Journalist, age 35 |
 | **Walter Kessler** | The Engineer, age 60. **Secretly the main villain** (revealed halfway through Chapter 4): he started Project ECHO, designed the Goliath Chamber, killed Eli's parents in 1999, and has kept the experiments going ever since |
 | **Cole Brennan** | The Guard, age 36. Sealed Level B in 1999 at age 20, then **took 5-year-old Eli in and raised him like his own son**. They have a father-and-son relationship (Eli doesn't know Cole sealed his dad inside) |
@@ -157,11 +157,11 @@ buttons on top of it). `scripts/main.gd` opens it when the game starts.
       I worked at that station, a long time ago. I know the way in." Eli:
       "EIGHTH PERSON MISSING. That's the headline. My twin brother Ethan -
       always the brave one - walked into that station
-      two weeks ago." Cole: "They want the same thing we do, kid. We find
+      three weeks ago." Cole: "They want the same thing we do, kid. We find
       Marcus, Jenna, and Ethan, and we get out." Eli: "...Okay. We're here."
     - **Ethan is mentioned in the car, the opening newspaper and the MISSING
       poster** — the paper's headline is "EIGHTH PERSON MISSING" and Eli's
-      twin, Ethan Reyes, 21, went into the station two weeks ago. Eli's
+      twin, Ethan Reyes, 21, went into the station three weeks ago. Eli's
       motivation is now: find Marcus, Jenna, *and* his twin.
     - The old newspaper intro was removed from the normal flow: the story
       opens in the car. Its text is kept in `opening_cutscene.tscn`.

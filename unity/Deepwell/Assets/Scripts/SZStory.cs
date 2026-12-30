@@ -4,7 +4,7 @@ using UnityEngine;
 
 // What the team says to each other on the way through Chapter 1 (the same
 // talks as scripts/chapters/narrative_trigger.gd in Godot). It's about Ethan,
-// Eli's older twin, who went in two weeks ago. One line at a time, each long
+// Eli's older twin, who went in three weeks ago. One line at a time, each long
 // enough to read. Every player's computer plays it for itself.
 namespace Deepwell
 {

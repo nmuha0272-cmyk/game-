@@ -2024,7 +2024,7 @@
   {
    "photo": false,
    "pistols": false,
-   "text": "Eight people missing now, Eli. Marcus and Jenna first, then your brother Ethan two weeks ago.",
+   "text": "Eight people missing now, Eli. Marcus and Jenna first, then your brother Ethan three weeks ago.",
    "trunk": true,
    "who": "Guard"
   },
@@ -10160,7 +10160,7 @@
     0.0,
     1.0
    ],
-   "text": "A sheriff's poster, stapled over older ones. Eight faces - the last one added in different ink, only two weeks ago.\n\nMISSING NEAR THE BLACKWATER WEATHER STATION\n\nDaniel Marsh, 41 - reporter\nRuth Alvarez, 58 - hiker\nTomas Greer, 33 - surveyor\nKelly Ann Doss, 19 - student\nOwen Pratt, 27 - trucker\nMarcus Bell, 21 - student\nJenna Park, 20 - student\nEthan Reyes, 21 - Army Reserve, last seen in his uniform jacket\n\nLast seen: the access road, between August and October 2015.\nIf you have information, call the Sheriff's Office.\n\nSomeone has written across the bottom in marker: THEY WENT IN. NOBODY CAME OUT.",
+   "text": "A sheriff's poster, stapled over older ones. Eight faces - the last one added in different ink, only three weeks ago.\n\nMISSING NEAR THE BLACKWATER WEATHER STATION\n\nDaniel Marsh, 41 - reporter\nRuth Alvarez, 58 - hiker\nTomas Greer, 33 - surveyor\nKelly Ann Doss, 19 - student\nOwen Pratt, 27 - trucker\nMarcus Bell, 21 - student\nJenna Park, 20 - student\nEthan Reyes, 21 - Army Reserve, last seen in his uniform jacket\n\nLast seen: the access road, between August and October 2015.\nIf you have information, call the Sheriff's Office.\n\nSomeone has written across the bottom in marker: THEY WENT IN. NOBODY CAME OUT.",
    "title": "MISSING - Have You Seen Them?"
   },
   {
@@ -10228,7 +10228,7 @@
     0.0,
     0.766
    ],
-   "text": "PROJECT VIGIL - EYES ONLY\nSUBJECT PAIR: REYES, identical twins, born on site.\n\nELDER (ETHAN): Entered through the front door fourteen days ago, as predicted. Recovered on Level B. Cooperative once we told him we had his brother.\n\nWe do not have his brother.\n\nYOUNGER (ELI): Will follow within the month. Do not stop him. Do not help him. Leave the elevator running.\n\nBoth are required.",
+   "text": "PROJECT VIGIL - EYES ONLY\nSUBJECT PAIR: REYES, identical twins, born on site.\n\nELDER (ETHAN): Entered through the front door twenty-one days ago, as predicted. Recovered on Level B. Cooperative once we told him we had his brother.\n\nWe do not have his brother.\n\nYOUNGER (ELI): Will follow within the month. Do not stop him. Do not help him. Leave the elevator running.\n\nBoth are required.",
    "title": "VIGIL File: Subject Pair REYES"
   }
  ],
@@ -10315,7 +10315,7 @@
   },
   {
    "id": "file_missing_seven",
-   "text": "A sheriff's poster, stapled over older ones. Eight faces - the last one added in different ink, only two weeks ago.\n\nMISSING NEAR THE BLACKWATER WEATHER STATION\n\nDaniel Marsh, 41 - reporter\nRuth Alvarez, 58 - hiker\nTomas Greer, 33 - surveyor\nKelly Ann Doss, 19 - student\nOwen Pratt, 27 - trucker\nMarcus Bell, 21 - student\nJenna Park, 20 - student\nEthan Reyes, 21 - Army Reserve, last seen in his uniform jacket\n\nLast seen: the access road, between August and October 2015.\nIf you have information, call the Sheriff's Office.\n\nSomeone has written across the bottom in marker: THEY WENT IN. NOBODY CAME OUT.",
+   "text": "A sheriff's poster, stapled over older ones. Eight faces - the last one added in different ink, only three weeks ago.\n\nMISSING NEAR THE BLACKWATER WEATHER STATION\n\nDaniel Marsh, 41 - reporter\nRuth Alvarez, 58 - hiker\nTomas Greer, 33 - surveyor\nKelly Ann Doss, 19 - student\nOwen Pratt, 27 - trucker\nMarcus Bell, 21 - student\nJenna Park, 20 - student\nEthan Reyes, 21 - Army Reserve, last seen in his uniform jacket\n\nLast seen: the access road, between August and October 2015.\nIf you have information, call the Sheriff's Office.\n\nSomeone has written across the bottom in marker: THEY WENT IN. NOBODY CAME OUT.",
    "title": "MISSING - Have You Seen Them?"
   },
   {
@@ -10370,7 +10370,7 @@
   },
   {
    "id": "file_vigil_reyes",
-   "text": "PROJECT VIGIL - EYES ONLY\nSUBJECT PAIR: REYES, identical twins, born on site.\n\nELDER (ETHAN): Entered through the front door fourteen days ago, as predicted. Recovered on Level B. Cooperative once we told him we had his brother.\n\nWe do not have his brother.\n\nYOUNGER (ELI): Will follow within the month. Do not stop him. Do not help him. Leave the elevator running.\n\nBoth are required.",
+   "text": "PROJECT VIGIL - EYES ONLY\nSUBJECT PAIR: REYES, identical twins, born on site.\n\nELDER (ETHAN): Entered through the front door twenty-one days ago, as predicted. Recovered on Level B. Cooperative once we told him we had his brother.\n\nWe do not have his brother.\n\nYOUNGER (ELI): Will follow within the month. Do not stop him. Do not help him. Leave the elevator running.\n\nBoth are required.",
    "title": "VIGIL File: Subject Pair REYES"
   },
   {

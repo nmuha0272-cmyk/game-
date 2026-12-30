@@ -1734,7 +1734,7 @@ inst("lpersonal","FriendsCamera","Lore",(9.65,-3.95,-25.7),200,entry=ER(LORE("pe
 item("pouch",(-6.8,0.2,41)); item("backpack",(7.6,-3.8,-24))
 
 # ============================================================ ETHAN'S TRAIL (optional puzzle + hidden room)
-# Eli's older twin came through here two weeks ago and left a chalk E with a
+# Eli's older twin came through here three weeks ago and left a chalk E with a
 # number at four places on the way down. Together they open the keypad in the
 # dorm's back room, where he hid: supplies, and his last note.
 for n,c,sz in [("HideoutDoorSlot",(27.6,-7.475,-47.9),(2,3.05,0.9)),("Hideout",(27.6,-7.65,-46.3),(2.8,2.7,2.6))]:

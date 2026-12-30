@@ -7,6 +7,6 @@ script = ExtResource("1_entry")
 id = "file_vigil_reyes"
 title = "VIGIL File: Subject Pair REYES"
 type = 0
-text = "PROJECT VIGIL - EYES ONLY\nSUBJECT PAIR: REYES, identical twins, born on site.\n\nELDER (ETHAN): Entered through the front door fourteen days ago, as predicted. Recovered on Level B. Cooperative once we told him we had his brother.\n\nWe do not have his brother.\n\nYOUNGER (ELI): Will follow within the month. Do not stop him. Do not help him. Leave the elevator running.\n\nBoth are required."
+text = "PROJECT VIGIL - EYES ONLY\nSUBJECT PAIR: REYES, identical twins, born on site.\n\nELDER (ETHAN): Entered through the front door twenty-one days ago, as predicted. Recovered on Level B. Cooperative once we told him we had his brother.\n\nWe do not have his brother.\n\nYOUNGER (ELI): Will follow within the month. Do not stop him. Do not help him. Leave the elevator running.\n\nBoth are required."
 owner_character = -1
 voice_line = ""

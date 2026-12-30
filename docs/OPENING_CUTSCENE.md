@@ -17,7 +17,7 @@ The cutscene has two phases:
 - Shows a newspaper from October 2015: *The Blackwater Courier*
 - Headline: "EIGHTH PERSON MISSING NEAR OLD WEATHER STATION"
 - Reports on Marcus Bell (21) and Jenna Park (20) missing near the abandoned station
-- Reports that Eli's twin brother Ethan Reyes (21) vanished two weeks later
+- Reports that Eli's twin brother Ethan Reyes (21) vanished a week later
 - Mentions 5 others missing since August, including reporter Daniel Marsh (Nora's source)
 - References the 1999 sealing, "gas leak" cover story, 11 staff died including Dr. Maria Reyes and Sgt. Daniel Reyes
 
@@ -73,7 +73,7 @@ To tie into the cutscene backstory:
 
 ### The Story It Tells
 
- 1. **The Hook**: Seven people missing near the weather station since August 2015, plus Eli's twin Ethan two weeks ago
+ 1. **The Hook**: Seven people missing near the weather station since August 2015, plus Eli's twin Ethan three weeks ago
  2. **The Personal Stakes**: Two are Eli's best friends (Marcus & Jenna), and one is his twin brother (Ethan)
 3. **The Backstory**: Eli's parents died in the 1999 "gas leak" at Deepwell
 4. **The Mystery**: The station was sealed, but something's still happening

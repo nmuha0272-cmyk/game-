@@ -65,7 +65,7 @@ const DIALOGUE := [
 	{"character": "Guard", "text": "Take this. Safety on until you need it.", "trunk": true, "pistols": true},
 	{"character": "Son", "text": "Got it. My hands are shaking, Cole.", "trunk": true},
 	{"character": "Guard", "text": "And grab the crowbar by the trunk. The front door's been jammed for years.", "trunk": true},
-	{"character": "Guard", "text": "Eight people missing now, Eli. Marcus and Jenna first, then your brother Ethan two weeks ago.", "trunk": true},
+	{"character": "Guard", "text": "Eight people missing now, Eli. Marcus and Jenna first, then your brother Ethan three weeks ago.", "trunk": true},
 	{"character": "Son", "text": "They came out here because of me. And Ethan went after them.", "trunk": true},
 	{"character": "Guard", "text": "Your dad would be proud of you, kid. We bring Marcus, Jenna, and Ethan home. All of them.", "trunk": true},
 	{"character": "Journalist", "text": "There it is. The Blackwater Weather Station. Or what's left of it. I'm terrified.", "trunk": false},

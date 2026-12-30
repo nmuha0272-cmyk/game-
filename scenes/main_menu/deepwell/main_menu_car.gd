@@ -107,7 +107,7 @@ const CHARACTERS := {
 		"seat": Vector3(-0.38, 0.0, -0.1),
 		"color": Color(0.38, 0.23, 0.12),
 		"size": 1.0,
-		"about": "21. College student and Army Reserve soldier. His older twin brother Ethan walked into Blackwater two weeks ago and never came out. Eli is going in after him.",
+		"about": "21. College student and Army Reserve soldier. His older twin brother Ethan walked into Blackwater three weeks ago and never came out. Eli is going in after him.",
 		"abilities": [
 			"SENSE: hold to see nearby monsters through walls for 3 seconds (20s cooldown).",
 			"MILITARY TRAINING: steadier aim and faster reloads. Reads Morse code and military maps.",
