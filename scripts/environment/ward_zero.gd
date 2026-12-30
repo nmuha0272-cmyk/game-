@@ -489,7 +489,7 @@ func _ending() -> void:
 func _wheelchair() -> void:
 	var kit := ShapeKit.new()
 	var worn := ShapeKit.surface("plaster", 2.2, Color(0.16, 0.10, 0.075), 0.9)
-	worn.metallic_specular = 0.25
+	worn.metallic_specular = 0.08
 	worn.uv1_world_triplanar = false
 	kit.box(Vector3(0, 0.5, 0), Vector3(0.44, 0.03, 0.42), worn)
 	kit.box(Vector3(0, 0.80, -0.22), Vector3(0.44, 0.46, 0.03), worn, Vector3(-0.1, 0, 0))

@@ -14,7 +14,7 @@ void fragment() {
 	float in_it = smoothstep(0.0, 0.025, edge);
 	float deep = smoothstep(0.02, 0.28, edge);
 	ALBEDO = mix(vec3(0.085, 0.006, 0.004), vec3(0.030, 0.001, 0.001), deep);
-	ROUGHNESS = mix(0.55 + 0.4 * dry, 0.05 + dry, deep);
-	SPECULAR = 0.6;
+	ROUGHNESS = min(1.0, mix(0.55 + 0.9 * dry, 0.05 + 2.1 * dry, deep));
+	SPECULAR = 0.6 * (1.0 - min(1.0, dry * 2.0));
 	ALPHA = in_it * mix(0.75, 0.98, deep) * smoothstep(1.0, 0.93, length(p));
 }
