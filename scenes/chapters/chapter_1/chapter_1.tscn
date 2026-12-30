@@ -12264,13 +12264,13 @@ surface_material_override/0 = SubResource("StandardMaterial3D_72")
 cast_shadow = 0
 
 [node name="LabTerminal0" type="CSGBox3D" parent="Underground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.7, -8.2, -60.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.7, -8.2, -72.6)
 size = Vector3(0.4, 1.6, 0.8)
 material = ExtResource("63_x")
 use_collision = true
 
 [node name="LabTerminalScreen0" type="CSGBox3D" parent="Underground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.485, -7.8, -60.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.485, -7.8, -72.6)
 size = Vector3(0.03, 0.4, 0.6)
 material = SubResource("StandardMaterial3D_71")
 
@@ -16681,7 +16681,7 @@ cast_shadow = 0
 surface_material_override/0 = SubResource("StandardMaterial3D_98")
 
 [node name="Rubble15" type="Node3D" parent="Underground"]
-transform = Transform3D(-0.91278, 0, 0.40844, 0, 1, 0, -0.40844, 0, -0.91278, 79.2, -9, -59)
+transform = Transform3D(-0.91278, 0, 0.40844, 0, 1, 0, -0.40844, 0, -0.91278, 79.2, -9, -58.4)
 
 [node name="rubble0" type="MeshInstance3D" parent="Underground/Rubble15"]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
