@@ -16,6 +16,7 @@ uniform vec3 stripe_color : source_color = vec3(0.10, 0.12, 0.10);
 uniform float stripe_width = 0.06;
 // The bottom of the wall gets grimy.
 uniform float grime_height = 0.35;
+uniform float floor_y = 0.0;  // how high the floor is in the level
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -37,7 +38,7 @@ void fragment() {
 	float rough = texture(rough_tex, uv_x).r * w.x + texture(rough_tex, uv_y).r * w.y
 			+ texture(rough_tex, uv_z).r * w.z;
 
-	float h = world_pos.y;
+	float h = world_pos.y - floor_y;
 	vec2 at = w.x > w.z ? world_pos.zy + 3.7 : world_pos.xy;
 	vec4 g = texture(grime, at * 0.17);
 	vec4 g2 = texture(grime, at * 0.53 + 0.31);

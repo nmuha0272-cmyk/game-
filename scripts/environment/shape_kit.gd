@@ -107,11 +107,9 @@ func ring(pos: Vector3, inner: float, outer: float, look: Material, turn := Vect
 
 ## Cloth or paper: height.call(u, v) gives each point of a sheet (u, v from 0 to 1).
 func sheet(point: Callable, across: int, down: int, look: Material) -> void:
-	if not _tools.has(look):
-		var fresh := SurfaceTool.new()
-		fresh.begin(Mesh.PRIMITIVE_TRIANGLES)
-		_tools[look] = fresh
-	var tool := _tools[look] as SurfaceTool
+	# (its own mesh first: loose triangles get lost between shapes that have an index)
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in across:
 		for j in down:
 			for c: Vector2i in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1)]:
@@ -120,9 +118,11 @@ func sheet(point: Callable, across: int, down: int, look: Material) -> void:
 				var p: Vector3 = point.call(u, v)
 				var du: Vector3 = (point.call(u + 0.01, v) as Vector3) - p
 				var dv: Vector3 = (point.call(u, v + 0.01) as Vector3) - p
-				tool.set_normal((here.basis * du.cross(dv)).normalized())
+				tool.set_normal(du.cross(dv).normalized())
 				tool.set_uv(Vector2(u, v))
-				tool.add_vertex(here * p)
+				tool.add_vertex(p)
+	tool.index()
+	add(tool.commit(), Transform3D.IDENTITY, look)
 
 
 ## Something you bump into.

@@ -991,7 +991,7 @@ light("LabBright1","Puzzles/LabLights",(68,-5.6,-66),energy=1.0,rng=10)
 light("LabBright2","Puzzles/LabLights",(76,-5.6,-66),energy=1.0,rng=10)
 light("LabDim","Lights",(72,-5.8,-66),color=(0.9,0.3,0.2),energy=0.25,rng=8,flicker=0.7)
 inst("lever","LabPower","Puzzles",(66,-7.7,-58.1),180,one_way="true",prompt_text=S("Pull the lab's power lever"))
-gate("LabPowerGate","Puzzles",["../LabPower"],["../LabLights"],msg="The lab lights buzz on. The monitor by the desk wakes up.")
+gate("LabPowerGate","Puzzles",["../LabPower"],["../LabLights","../WardDoor"],msg="The lab lights buzz on. The monitor wakes up... and a door you didn't see before slides open.")
 inst("keypad","ArchiveKeypad","Puzzles",(73.6,-7.6,-73.97),0)
 sc.node("LabMonitor","Label3D","Puzzles",node_paths=["source","hidden_until"],transform=xform((79.22,-7.7,-66),-90),pixel_size="0.004",
         text=S(""),font_size="40",modulate=col(0.4,1,0.5),outline_size="0",script=ER(S_CODE),source=NP("../ArchiveKeypad"),hidden_until=NP("../LabPower"),
@@ -1866,6 +1866,23 @@ def hand(kind,pos,side,spin=0,tall=0.42):
     m=[sum(A[r*3+k]*C[k*3+c] for k in range(3)) for r in range(3) for c in range(3)]
     props["transform"]="Transform3D("+", ".join(f"{v:g}" for v in [*m,*pos])+")"
     props.update(script=ER(SC("res://scripts/environment/downloaded_decal.gd")),picture=S(f"res://assets/textures/hands_dl/hand_{kind}"))
+
+# ============================================================ WARD ZERO (the secret hospital wing behind the lab)
+# Its door opens together with the lab lights. Everything you see in it: ward_zero.gd.
+WARDW=MAT("ward_wall")
+for n,c,sz in [("WardDoorSlot",(81.05,-7.475,-60),(2.3,3.05,2)),("WardHall",(83.5,-7.475,-71),(2.8,3.05,26)),("WardNurses",(86.15,-7.6,-64.4),(2.7,2.8,4)),
+               ("WardDoorway",(85.1,-7.85,-78),(0.7,2.3,1.6)),("WardBeds",(88.525,-7.475,-80),(6.35,3.05,8))]:
+    B(n,R,c,sz,WARDW,collide=False,op=2)
+inst("door","WardDoor","Puzzles",(80.6,-9,-59),90,puzzle_controlled="true")
+label("WardDoorSign",U,(79.96,-7.2,-61.7),-90,"LAUNDRY\nSTAFF ONLY",size=0.0034,font=32,color=(0.8,0.75,0.6))
+sc.node("WardZero","Node3D",U,transform=xform((83.5,-9,-58)),script=ER(SC("res://scripts/environment/ward_zero.gd")))
+sc.node("SodaMachine","StaticBody3D","Puzzles",transform=xform((84.5,-8.05,-68.6)),script=ER(SC("res://scripts/interactables/soda_machine.gd")),prompt_text=S("Kick the machine"))
+sc.node("CollisionShape3D","CollisionShape3D","Puzzles/SodaMachine",shape=SR(sc.sub("BoxShape3D",size=v3(0.76,1.9,1.0))))
+sc.node("Sound","AudioStreamPlayer3D","Puzzles/SodaMachine",unit_size="6.0")
+inst("lfile","WardLog","Lore",(85.1,-7.9,-65.75),-80,entry=ER(LORE("file_ward_zero")))
+item("medkit",(86.9,-8.85,-62.9)); item("battery",(87.0,-8.85,-83.6)); item("ammo_12ga",(89.0,-8.85,-83.7)); item("flare",(91.2,-8.85,-76.5)); item("battery",(83.0,-8.85,-83.3))
+hand(1,(82.1,-7.55,-72.9),"+x",12); hand(3,(82.1,-7.75,-74.9),"+x",-70); hand(2,(84.9,-7.5,-76.6),"-x",-8); hand(4,(85.35,-7.6,-79.5),"+x",20)
+label("WardScratch",U,(82.13,-7.2,-80.6),90,"IT IS NOT A CHAIR FOR SITTING",size=0.0034,font=40,color=(0.42,0.07,0.05),outline="0")
 # walls that every long room gets: rust running down from the pipes, damp, cracks
 def dirty_wall(side,fixed,a,b,step=3.2):
     t=a+random.uniform(0.4,1.4)

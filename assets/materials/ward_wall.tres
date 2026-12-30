@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/painted_wall.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_albedo.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_normal.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_rough.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/grime_noise.png" id="5"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_tex = ExtResource("2")
+shader_parameter/normal_tex = ExtResource("3")
+shader_parameter/rough_tex = ExtResource("4")
+shader_parameter/grime = ExtResource("5")
+shader_parameter/worn = 0.46
+shader_parameter/split_height = 0.95
+shader_parameter/lower_color = Color(0.25, 0.075, 0.06, 1)
+shader_parameter/upper_color = Color(0.40, 0.42, 0.37, 1)
+shader_parameter/stripe_color = Color(0.07, 0.045, 0.035, 1)
+shader_parameter/floor_y = -9.0

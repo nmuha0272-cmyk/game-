@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreEntry" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_entry"]
+
+[resource]
+script = ExtResource("1_entry")
+id = "file_ward_zero"
+title = "Night Nurse's Log"
+type = 0
+text = "WARD ZERO - NIGHT LOG\n\n9:00 - Six beds, six patients. Bed 7 is strapped down.\n12:00 - Bed 7 is awake. He asked me for a bigger blanket. His feet hang over the end now.\n3:00 - Six beds. FIVE patients. Bed 7 is still strapped down. There is blood on his chin.\n3:20 - Nobody took the wheelchair out of the closet. It is outside my window.\n6:00 - Dr. Calloway came. He did not ask about the empty bed. He measured Bed 7 and he smiled.\n\nI am asking to go back to the hospital upstairs. They told me there is no hospital upstairs."
+owner_character = -1
+voice_line = ""
