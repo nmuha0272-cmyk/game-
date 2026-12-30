@@ -1,0 +1,34 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/rusty_metal.tres" id="rusty_metal"]
+[ext_resource type="Script" path="res://scripts/interactables/door.gd" id="1_door"]
+[ext_resource type="AudioStream" path="res://assets/audio/door_creak.wav" id="2_creak"]
+[ext_resource type="AudioStream" path="res://assets/audio/door_pound.wav" id="3_pound"]
+
+[sub_resource type="BoxShape3D" id="Shape_panel"]
+size = Vector3(1.01, 2.25, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_panel"]
+size = Vector3(1.01, 2.25, 0.06)
+
+[node name="Door" type="AnimatableBody3D"]
+script = ExtResource("1_door")
+open_angle = -82.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.505, 1.13, 0)
+shape = SubResource("Shape_panel")
+
+[node name="Panel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.505, 1.13, 0)
+mesh = SubResource("Mesh_panel")
+surface_material_override/0 = ExtResource("rusty_metal")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.1, 0)
+stream = ExtResource("2_creak")
+
+[node name="Pound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.1, 0)
+stream = ExtResource("3_pound")
+unit_size = 6.0

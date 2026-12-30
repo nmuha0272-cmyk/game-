@@ -70,10 +70,12 @@ func _set_occupant(id: int, who: int) -> void:
 			player.global_position = global_transform * Vector3(0, 0.05, 0.85)
 
 
-## Is this player hiding in any locker right now?
+## Is this player hiding in any locker (or in a safe room) right now?
 static func is_hidden(player: Node) -> bool:
 	if not is_instance_valid(player):
 		return false
+	if player is Node3D and SafeRoom.is_safe(player):
+		return true
 	var id := player.name.to_int()
 	for spot in player.get_tree().get_nodes_in_group("hiding_spots"):
 		if spot.occupant == id:

@@ -40,3 +40,5 @@ __pycache__/
 /assets/models/nora/
 # A broken desk someone sent us (license not known yet). Without it: our own desk.
 /assets/models/desk/
+# The safe room's model and pictures someone sent us (license not known yet). Without them: a plain room.
+/assets/models/room/

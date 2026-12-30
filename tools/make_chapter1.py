@@ -1778,6 +1778,29 @@ light("HideoutLantern","Lights",(26.6,-8.6,-45.5),color=(1,0.62,0.28),energy=0.7
 mi("HideoutLanternBody",U,(26.6,-8.85,-45.4),mesh("CylinderMesh",top_radius="0.06",bottom_radius="0.08",height="0.26",radial_segments="8",rings="1"),flat((1,0.6,0.25),glow=(1,0.55,0.2),glow_e=2.5),shadow=False)
 item("medkit",(26.8,-8.85,-46.4)); item("battery",(27.1,-8.85,-46.7)); item("flare",(26.8,-8.85,-47.0))
 
+# ============================================================ THE SAFE ROOM (halfway down the lab corridor)
+# Nothing can get you in here. The book saves the game, the plants calm you down.
+SX,SZ=61.54,-67.35  # the doorway
+for n,c,sz in [("SafeRoomCarve",(SX-0.06,-7.63,SZ-1.61),(3.22,2.74,3.28)),("SafeRoomSlot",(SX,-7.86,SZ+0.2),(1.10,2.28,0.5))]:
+    B(n,R,c,sz,ROCK,collide=False,op=2)
+sc.node("SafeRoom","Node3D","Puzzles",node_paths=["door"],transform=xform((SX,-9,SZ)),script=ER(SC("res://scripts/environment/safe_room.gd")),door=NP("Hinge/Door"))
+sc.node("Hinge","Node3D","Puzzles/SafeRoom",transform=xform((0.506,0,0),180))
+sc.node("Door",None,"Puzzles/SafeRoom/Hinge",instance=sc.ext("PackedScene","res://scenes/interactables/safe_room_door.tscn"))
+sc.node("SafeRoom","Area3D","Checkpoints",transform=xform((SX,-7.5,SZ-1.5)),script=ER(S_CP),order="6")
+for k,(dx,dz) in enumerate([(0.1,0.6),(0,-0.2),(-0.1,-0.9),(0.9,-1.35)]):
+    sc.node(f"Spawn{k+1}","Marker3D","Checkpoints/SafeRoom",transform=xform((dx,-1.5,dz)))
+def touch(name,script,pos,size,prompt,sound,np=None,**props):
+    me=f"Puzzles/SafeRoom/{name}"
+    sc.node(name,"StaticBody3D","Puzzles/SafeRoom",node_paths=np,transform=xform(pos),script=ER(SC(script)),prompt_text=S(prompt),**props)
+    sc.node("CollisionShape3D","CollisionShape3D",me,shape=SR(sc.sub("BoxShape3D",size=v3(*size))))
+    sc.node("Sound","AudioStreamPlayer3D",me,stream=ER(sc.ext("AudioStream",sound)),volume_db="-4.0")
+touch("Book","res://scripts/interactables/safe_book.gd",(0.86,0.80,-2.22),(0.40,0.14,0.40),"Write in the book (saves the game)","res://assets/audio/pencil.wav",np=["checkpoint"],checkpoint=NP("../../../Checkpoints/SafeRoom"))
+touch("Plant1","res://scripts/interactables/healing_plant.gd",(0.79,0.95,-0.83),(0.28,0.46,0.28),"Chew a healing leaf","res://assets/audio/neck_crack.wav")
+touch("Plant2","res://scripts/interactables/healing_plant.gd",(-0.88,0.22,-1.51),(0.28,0.46,0.28),"Chew a healing leaf","res://assets/audio/neck_crack.wav")
+label("SafeRoomChalk",U,(SX-0.95,-7.35,-67.03),0,"REST HERE\nHE CAN'T SMELL YOU\nOVER THE CANDLES\n- E",size=0.0032,font=36,color=CHALK,outline="0")
+light("SafeRoomSpill","Lights",(SX,-7.1,-66.6),color=(1,0.62,0.3),energy=0.35,rng=2.2,shadow=False,fixture=None)
+item("medkit",(SX-0.95,-8.85,SZ-2.25)); item("battery",(SX+0.72,-8.18,SZ-1.5)); item("ammo_9mm",(SX+1.2,-8.18,SZ-1.75))
+
 # ============================================================ THE DIRECTOR'S FOUR STONES (optional puzzle + secret room)
 # Four settings in the Archive hall, four stones hidden in far-apart rooms.
 # All four in: the wall behind the paneling opens onto Calloway's private room.
