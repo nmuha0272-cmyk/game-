@@ -2,7 +2,7 @@ extends Node3D
 ## Just the look of Chapter 1's monster, standing still (the face at the
 ## window): the Creep, or the old Long Man if the Creep's files aren't here.
 
-const OLD_MODEL := preload("res://assets/models/characters/long_man.glb")
+const OLD_MODEL := preload("res://assets/models/light/long_man.glb")
 
 
 func _ready() -> void:

@@ -10,7 +10,7 @@ const INFO := {
 	},
 	"fuse": {
 		"name": "Fuse", "shape": "cylinder", "size": Vector3(0.025, 0.1, 0),
-		"color": Color(0.85, 0.8, 0.65), "model": "res://assets/models/props/fuse.glb",
+		"color": Color(0.85, 0.8, 0.65), "model": "res://assets/models/light/fuse.glb",
 		"hint": "Fits into fuse boxes to power doors and machines.",
 	},
 	"keycard_green": {

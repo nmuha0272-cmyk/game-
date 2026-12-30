@@ -25,7 +25,7 @@ S_CHAPTER=SC("res://scripts/chapters/chapter.gd"); S_STING=SC("res://scripts/cha
 S_DRAIN=SC("res://scripts/chapters/flashlight_drain_trigger.gd"); S_ELEV=SC("res://scripts/chapters/elevator.gd")
 S_CUT=SC("res://scripts/chapters/cutscene.gd"); S_SCARE=SC("res://scripts/chapters/scare_event.gd")
 S_DIALOGUE=SC("res://scripts/chapters/opening_dialogue.gd")
-X.update(signal=P("res://scenes/puzzles/signal_light.tscn"), lmodel=P("res://assets/models/characters/long_man.glb"))
+X.update(signal=P("res://scenes/puzzles/signal_light.tscn"), lmodel=P("res://assets/models/light/long_man.glb"))
 def shots(*items):
     """Cutscene shots: (from, look_from, to, look_to, seconds, caption)."""
     out=[]

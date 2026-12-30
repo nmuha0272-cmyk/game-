@@ -55,7 +55,6 @@ var follow := false
 
 const MENU_UI := preload("res://scenes/main_menu/deepwell/main_menu.tscn")
 const LOBBY_SCENE := "res://scenes/lobby/lobby.tscn"
-const MODEL_PATH := "res://assets/models/characters/%s.glb"
 const SCRIPT_PATH := "res://data/opening_dialogue.json"
 const VOICE_PATH := "res://assets/audio/voice/%s.%s"
 ## The team's real models (file names kept as they are) and how tall each
@@ -2289,7 +2288,7 @@ func _build_character(id: String) -> void:
 	var limbs: Array = []
 	var model: Node3D = null
 
-	var model_path := MODEL_PATH % MODEL_FILES[id][0]
+	var model_path := CharacterModel.light_model(MODEL_FILES[id][0])
 	if NEW_MODEL_FILES.has(id) and ResourceLoader.exists(NEW_MODEL_FILES[id]):
 		model_path = NEW_MODEL_FILES[id]
 	var rig: HumanRig = null

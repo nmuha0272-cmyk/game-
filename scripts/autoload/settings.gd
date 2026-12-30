@@ -17,6 +17,10 @@ var flashlight_brightness := 1.0
 ## 0 = Low (fast), 1 = Medium, 2 = High (bounced light, reflections, smooth edges).
 var graphics := 2
 const GRAPHICS_NAMES := ["Low", "Medium", "High"]
+## Has the game already looked at this computer's graphics card and picked a quality?
+var graphics_picked := false
+## In the finished game this file only stays behind when the game crashed.
+const RUNNING_PATH := "user://still_running"
 
 ## Voice chat
 ## 0 = Push-to-talk (V), 1 = Open mic
@@ -61,6 +65,7 @@ var _controls: Dictionary = {}
 
 func _ready() -> void:
 	_load()
+	_pick_graphics()
 	_apply()
 	# Apply brightness to every level's environment when it loads.
 	get_tree().node_added.connect(_on_node_added)
@@ -136,6 +141,41 @@ func set_camera_perspective(value: int) -> void:
 	changed.emit()
 
 
+## The first time, graphics quality follows the graphics card, so a small laptop doesn't start
+## on High (that can make the graphics driver give up and close the game). And if the finished
+## game crashed last time, it starts one step lower. Players can always change it in Settings.
+func _pick_graphics() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var before := graphics
+	var kind := RenderingServer.get_video_adapter_type()
+	if not graphics_picked and kind != RenderingDevice.DEVICE_TYPE_CPU:
+		graphics = mini(graphics, best_quality(kind, RenderingServer.get_video_adapter_name()))
+		graphics_picked = true
+	if not OS.has_feature("editor"):  # (the editor's Stop button looks just like a crash)
+		if FileAccess.file_exists(RUNNING_PATH):
+			graphics = maxi(graphics - 1, 0)
+		var note := FileAccess.open(RUNNING_PATH, FileAccess.WRITE)
+		if note:
+			note.store_string("deleted when the game closes normally")
+	if graphics_picked:
+		_save()
+	print("Graphics card: %s. Quality: %s%s" % [RenderingServer.get_video_adapter_name(), GRAPHICS_NAMES[graphics],
+			"" if graphics == before else " (picked for this computer)"])
+
+
+static func best_quality(kind: int, card: String) -> int:
+	if kind != RenderingDevice.DEVICE_TYPE_DISCRETE_GPU:
+		return 0  # built into the processor (most laptops)
+	var strong := RegEx.create_from_string("RTX ?[2-9]\\d[6-9]0|RTX ?[2-9]0[6-9]0|RX ?[679]\\d[5-9]0|RX ?[679][6-9]\\d\\d")
+	return 2 if strong.search(card) else 1
+
+
+func _exit_tree() -> void:
+	if FileAccess.file_exists(RUNNING_PATH):
+		DirAccess.remove_absolute(RUNNING_PATH)
+
+
 func set_graphics(value: int) -> void:
 	graphics = clampi(value, 0, 2)
 	_apply()
@@ -197,6 +237,9 @@ func _apply_brightness(world_env: WorldEnvironment) -> void:
 func _apply_graphics_to_viewport() -> void:
 	var viewport := get_tree().root
 	# Smooth edges: 4x MSAA plus FXAA on High (catches fences, wires and grass), FXAA on Medium.
+	# Low draws the 3D picture smaller and sharpens it back up: much less work for the card.
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if graphics == 0 else Viewport.SCALING_3D_MODE_BILINEAR
+	viewport.scaling_3d_scale = 0.67 if graphics == 0 else 1.0
 	viewport.msaa_3d = Viewport.MSAA_4X if graphics >= 2 else Viewport.MSAA_DISABLED
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if graphics >= 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 	# Faraway models keep their detail longer on High.
@@ -225,6 +268,7 @@ func _load() -> void:
 	brightness = config.get_value("settings", "brightness", brightness)
 	flashlight_brightness = config.get_value("settings", "flashlight_brightness", flashlight_brightness)
 	graphics = config.get_value("settings", "graphics", graphics)
+	graphics_picked = config.get_value("settings", "graphics_picked", false)
 	voice_chat_mode = config.get_value("settings", "voice_chat_mode", voice_chat_mode)
 	mic_sensitivity = config.get_value("settings", "mic_sensitivity", mic_sensitivity)
 	noise_gate_threshold = config.get_value("settings", "noise_gate_threshold", noise_gate_threshold)
@@ -251,6 +295,7 @@ func _save() -> void:
 	config.set_value("settings", "brightness", brightness)
 	config.set_value("settings", "flashlight_brightness", flashlight_brightness)
 	config.set_value("settings", "graphics", graphics)
+	config.set_value("settings", "graphics_picked", graphics_picked)
 	config.set_value("settings", "voice_chat_mode", voice_chat_mode)
 	config.set_value("settings", "mic_sensitivity", mic_sensitivity)
 	config.set_value("settings", "noise_gate_threshold", noise_gate_threshold)

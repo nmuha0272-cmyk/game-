@@ -17,6 +17,9 @@ const MODEL_NAMES := {
 
 ## The models with skeletons, and how tall each person is (meters).
 const RIGGED_FOLDER := "res://assets/models/characters/"
+## Lighter copies of the same models (the originals have 2 million triangles each, which
+## is too much for most graphics cards). Used when they are there.
+const LIGHT_FOLDER := "res://assets/models/light/"
 const RIGGED := {
 	Characters.Id.SON: ["eli", 1.78],
 	Characters.Id.JOURNALIST: ["journalist", 1.68],
@@ -100,7 +103,12 @@ func _setup_rigged(character: int, is_local: bool) -> void:
 func _model_path(character: int) -> String:
 	if NEW_MODELS.has(character) and ResourceLoader.exists(NEW_MODELS[character].path):
 		return NEW_MODELS[character].path
-	return RIGGED_FOLDER + RIGGED[character][0] + ".glb"
+	return light_model(RIGGED[character][0])
+
+
+static func light_model(who: String) -> String:
+	var light := LIGHT_FOLDER + who + ".glb"
+	return light if ResourceLoader.exists(light) else RIGGED_FOLDER + who + ".glb"
 
 
 func _add_part(parent: Node3D, file: String, is_local: bool) -> void:

@@ -3,7 +3,7 @@
 [ext_resource type="Material" path="res://assets/materials/rusty_metal.tres" id="rusty_metal"]
 [ext_resource type="Script" path="res://scripts/lore/tape_machine.gd" id="1_tape"]
 [ext_resource type="AudioStream" path="res://assets/audio/radio_static.wav" id="2_hiss"]
-[ext_resource type="PackedScene" path="res://assets/models/props/tape_reel.glb" id="model_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/light/tape_reel.glb" id="model_glb"]
 
 [sub_resource type="BoxShape3D" id="Shape"]
 size = Vector3(0.6, 0.45, 0.4)
