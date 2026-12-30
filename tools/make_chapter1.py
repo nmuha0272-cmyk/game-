@@ -1797,7 +1797,7 @@ def touch(name,script,pos,size,prompt,sound,np=None,**props):
 touch("Book","res://scripts/interactables/safe_book.gd",(0.86,0.80,-2.22),(0.40,0.14,0.40),"Write in the book (saves the game)","res://assets/audio/pencil.wav",np=["checkpoint"],checkpoint=NP("../../../Checkpoints/SafeRoom"))
 touch("Plant1","res://scripts/interactables/healing_plant.gd",(0.79,0.95,-0.83),(0.28,0.46,0.28),"Chew a healing leaf","res://assets/audio/neck_crack.wav")
 touch("Plant2","res://scripts/interactables/healing_plant.gd",(-0.88,0.22,-1.51),(0.28,0.46,0.28),"Chew a healing leaf","res://assets/audio/neck_crack.wav")
-label("SafeRoomChalk",U,(SX-0.95,-7.35,-67.03),0,"REST HERE\nHE CAN'T SMELL YOU\nOVER THE CANDLES\n- E",size=0.0032,font=36,color=CHALK,outline="0")
+label("SafeRoomChalk",U,(SX+1.05,-7.25,-66.96),0,"REST HERE\nHE CAN'T SMELL YOU\nOVER THE CANDLES\n- E",size=0.0032,font=36,color=CHALK,outline="0")
 light("SafeRoomSpill","Lights",(SX,-7.1,-66.6),color=(1,0.62,0.3),energy=0.35,rng=2.2,shadow=False,fixture=None)
 item("medkit",(SX-0.95,-8.85,SZ-2.25)); item("battery",(SX+0.72,-8.18,SZ-1.5)); item("ammo_9mm",(SX+1.2,-8.18,SZ-1.75))
 
