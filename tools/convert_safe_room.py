@@ -40,7 +40,7 @@ def wall(points, picture, tiles, rough):
     for l, q in enumerate([(0, 0), (tiles[0], 0), tiles, (0, tiles[1])]): uv.data[l].uv = q
     me.materials.append(look(bpy.data.materials.new("own_" + picture), picture, rough, 0)); w = bpy.data.objects.new("w", me); bpy.context.scene.collection.objects.link(w); return w
 A, B, F, H = -1.638, 1.52, -3.247, 2.70
-own = [wall([(A, 0, 0), (B, 0, 0), (B, 0, F), (A, 0, F)], "floor", (2, 2), .55), wall([(A, H, F), (B, H, F), (B, H, 0), (A, H, 0)], "ceiling", (1.5, 2), .8),
+own = [wall([(A, .012, .03), (B, .012, .03), (B, .012, F), (A, .012, F)], "floor", (2, 2), .55), wall([(A, H, F), (B, H, F), (B, H, 0), (A, H, 0)], "ceiling", (1.5, 2), .8),
        wall([(B, 0, F), (B, 0, 0), (B, H, 0), (B, H, F)], "wall", (1, 1), .9), wall([(A, 0, F), (B, 0, F), (B, H, F), (A, H, F)], "wall", (1, 1), .9)]
 own.append(wall([(B, 0, .002), (1.38, 0, .002), (1.38, H, .002), (B, H, .002)], "wall", (.05, 1), .9))  # (a gap in the corner)
 # the knob on the tunnel side of the door, and the door's origin at its hinge
