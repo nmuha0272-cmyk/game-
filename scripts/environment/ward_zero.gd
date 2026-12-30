@@ -52,6 +52,7 @@ func _ready() -> void:
 	_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	for thin: StandardMaterial3D in [_glass, _cloth, _curtain]:
 		thin.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_walls()
 	_floors()
 	_hall()
 	_nurses()
@@ -74,19 +75,118 @@ func _ready() -> void:
 	add_child(_beep)
 
 
+## The hospital pack's pictures (private, see .gitignore); null when they aren't there.
+func _pack_look(shader: String, pictures: Dictionary) -> ShaderMaterial:
+	var look := ShaderMaterial.new()
+	look.shader = load("res://assets/shaders/%s.gdshader" % shader)
+	for slot: String in pictures:
+		var path := "res://assets/textures/hospital_dl/%s.jpg" % pictures[slot]
+		if not ResourceLoader.exists(path):
+			return null
+		look.set_shader_parameter(slot, load(path))
+	return look
+
+
+## One of the pack's models (private too; only the old-looking ones, no modern machines), standing at `at`, facing +Z before the turn.
+## Gives null when it isn't there, so the caller can build our own instead.
+func _prop(model: String, at: Vector3, turn: float, block := Vector3.ZERO) -> Node3D:
+	var path := "res://assets/models/hospital/%s" % model
+	if not ResourceLoader.exists(path + ".glb") or not ResourceLoader.exists(path + "_base.jpg"):
+		return null
+	var node := (load(path + ".glb") as PackedScene).instantiate() as Node3D
+	node.position = at
+	node.rotation_degrees.y = turn
+	add_child(node)
+	var look := StandardMaterial3D.new()
+	look.albedo_texture = load(path + "_base.jpg")
+	look.albedo_color = Color(0.72, 0.70, 0.64)  # (it has been down here for sixty years)
+	look.roughness = 0.75
+	if ResourceLoader.exists(path + "_orm.jpg"):
+		var orm := load(path + "_orm.jpg") as Texture2D
+		look.roughness = 1.0
+		look.roughness_texture = orm
+		look.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		look.metallic = 1.0
+		look.metallic_texture = orm
+		look.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+	for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		part.visibility_range_end = 46.0
+		for i in part.mesh.get_surface_count():
+			part.set_surface_override_material(i, look if i == 0 else _glass)
+	if block != Vector3.ZERO:
+		_kit.at(at.x, at.y, at.z, turn)
+		_kit.solid(self, Vector3(0, block.y / 2.0, 0), block)
+	return node
+
+
+## A stain from the pack on a wall: `toward` points into the room.
+func _stain(picture: String, at: Vector3, toward: Vector3, size: Vector2) -> void:
+	var path := "res://assets/textures/hospital_dl/%s.webp" % picture
+	if not ResourceLoader.exists(path):
+		return
+	var decal := Decal.new()
+	decal.texture_albedo = load(path)
+	decal.size = Vector3(size.x, 0.3, size.y)
+	var side := Vector3.UP.cross(toward)
+	decal.transform = Transform3D(Basis(side, toward, Vector3.DOWN), at)
+	decal.modulate = Color(0.55, 0.52, 0.46)
+	decal.distance_fade_enabled = true
+	decal.distance_fade_begin = 16.0
+	decal.distance_fade_length = 6.0
+	add_child(decal)
+
+
+func _walls() -> void:
+	var paints := {}
+	for paint: String in ["cream_a", "cream_b", "cream_c", "cream_d", "cream_c_n", "cream_d_n", "green_a", "green_b", "green_c", "green_b_n", "green_c_n"]:
+		paints[paint] = paint
+	var pack := _pack_look("hospital_wall", paints)
+	if pack == null:
+		return
+	pack.set_shader_parameter("grime", preload("res://assets/textures/grime_noise.png"))
+	pack.set_shader_parameter("floor_y", global_position.y)
+	# every wall in here shares this one material, so dressing it dresses them all
+	var wall := load("res://assets/materials/ward_wall.tres") as ShaderMaterial
+	wall.shader = pack.shader
+	for value: Dictionary in pack.shader.get_shader_uniform_list():
+		var given: Variant = pack.get_shader_parameter(value.name)
+		if given != null:
+			wall.set_shader_parameter(value.name, given)
+	_door.albedo_texture = load("res://assets/textures/hospital_dl/frame_paint.jpg")
+	_door.albedo_color = Color(0.40, 0.47, 0.40)
+	for s: Array in [
+			["mold_b", Vector3(-WALL, 2.1, -8.6), Vector3.RIGHT, Vector2(1.8, 1.8)], ["leak_b", Vector3(-WALL, 1.95, -13.3), Vector3.RIGHT, Vector2(1.9, 1.9)],
+			["leak_a", Vector3(WALL, 1.95, -12.6), Vector3.LEFT, Vector2(1.8, 1.8)], ["mold_a", Vector3(WALL, 1.5, -17.6), Vector3.LEFT, Vector2(1.7, 1.7)],
+			["mold_b", Vector3(-WALL, 2.0, -18.8), Vector3.RIGHT, Vector2(2.0, 2.0)], ["leak_b", Vector3(WALL, 1.95, -22.6), Vector3.LEFT, Vector2(1.9, 1.9)],
+			["mold_a", Vector3(-WALL, 0.9, -4.4), Vector3.RIGHT, Vector2(1.5, 1.5)], ["mold_b", Vector3(WARD.end.x, 2.0, -22.3), Vector3.LEFT, Vector2(2.4, 2.0)]]:
+		_stain(s[0], s[1], s[2], s[3])
+
+
 func _floors() -> void:
+	var floor_look: Material = _pack_look("hospital_floor", {"worn": "floor_a", "worn_n": "floor_a_n", "worn_orm": "floor_a_orm", "stained": "floor_b", "stained_n": "floor_b_n", "broken": "floor_c", "broken_n": "floor_c_n", "broken_orm": "floor_c_orm"})
+	if floor_look:
+		(floor_look as ShaderMaterial).set_shader_parameter("grime", preload("res://assets/textures/grime_noise.png"))
+	else:
+		floor_look = LINO
 	for area: Array in [[0.0, -13.0, 2.8, 26.0], [2.7, -6.4, 2.7, 4.0], [5.03, -22.0, 6.35, 8.0], [1.6, -20.0, 0.62, 1.6], [-2.45, -2.0, 2.1, 2.0]]:
 		var lino := MeshInstance3D.new()
 		var flat := PlaneMesh.new()
 		flat.size = Vector2(area[2], area[3])
 		lino.mesh = flat
-		lino.material_override = LINO
+		lino.material_override = floor_look
 		lino.position = Vector3(area[0], 0.012, area[1])
 		add_child(lino)
 	# A hanging ceiling: tiles in a thin metal grid. Some have come down.
 	for area: Array in [[-WALL, WALL, -26.0, 0.0, 4, 37], [WARD.position.x, WARD.end.x, -26.0, -18.0, 9, 11]]:
 		var wide: float = (area[1] - area[0]) / area[4]
 		var deep: float = (area[3] - area[2]) / area[5]
+		var above: Material = _pack_look("hospital_ceiling", {"tiles": "ceiling", "tiles_n": "ceiling_n"})
+		if above:
+			var from := global_position + Vector3(area[0], 0, area[2])
+			(above as ShaderMaterial).set_shader_parameter("corner", Vector2(from.x, from.z))
+			(above as ShaderMaterial).set_shader_parameter("tile", Vector2(wide, deep))
+		else:
+			above = _tile
 		for i: int in area[4]:
 			for j: int in area[5]:
 				var at := Vector3(area[0] + (i + 0.5) * wide, 2.86, area[2] + (j + 0.5) * deep)
@@ -97,9 +197,9 @@ func _floors() -> void:
 				if luck < 0.15:
 					tilt = Vector3(_rng.randf_range(0.2, 0.5), 0, _rng.randf_range(-0.2, 0.2))
 					at.y -= 0.12
-				_kit.box(at, Vector3(wide - 0.02, 0.015, deep - 0.02), _tile, tilt)
+				_kit.box(at, Vector3(wide - 0.02, 0.015, deep - 0.02), above, tilt)
 				if luck > 0.965:  # one that fell
-					_kit.box(Vector3(at.x, 0.03, at.z), Vector3(wide * 0.8, 0.02, deep * 0.7), _tile, Vector3(0.05, luck * 60.0, 0.04))
+					_kit.box(Vector3(at.x, 0.03, at.z), Vector3(wide * 0.8, 0.02, deep * 0.7), above, Vector3(0.05, luck * 60.0, 0.04))
 		for i: int in area[4] + 1:
 			_kit.box(Vector3(area[0] + i * wide, 2.845, (area[2] + area[3]) / 2.0), Vector3(0.025, 0.012, area[3] - area[2]), _steel)
 		for j: int in area[5] + 1:
@@ -123,7 +223,24 @@ func _hall() -> void:
 	for l: Array in [[-2.2, 1], [-6.4, 0], [-10.8, 2], [-15.4, 1], [-18.4, 2], [-22.2, 0]]:
 		_lamp(Vector3(0, 2.80, l[0]), l[1], false)
 	_gurney(-0.95, -12.7, 4.0, true)
-	_gurney(0.92, -23.4, -7.0, false)
+	if not _prop("Trolley_Stretcher_Toppled", Vector3(0.84, 0, -23.3), 172.0, Vector3(0.9, 0.7, 2.0)):
+		_gurney(0.92, -23.4, -7.0, false)
+	_kit.here = Transform3D.IDENTITY
+	for z: float in [-2.75, -3.35]:
+		_prop("Chair_Stacking_Grey_Steel", Vector3(1.04, 0, z), -90.0 + z * 3.0, Vector3(0.45, 0.8, 0.5))
+	_prop("Chair_Stacking_Grey_Steel_Toppled", Vector3(0.72, 0, -4.35), 35.0)
+	_prop("Box_Medical_Supply_Stack_Open", Vector3(-1.05, 0, -4.4), 80.0, Vector3(0.5, 0.6, 0.5))
+	_prop("Cart_Medication_Locking_Blue_Pried", Vector3(-1.0, 0, -8.3), 84.0, Vector3(0.75, 1.0, 0.55))
+	_prop("Bag_Waste_Yellow_Tied", Vector3(-1.08, 0, -14.35), 40.0)
+	_prop("Bag_Waste_Yellow_Tied", Vector3(-0.85, 0, -14.85), 200.0)
+	_prop("Cart_Linen_Hamper", Vector3(1.08, 0, -13.2), 20.0, Vector3(0.45, 0.8, 0.45))
+	_prop("Bin_Pedal_Clinical", Vector3(-1.15, 0, -17.1), 90.0, Vector3(0.4, 0.7, 0.4))
+	_prop("Placard_Clean_Your_Hands", Vector3(-WALL, 1.62, -7.5), 90.0)
+	_prop("Placard_No_Entry", Vector3(WALL, 1.6, -18.75), -90.0)
+	for p: Array in [["Papers_Scattered_Floor", 0.3, -3.6, 20.0], ["Papers_Scattered_Floor", -0.35, -9.5, 140.0], ["Papers_Scattered_Floor", -0.2, -21.6, 260.0],
+			["Paper_Document_Curled_A", 0.1, -6.9, 50.0], ["Paper_Document_Curled_B", 0.45, -12.0, 170.0], ["Paper_Document_Curled_C", -0.7, -18.2, -30.0], ["Patient_Chart_Clipboard", 0.25, -5.2, 65.0],
+			["Weeds_Clump_Pavement_Crack_A", 1.28, -8.95, 0.0], ["Weeds_Clump_Pavement_Crack_A", -1.28, -12.0, 80.0], ["Weeds_Clump_Pavement_Crack_A", -1.25, -25.4, 200.0]]:
+		_prop(p[0], Vector3(p[1], 0.014, p[2]), p[3])
 	_kit.here = Transform3D.IDENTITY
 	# wires hanging out of the holes
 	for w: Array in [[0.4, -7.4, 1.1], [-0.6, -17.6, 0.8], [0.9, -21.8, 1.3], [-0.2, -9.0, 0.6]]:
@@ -161,20 +278,15 @@ func _hall() -> void:
 
 func _room_door(side: int, z: float, number: String, lit: int) -> void:
 	_kit.at(side * WALL, 0, z, -90.0 * side)
-	_kit.box(Vector3(0, 1.08, 0.0), Vector3(1.16, 2.24, 0.10), _rust)
-	_kit.box(Vector3(0, 1.05, 0.045), Vector3(0.98, 2.10, 0.05), _door)
-	_kit.box(Vector3(0, 0.22, 0.073), Vector3(0.88, 0.32, 0.008), _steel)  # kick plate
-	_kit.box(Vector3(0, 1.62, 0.066), Vector3(0.36, 0.46, 0.018), _rust)
 	var pane := ShapeKit.paint(Color(0.55, 0.03, 0.02), 0.3, 0.0, 1.1) if lit else _void
-	_kit.box(Vector3(0, 1.62, 0.071), Vector3(0.28, 0.38, 0.018), pane)
-	for i in 5:
-		_kit.bar(Vector3(-0.14 + i * 0.07, 1.43, 0.083), Vector3(-0.14 + i * 0.07, 1.81, 0.083), 0.004, _steel, 5)
-	_kit.box(Vector3(0.38, 1.0, 0.075), Vector3(0.07, 0.20, 0.012), _steel)
-	_kit.bar(Vector3(0.38, 1.04, 0.08), Vector3(0.38, 1.04, 0.13), 0.011, _steel)
-	_kit.bar(Vector3(0.38, 1.04, 0.13), Vector3(0.25, 1.04, 0.13), 0.011, _steel)
-	_kit.box(Vector3(0, 0.75, 0.10), Vector3(1.16, 0.06, 0.03), _steel)  # barred from outside
+	if _prop("Door_Leaf_Hospital_Vision_0m92_S", _kit.here * Vector3(-0.457, 0, 0.09), -90.0 * side):
+		_kit.box(Vector3(0, 1.17, 0.0), Vector3(1.12, 2.36, 0.10), _rust)
+		_kit.box(Vector3(0.003, 1.575, 0.054), Vector3(0.21, 0.78, 0.008), pane)
+	else:
+		_own_door(pane)
+	_kit.box(Vector3(0, 0.75, 0.135), Vector3(1.16, 0.06, 0.03), _steel)  # barred from outside
 	_kit.solid(self, Vector3(0, 1.1, 0.0), Vector3(1.16, 2.2, 0.16))
-	_text(number, _kit.here * Transform3D(Basis(), Vector3(-0.32, 1.25, 0.074)), 0.0022, 64, Color(0.09, 0.08, 0.07))
+	_text(number, _kit.here * Transform3D(Basis(), Vector3(-0.30, 1.75, 0.093)), 0.0022, 64, Color(0.09, 0.08, 0.07))
 	if lit:
 		var glow := OmniLight3D.new()
 		glow.light_color = Color(1.0, 0.08, 0.04)
@@ -182,6 +294,19 @@ func _room_door(side: int, z: float, number: String, lit: int) -> void:
 		glow.omni_range = 2.4
 		glow.position = _kit.here * Vector3(0, 1.62, 0.4)
 		add_child(glow)
+
+
+func _own_door(pane: Material) -> void:
+	_kit.box(Vector3(0, 1.08, 0.0), Vector3(1.16, 2.24, 0.10), _rust)
+	_kit.box(Vector3(0, 1.05, 0.045), Vector3(0.98, 2.10, 0.05), _door)
+	_kit.box(Vector3(0, 0.22, 0.073), Vector3(0.88, 0.32, 0.008), _steel)  # kick plate
+	_kit.box(Vector3(0, 1.62, 0.066), Vector3(0.36, 0.46, 0.018), _rust)
+	_kit.box(Vector3(0, 1.62, 0.071), Vector3(0.28, 0.38, 0.018), pane)
+	for i in 5:
+		_kit.bar(Vector3(-0.14 + i * 0.07, 1.43, 0.083), Vector3(-0.14 + i * 0.07, 1.81, 0.083), 0.004, _steel, 5)
+	_kit.box(Vector3(0.38, 1.0, 0.075), Vector3(0.07, 0.20, 0.012), _steel)
+	_kit.bar(Vector3(0.38, 1.04, 0.08), Vector3(0.38, 1.04, 0.13), 0.011, _steel)
+	_kit.bar(Vector3(0.38, 1.04, 0.13), Vector3(0.25, 1.04, 0.13), 0.011, _steel)
 
 
 func _text(words: String, place: Transform3D, size: float, big: int, color: Color) -> void:
@@ -201,11 +326,18 @@ func _text(words: String, place: Transform3D, size: float, big: int, color: Colo
 func _lamp(at: Vector3, kind: int, hanging: bool) -> void:
 	_kit.here = Transform3D(Basis.from_euler(Vector3(0.32 if hanging else 0.0, 0, 0.1 if hanging else 0.0)), at - Vector3(0, 0.28 if hanging else 0.0, 0))
 	var tube := ShapeKit.paint(Color(0.62, 0.66, 0.60), 0.3)
-	_kit.box(Vector3.ZERO, Vector3(0.34, 0.06, 1.25), _steel)
-	if kind > 0:
-		tube = ShapeKit.paint(Color(0.80, 0.95, 0.84), 0.3, 0.0, 2.2)
-	for x: float in [-0.08, 0.08]:
-		_kit.tube(Vector3(x, -0.045, 0), 0.016, 1.15, tube, Vector3(PI / 2, 0, 0))
+	var panel := _prop("Light_Troffer_2x4_" + ("Flicker" if kind > 0 else "Diffuser_Open" if at.z > -10.0 else "Dead"), at + Vector3(0, 0.01, 0), 90.0)
+	if panel:
+		tube = (panel.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).get_surface_override_material(0)
+		if kind > 0:
+			tube.emission_enabled = true
+			tube.emission_texture = load("res://assets/models/hospital/Light_Troffer_2x4_Flicker_glow.jpg")
+	else:
+		_kit.box(Vector3.ZERO, Vector3(0.34, 0.06, 1.25), _steel)
+		if kind > 0:
+			tube = ShapeKit.paint(Color(0.80, 0.95, 0.84), 0.3, 0.0, 2.2)
+		for x: float in [-0.08, 0.08]:
+			_kit.tube(Vector3(x, -0.045, 0), 0.016, 1.15, tube, Vector3(PI / 2, 0, 0))
 	if kind == 0:
 		return
 	var light := OmniLight3D.new()
@@ -308,14 +440,21 @@ func _nurses() -> void:
 	add_child(board)
 	_kit.here = Transform3D.IDENTITY
 	_kit.box(Vector3(2.8, 1.55, -4.42), Vector3(1.7, 1.1, 0.03), _wood)
-	# a chair that fell over
+	_prop("Patient_Chart_Clipboard", Vector3(1.62, 1.09, -6.3), 72.0)
+	_prop("Paper_Document_Curled_B", Vector3(1.58, 1.09, -5.85), 110.0)
+	_prop("Papers_Scattered_Floor", Vector3(2.6, 0.014, -7.6), 60.0)
+	_prop("Box_Medical_Supply_Tipped_Spilled", Vector3(3.1, 0, -5.4), -50.0)
+	_fallen_chair()
+	_text("NURSES", Transform3D(Basis(Vector3.UP, -PI / 2), Vector3(1.49, 2.62, -6.4)), 0.003, 72, Color(0.62, 0.58, 0.46))
+
+
+func _fallen_chair() -> void:
 	_kit.here = Transform3D(Basis.from_euler(Vector3(PI / 2.0, 0.6, 0)), Vector3(2.75, 0.24, -6.6))
 	_kit.box(Vector3(0, 0.45, 0), Vector3(0.42, 0.04, 0.42), _leather)
 	_kit.box(Vector3(0, 0.78, -0.2), Vector3(0.42, 0.34, 0.03), _leather)
 	for sx: float in [-0.19, 0.19]:
 		for sz: float in [-0.19, 0.19]:
 			_kit.bar(Vector3(sx, 0, sz), Vector3(sx, 0.62 if sz < 0.0 else 0.45, sz), 0.012, _steel)
-	_text("NURSES", Transform3D(Basis(Vector3.UP, -PI / 2), Vector3(1.49, 2.62, -6.4)), 0.003, 72, Color(0.62, 0.58, 0.46))
 
 
 func _ward() -> void:
@@ -329,8 +468,16 @@ func _ward() -> void:
 	for i in 6:
 		var x := 3.5 + (i % 3) * 1.85
 		var near := i < 3
-		_bed(x, -19.25 if near else -24.75, 0.0 if near else 180.0, i)
+		_bed(x, -18.9 if near else -25.1, 180.0 if near else 0.0, i)
 	_lamp(Vector3(5.0, 2.80, -22.0), 1, false)
+	_prop("Cabinet_Instrument_Stainless_1m2_Looted", Vector3(WARD.position.x + 0.03, 0, -22.9), 90.0, Vector3(1.2, 1.9, 0.5))
+	_prop("Bag_Waste_Yellow_Tied", Vector3(2.3, 0, -25.4), 100.0)
+	_prop("Trolley_Instrument_Stainless_Empty", Vector3(5.6, 0, -21.0), 25.0, Vector3(0.75, 0.9, 0.45))
+	_prop("Wheelchair_Steel_Navy_Sling_Broken", Vector3(3.2, 0, -22.7), 130.0, Vector3(0.6, 0.8, 0.8))
+	_prop("Wheel_Wheelchair_Detached", Vector3(3.9, 0.014, -21.9), 0.0)
+	_prop("Pillow_Ticking_Stained", Vector3(4.6, 0.012, -23.2), 40.0)
+	_prop("Papers_Scattered_Floor", Vector3(5.2, 0.014, -22.6), 200.0)
+	_prop("Patient_Chart_Clipboard", Vector3(6.3, 0.014, -22.3), 30.0)
 	# the big bed at the end: number 7, bent open from inside
 	_kit.at(7.55, 0, -22.0, -90)
 	_kit.box(Vector3(0, 0.50, 0), Vector3(1.5, 0.12, 1.1), _leather)
@@ -390,7 +537,10 @@ func _bed(x: float, z: float, turn: float, which: int) -> void:
 			_kit.bar(Vector3(-0.28 + i * 0.14, 0.42, s), Vector3(-0.28 + i * 0.14, tall, s), 0.007, _rust, 5)
 	_kit.box(Vector3(0, 0.40, 0.13), Vector3(0.86, 0.05, 1.72), _rust)
 	_kit.box(Vector3(0, 0.49, 0.13), Vector3(0.80, 0.13, 1.66), _cloth)
-	_kit.ball(Vector3(0, 0.60, -0.50), 0.22, _cloth, Vector3(1.3, 0.28, 0.72))
+	if not _prop("Pillow_Ticking_Stained", _kit.here * Vector3(0.02, 0.552, -0.48), turn + which * 7.0 - 12.0):
+		_kit.ball(Vector3(0, 0.60, -0.50), 0.22, _cloth, Vector3(1.3, 0.28, 0.72))
+	if which % 3 != 2:
+		_prop("Locker_Bedside_Ward", _kit.here * Vector3(-0.70, 0, -0.58), turn)
 	if which in [1, 3]:
 		_kit.ball(Vector3(0.05, 0.555, 0.15), 0.25, _blood, Vector3(1.0, 0.03, 1.6))
 	if which in [0, 4]:

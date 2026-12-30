@@ -42,3 +42,7 @@ __pycache__/
 /assets/models/desk/
 # The safe room's model and pictures someone sent us (license not known yet). Without them: a plain room.
 /assets/models/room/
+# Pictures and models from the Abandoned Hospital pack (F07, atlaskits). We may use them in the
+# game, but not hand them out, and this repo is public. Without them: our own floor and ceiling.
+/assets/textures/hospital_dl/
+/assets/models/hospital/
