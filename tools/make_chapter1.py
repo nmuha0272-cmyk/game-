@@ -38,7 +38,7 @@ STING=A("stinger.wav"); SNAP=A("cable_snap.wav"); HUM=A("elevator_hum.wav"); BUZ
 LORE=lambda k: sc.ext("Resource",f"res://lore/{k}.tres")
 
 MAT=lambda k: ER(sc.ext("Material", f"res://assets/materials/{k}.tres"))
-ROCK=MAT("terrain"); CONC=MAT("concrete_wall"); WALL=MAT("painted_wall"); WOOD=MAT("wood"); DWOOD=MAT("dark_wood")
+CLINIC_WALL=MAT("clinic_wall"); ROCK=MAT("terrain"); CONC=MAT("concrete_wall"); WALL=MAT("painted_wall"); WOOD=MAT("wood"); DWOOD=MAT("dark_wood")
 METAL=MAT("rusty_metal"); RUST=METAL; FENCE=MAT("chainlink"); ROAD=MAT("asphalt"); FLOOR=MAT("concrete_floor"); LINO=MAT("lino_floor")
 CINDER=MAT("cinder_block"); STONE=MAT("rock")
 CAR=SR(sc.sub("StandardMaterial3D", albedo_color=col(0.22,0.27,0.3), roughness="0.45", metallic="0.6"))
@@ -62,7 +62,11 @@ sc.node("Moon","DirectionalLight3D",".",transform=xform((0,20,0),30,-35),light_c
 for g in ["Exterior","Station","Underground","Puzzles","Lore","Lights","Sound","Triggers","Checkpoints","ItemSpawnPoints","Monsters"]:
     sc.node(g,"Node3D",".")
 
+# The rooms where people were treated and watched get hospital walls (scripts/environment/station_dress.gd).
+CLINIC={"DoorSlotD4","AirlockInnerSlot","TunnelLab","SpecimenLab","ArchiveSlot","MorgueHall","MorgueHallS","Morgue","ColdDoorSlot","ColdRoom","DormSlot","DormBunks",
+        "DormLink","DormUtility","ShowerRoom","ObsDoorSlot","ObsHallA","ObsHallB","ObsHallC","BoothDoorSlot","Booth"}
 def B(name,parent,c,s,mt=CONC,collide=True,yaw=0,pitch=0,op=None):
+    if name in CLINIC and mt==ROCK: mt=CLINIC_WALL
     props=dict(transform=xform(c,yaw,pitch),size=v3(*s),material=mt)
     if collide: props["use_collision"]="true"
     if op is not None: props["operation"]=str(op)
@@ -171,6 +175,7 @@ def light(name,parent,pos,color=(0.8,1,0.88),energy=1.0,rng=7.0,flicker=None,pul
             # Mostly an old warm-white lamp, only leaning toward the room's color:
             # one pure color over everything looks like a disco, not a real place.
             lamp=(1.0,0.90,0.74); color=tuple(round(0.56*t+0.44*l,3) for t,l in zip(tint,lamp)); energy=round(energy*1.25,3)
+            if pos[1]<-0.5 and fixture=="auto": energy=round(energy*1.4,3); rng+=1.0
     if fixture=="auto":
         x,y,z=pos
         fixture="bulb" if y<-0.5 else ("tube" if -10<=x<=10 and -16<=z<=0 and y>2 else None)
@@ -422,6 +427,10 @@ BX("DirectorWall",St,2,10,0,H,-6.3,-6.0,WALL)
 # The walls go on above the two open doorways.
 BX("LintelOffice",St,-1.15,-0.85,2.25,H,-4,-2.5,WALL); BX("LintelBreak",St,1.85,2.15,2.25,H,-3,-1.5,WALL)
 sc.node("Clutter","Node3D",St,script=ER(SC("res://scripts/environment/station_clutter.gd")))
+# Ward Zero's peeling walls, floor, ceiling and furniture for the station (and some for the tunnels).
+sc.node("Dress","Node3D",St,script=ER(SC("res://scripts/environment/station_dress.gd")))
+# Dust, dripping water, swinging lamps and rats, everywhere.
+sc.node("SmallLife","Node3D",".",script=ER(SC("res://scripts/environment/small_life.gd")))
 # The roof has fallen in over the west office (HOLE): it's built in four pieces round the gap.
 HOLE=(-5.5,-3.0,-8.5,-6.5)  # x1, x2, z1, z2
 BX("RoofN",St,-10.3,10.3,H,H+0.3,-16.3,HOLE[2],CONC); BX("RoofS",St,-10.3,10.3,H,H+0.3,HOLE[3],0.3,CONC)
@@ -1943,7 +1952,7 @@ for rooms,tint_at in [([(4,14,-44.5,-35.5)],(9,-40)),([(16.5,25.5,-47,-37)],(21,
 # Colored lamps in the big rooms that only had one or two pale ones.
 for name,pos,rng in [("ColorCell",(6.5,-5.6,-84),7),("ColorElevator",(33,-5.5,-74),9),("ColorLab",(77,-5.6,-60.5),8),("ColorArchive",(71,-5.6,-91),9),
                      ("ColorMorgue",(55,-6.7,-84),8),("ColorComms",(68,-6.7,-48),6),("ColorDorm",(15,-6.7,-54),5),("ColorPump",(18,-5.7,-80),6)]:
-    light(name,"Lights",pos,energy=0.55,rng=rng,flicker=0.35,shadow=False)
+    light(name,"Lights",pos,energy=0.9 if n=="ColorMorgue" else 0.55,rng=rng,flicker=0.35,shadow=False)
 
 # steel ribs along the tunnels, so they feel like real tunnels
 for k,z in enumerate([-47.6,-51.4,-57.2,-65.2,-69.8,-73.9]):
