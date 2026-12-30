@@ -63,7 +63,7 @@ func _skin() -> StandardMaterial3D:
 	skin.rim_enabled = true  # a cold wet edge when light comes from behind
 	skin.rim = 0.22
 	skin.rim_tint = 0.2
-	skin.normal_texture = load(FOLDER + "creep_normal.webp")
+	skin.normal_texture = load(FOLDER + ("creep_skin_normal.webp" if ResourceLoader.exists(FOLDER + "creep_skin_normal.webp") else "creep_normal.webp"))
 	skin.roughness_texture = load(FOLDER + ("creep_wet.webp" if ResourceLoader.exists(FOLDER + "creep_wet.webp") else "creep_rough.webp"))
 	skin.ao_enabled = true
 	skin.ao_texture = load(FOLDER + "creep_ao.webp")

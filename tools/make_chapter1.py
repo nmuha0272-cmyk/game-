@@ -451,6 +451,9 @@ chair("ChairEng",-4,-10,180); chair("ChairFile",-5,-4,0); chair("ChairTipped",-7
 chair("ChairBreak1",4.8,-2.0,180)  # (out of the closet door's way); chair("ChairBreak2",6.7,-2,200,tipped=True)
 for k,(z,drawers) in enumerate([(-2.1,4),(-2.6,3),(-3.1,4),(-3.6,2)]):
     cabinet(f"Cabinet{k}",St,(-9.48,0,z),90+(0,2,-1,3)[k],drawers)
+# An old writing desk against the director's back wall (a downloaded model; without it: our own desk).
+prop("WritingDesk",St,"desk",(4.35,0,-15.44),180,(1.17,1,1.2),WOOD,("box",(1.17,1.28,0.76),(0,0.64,0)))
+next(n for n in reversed(sc.nodes) if n[0]=="WritingDesk")[6].update(script=ER(sc.ext("Script","res://scripts/environment/model_prop.gd")),model=S("res://assets/models/desk/writing_desk.glb"),turn="180.0")
 BX("Bookshelf",St,2.2,2.6,0,2.0,-14.5,-12.5,DWOOD)
 for k,y in enumerate([0.5,1.0,1.5]):
     BX(f"Books{k}",St,2.25,2.55,y,y+0.3,-14.4,-12.6+(-0.4 if k==1 else 0),CAR,collide=False)
