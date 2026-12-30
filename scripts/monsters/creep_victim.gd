@@ -16,6 +16,7 @@ const BELLY := 1.12
 var _eating: AudioStreamPlayer3D
 var _rig: CreepRig
 var _wait := 1.0
+var _clock := 0.0
 var _torch: SpotLight3D
 var _rng := RandomNumberGenerator.new()
 
@@ -40,7 +41,8 @@ func is_eaten_now() -> bool:
 
 func _process(delta: float) -> void:
 	# The dying flashlight.
-	var t := Time.get_ticks_msec() / 1000.0
+	_clock += delta
+	var t := _clock
 	_torch.light_energy = 3.4 * (1.0 if sin(t * 1.3) + sin(t * 17.0) * 0.25 > -0.92 else 0.25)
 	if _rig == null and monster != null:
 		var found := monster.find_children("*", "CreepRig", true, false)

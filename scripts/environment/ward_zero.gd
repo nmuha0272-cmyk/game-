@@ -23,6 +23,7 @@ var _rng := RandomNumberGenerator.new()
 var _chair := Node3D.new()
 var _stop := 0
 var _ward_time := 0.0
+var _clock := 0.0
 var _lamps: Array = []  # [light, glowing material, strength, kind]
 var _exit: StandardMaterial3D
 var _exit_light: OmniLight3D
@@ -42,7 +43,7 @@ var _leather := ShapeKit.paint(Color(0.10, 0.045, 0.03), 0.5)
 var _tile := ShapeKit.surface("plaster", 0.9, Color(0.40, 0.39, 0.33))
 var _wood := ShapeKit.surface("wood", 1.0, Color(0.42, 0.33, 0.26))
 var _paper := ShapeKit.paint(Color(0.50, 0.46, 0.36), 0.95)
-var _blood := ShapeKit.paint(Color(0.085, 0.004, 0.003), 0.12)
+var _blood := ShapeKit.paint(Color(0.085, 0.004, 0.003), 0.34)
 var _glass := ShapeKit.paint(Color(0.45, 0.55, 0.50, 0.22), 0.06)
 
 
@@ -487,9 +488,27 @@ func _ending() -> void:
 
 func _wheelchair() -> void:
 	var kit := ShapeKit.new()
-	kit.box(Vector3(0, 0.5, 0), Vector3(0.44, 0.03, 0.42), _leather)
-	kit.box(Vector3(0, 0.80, -0.22), Vector3(0.44, 0.46, 0.03), _leather, Vector3(-0.1, 0, 0))
-	kit.ball(Vector3(0.03, 0.52, 0.02), 0.16, _blood, Vector3(1.0, 0.05, 1.0))
+	var worn := ShapeKit.surface("plaster", 2.2, Color(0.16, 0.10, 0.075), 0.9)
+	worn.metallic_specular = 0.25
+	worn.uv1_world_triplanar = false
+	kit.box(Vector3(0, 0.5, 0), Vector3(0.44, 0.03, 0.42), worn)
+	kit.box(Vector3(0, 0.80, -0.22), Vector3(0.44, 0.46, 0.03), worn, Vector3(-0.1, 0, 0))
+	# old blood, soaked in: on the seat and down the back
+	for stain: Array in [[Vector3(0.02, 0.517, 0.0), Vector2(0.40, 0.40), Vector3.ZERO, 0.31], [Vector3(-0.02, 0.76, -0.198), Vector2(0.40, 0.38), Vector3(PI / 2 - 0.1, 0, 0), 0.72]]:
+		var spot := MeshInstance3D.new()
+		var flat := PlaneMesh.new()
+		flat.size = stain[1]
+		spot.mesh = flat
+		var look := ShaderMaterial.new()
+		look.shader = preload("res://assets/shaders/blood_pool.gdshader")
+		look.set_shader_parameter("grime", preload("res://assets/textures/grime_noise.png"))
+		look.set_shader_parameter("size", 1.6)
+		look.set_shader_parameter("shift", stain[3])
+		look.set_shader_parameter("dry", 0.45)
+		spot.material_override = look
+		spot.position = stain[0]
+		spot.rotation = stain[2]
+		_chair.add_child(spot)
 	for s: float in [-0.27, 0.27]:
 		kit.ring(Vector3(s, 0.31, -0.08), 0.285, 0.31, _black, Vector3(0, 0, PI / 2))
 		kit.ring(Vector3(s * 1.13, 0.31, -0.08), 0.25, 0.262, _steel, Vector3(0, 0, PI / 2))
@@ -521,7 +540,8 @@ func _watched(spot: Vector3) -> bool:
 
 
 func _process(delta: float) -> void:
-	var t := Time.get_ticks_msec() / 1000.0
+	_clock += delta
+	var t := _clock
 	for i in _lamps.size():
 		var lamp: Array = _lamps[i]
 		var wave := sin(t * 2.1 + i * 5.0) + sin(t * 23.0 + i * 3.0) * 0.6 + sin(t * 61.0) * 0.3

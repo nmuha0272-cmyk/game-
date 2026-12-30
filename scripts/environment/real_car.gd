@@ -16,6 +16,7 @@ const TYPES := ["glb", "gltf", "fbx", "blend"]
 const TOWARD_DRIVER := Vector3(0.0, 0.419, -0.908)
 const OFF_THE_GLASS := Vector3(0.0, 0.873, 0.487)
 const WIPER_SWEEP := 1.65
+const MOST_TURN := 0.24
 ## Paint outside, dark cloth inside (the roof is one thin sheet).
 const PAINT := """shader_type spatial;
 render_mode cull_disabled;
@@ -80,6 +81,7 @@ func _set_up(model: Node3D, turn: float, length: float, offset: Vector3) -> void
 		if node:
 			_wipers.append(node)
 	for node in model.find_children("Wheel_*", "MeshInstance3D", true, false):
+		_true_wheel(node)
 		_wheels.append(node)
 		_wheel_radius = maxf((node as MeshInstance3D).get_aabb().size.y * 0.5 * model.scale.y, 0.1)
 	for node in model.find_children("*", "MeshInstance3D", true, false):
@@ -88,6 +90,40 @@ func _set_up(model: Node3D, turn: float, length: float, offset: Vector3) -> void
 			var material := mesh.surface_get_material(i) as StandardMaterial3D
 			if material and material.resource_name == "car_tail" and not material in _tail:
 				_tail.append(material)
+
+
+## In the car's file the rims sit lower than the middle of the tires, so they would
+## wobble around; and the brakes are part of the wheels, so they would spin along. This
+## puts the rim in the middle and leaves the brakes standing still (on a copy).
+func _true_wheel(wheel: MeshInstance3D) -> void:
+	var turning := ArrayMesh.new()
+	var still := ArrayMesh.new()
+	var off := Vector3.ZERO
+	for i in wheel.mesh.get_surface_count():
+		if wheel.mesh.surface_get_material(i).resource_name == "car_rim":
+			var points: PackedVector3Array = wheel.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+			var box := AABB(points[0], Vector3.ZERO)
+			for point in points:
+				box = box.expand(point)
+			off = box.get_center() * Vector3(0, 1, 1)
+	for i in wheel.mesh.get_surface_count():
+		var look := wheel.mesh.surface_get_material(i)
+		var parts := wheel.mesh.surface_get_arrays(i)
+		if look.resource_name in ["car_rim", "car_black"]:
+			var points: PackedVector3Array = parts[Mesh.ARRAY_VERTEX]
+			for k in points.size():
+				points[k] -= off
+			parts[Mesh.ARRAY_VERTEX] = points
+		var to := still if look.resource_name in ["car_brake", "car_black"] else turning
+		to.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, parts)
+		to.surface_set_material(to.get_surface_count() - 1, look)
+	wheel.mesh = turning
+	if still.get_surface_count() > 0:
+		var brakes := MeshInstance3D.new()
+		brakes.name = "Brakes" + wheel.name.trim_prefix("Wheel")
+		brakes.mesh = still
+		brakes.transform = wheel.transform
+		wheel.get_parent().add_child(brakes)
 
 
 func _line_the_roof(model: Node3D) -> void:
@@ -106,8 +142,10 @@ func _line_the_roof(model: Node3D) -> void:
 
 ## The model drove this many meters: turn the wheels to match.
 func roll(meters: float) -> void:
+	# (Never too far in one picture: fast wheels seem to stand still or go backwards.)
+	var turn := clampf(meters / _wheel_radius, -MOST_TURN, MOST_TURN)
 	for wheel in _wheels:
-		wheel.rotate_object_local(Vector3.RIGHT, meters / _wheel_radius)
+		wheel.rotate_object_local(Vector3.RIGHT, turn)
 
 
 ## Turns the steering wheel (radians, + = left).
