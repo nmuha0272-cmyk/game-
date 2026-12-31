@@ -11,6 +11,7 @@ It's moved over **one phase at a time**.
 | U2.5 | **The Deepwell car home screen** (car on the forest road, choose your character inside the car), **the newspaper intro**, **the chapter intro**, **the trunk scene** at the team's car by the station (Eli and Cole take the pistols, talk about the missing people, Eli shows the old photo of his mom and dad), **the team's talk**, **pistols** (click to shoot, R to reload; a hit stuns the Long Man), **real textures instead of silver** | done |
 | **U3** | **All of Chapter 1's puzzles** (levers, buttons, things you hold, fuse boxes, card readers, keypads, breaker panels, the radio, the terminal, the darkroom, the generator, tape machines, the pressure plate, the airlock, the Morse lamp), **locked doors** (keycards, a jammed door and the crowbar), **the inventory** (a Resident Evil 4 style case: items take up space by size, with pictures and counts), **the chapter ending** in the elevator, **less shiny models** | **← now** |
 | U3.5 | **The new Chapter 1** (blood, rust and dark tunnels, signs that need light, the monster sneaking up behind you, heartbeat and random scares, Ethan's chalk trail and hidden room, the new story talks, the demo ending) | written, needs a playtest in Unity |
+| U3.6 | **The hospital look** (Ward Zero with the wheelchair that moves, the computer room, the lab, morgue and dorm, the missing person), **small moving things** (dust, dripping water, swinging lamps, rats) | written, needs a playtest in Unity |
 | U4 | Downed / help up, hiding in lockers, the reveal cutscene | |
 | U5 | Chapter 2 | |
 | U6 | The Deepwell car menu, animations | |
@@ -159,6 +160,11 @@ you once).
   so **change the level in Godot** (`tools/make_chapter1.py`), re-export, and
   both versions match. Re-export (from the main folder, with Godot 4.7):
   `godot --headless -s tools/export_for_unity.gd`
+- **Two versions of the level.** If the private models are there (the hospital pack,
+  desks, cabinets...), the export makes `chapter1_full.json` and
+  `chapter1_full_level.glb`. Unity uses those when it finds them. They stay out of
+  this public repo (see `.gitignore`), so a fresh copy from GitHub shows the plainer
+  `chapter1` level.
 - `Assets/Scripts/` is the C# code, one job per file:
 
 | File | Job |
@@ -171,6 +177,8 @@ you once).
 | `SZWorld` | One chapter being played: doors, items, notes, triggers, checkpoints, the Long Man, other players, and keeping everyone in sync online |
 | `SZNet` | Online: Host / Join over UDP port 7777 (no extra packages) |
 | `SZLevelBuilder` | Builds the level: model + colliders, lights, signs, fog |
+| `SZSmallLife` | Dust, dripping water, swinging lamps and the rats |
+| `SZWardZero` | The wheelchair and the heart monitor in Ward Zero |
 | `SZLevelData` | The shape of the JSON file |
 | `SZPlayer` | You: moving, stamina, flashlight battery, items, abilities, getting caught |
 | `SZRemotePlayer` | Another player in an online game |

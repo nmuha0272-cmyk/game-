@@ -27,6 +27,9 @@ namespace Deepwell
         public PuzzleData[] puzzles;
         public SpawnData[] lockers;   // lockers to hide in (door faces +Z)
         public StainData[] stains;    // blood, rust and grime on walls and floors
+        public SpawnData ward;        // where Ward Zero is (the hospital wing)
+        public DripData[] drips;      // water dripping from the ceiling
+        public RatData[] rats;        // each rat's two hiding places
         public MoonData moon;
         public EnvironmentData environment;
 
@@ -41,6 +44,7 @@ namespace Deepwell
         public float[] p, r, color;
         public float energy, range, angle, flicker;
         public bool shadow, spot, pulse, starts_off;
+        public bool swings;     // hangs from a cable
         public int group = -1;  // a puzzle's light group: dark until it's solved
     }
 
@@ -73,6 +77,19 @@ namespace Deepwell
     {
         public string tex;
         public float[] p, r, size, color;
+    }
+
+    [Serializable]
+    public class DripData
+    {
+        public float[] top, ground;
+        public float gap;
+    }
+
+    [Serializable]
+    public class RatData
+    {
+        public float[] a, b;
     }
 
     [Serializable]

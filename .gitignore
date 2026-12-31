@@ -46,3 +46,6 @@ __pycache__/
 # game, but not hand them out, and this repo is public. Without them: our own floor and ceiling.
 /assets/textures/hospital_dl/
 /assets/models/hospital/
+# (Unity copies made from the private packs: the full level export and its stains)
+/unity/Deepwell/Assets/Resources/Levels/chapter1_full*
+/unity/Deepwell/Assets/Resources/Textures/StainsPrivate*

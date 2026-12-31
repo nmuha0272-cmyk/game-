@@ -11,6 +11,11 @@ extends SceneTree
 ##   signs, spawn points, extra box colliders, the moon, fog and ambient light,
 ##   items, lore notes, checkpoints, story triggers and the Long Man's patrol.
 ##
+## With the private packs in place (hospital, desks, computer room..., see .gitignore)
+## the files are called chapter1_full.json and chapter1_full_level.glb instead: Unity
+## prefers those, and git ignores them. Afterwards make the .glb smaller:
+##     python3 tools/shrink_glb.py in.glb out.glb 1024
+##
 ## Godot and glTF are right-handed; Unity is left-handed. Unity's glTF importer
 ## (glTFast) flips X, so this file does the same for the JSON data:
 ## position (x, y, z) -> (-x, y, z), rotation quaternion (x, y, z, w) -> (x, -y, -z, w).
@@ -20,12 +25,14 @@ const OUT_DIR := "res://unity/Deepwell/Assets/Resources/Levels/"
 const DOOR_SCENE := "res://scenes/interactables/door.tscn"
 ## Groups of nodes that aren't static level geometry (players, items, triggers...).
 const SKIP_BRANCHES := ["Players", "Items", "ItemSpawnPoints", "Monsters", "Triggers",
-	"Checkpoints", "Cutscenes", "Sound", "SpawnPoints", "Navigation", "OpeningDialogue"]
+	"Checkpoints", "Cutscenes", "Sound", "SpawnPoints", "Navigation", "OpeningDialogue", "SmallLife"]
+const PRIVATE_SIGN := "res://assets/models/hospital/Papers_Scattered_Floor.glb"  # there: a private export
+const STAINS_DIR := "res://unity/Deepwell/Assets/Resources/Textures/"
 
 var data := {"lights": [], "doors": [], "labels": [], "spawns": [], "colliders": [],
 	"items": [], "lore": [], "lore_book": [], "checkpoints": [], "triggers": [], "monster": {},
 	"cutscenes": [], "dialogue": [], "team_car": {}, "puzzles": [], "lockers": [],
-	"stains": [], "moon": {}, "environment": {}}
+	"stains": [], "moon": {}, "environment": {}, "ward": {}, "drips": [], "rats": [], "dust": []}
 var _export_root: Node3D
 var _mesh_count := 0
 var _level: Node
@@ -36,6 +43,9 @@ var _mover := -1
 ## While walking something a downloaded asset can replace in Unity (a desk, a
 ## computer, the team's car): "DESK_12" etc. Its meshes are named "SLOT_DESK_12_...".
 var _slot_tag := ""
+## Things Unity moves itself: "CHAIR_" (Ward Zero's wheelchair), "LAMP_12_" (hangs from light 12).
+var _moving_tag := ""
+var _ward_lamps := {}  # light -> how broken it is
 var _slot_count := 0
 
 
@@ -52,6 +62,26 @@ func _run() -> void:
 	root.add_child(level)
 	for i in 6:
 		await process_frame  # let the CSG shapes build their meshes
+	# The computer room, awake.
+	var computers := level.get_node_or_null("Underground/ComputerRoom")
+	if computers:
+		computers.set_process(false)
+		computers.visible = true
+		computers.show_moment(30.0)
+	var ward := level.get_node_or_null("Underground/WardZero") as Node3D
+	if ward:
+		ward.set_process(false)
+		data.ward = {"p": pos(ward.global_position), "r": rot(ward.global_basis)}
+		for lamp: Array in ward.get("_lamps"):
+			(lamp[0] as Light3D).light_energy = lamp[2]
+			_ward_lamps[lamp[0]] = [0.0, 0.25, 0.8, 0.2][lamp[3]]
+	var life := level.get_node_or_null("SmallLife")
+	if life:
+		life.set_process(false)
+		for drip: Dictionary in life.get("_drips"):
+			data.drips.append({"top": pos(drip.top), "ground": pos(drip.ground), "gap": drip.gap})
+		for way: Array in life.RATS:
+			data.rats.append({"a": pos(way[0]), "b": pos(way[1])})
 
 	_export_root = Node3D.new()
 	_export_root.name = "Chapter1Level"
@@ -70,15 +100,17 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
+	var called := "chapter1_full" if ResourceLoader.exists(PRIVATE_SIGN) else "chapter1"
 	var err := doc.append_from_scene(_export_root, state)
 	if err == OK:
-		err = doc.write_to_filesystem(state, ProjectSettings.globalize_path(OUT_DIR + "chapter1_level.glb"))
-	var file := FileAccess.open(OUT_DIR + "chapter1.json", FileAccess.WRITE)
+		err = doc.write_to_filesystem(state, ProjectSettings.globalize_path(OUT_DIR + called + "_level.glb"))
+	var file := FileAccess.open(OUT_DIR + called + ".json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(data, " "))
 	file.close()
 	print("unity export: glb %s, %d meshes, %d lights, %d doors, %d labels, %d spawns, %d colliders" % [
 		"ok" if err == OK else "FAILED (%d)" % err, _mesh_count, data.lights.size(), data.doors.size(),
 		data.labels.size(), data.spawns.size(), data.colliders.size()])
+	print("unity export: %s, %d stains, %d drips, %d rats, ward %s" % [called, data.stains.size(), data.drips.size(), data.rats.size(), not data.ward.is_empty()])
 	print("unity export: %d puzzle pieces, %d lockers" % [data.puzzles.size(), data.lockers.size()])
 	print("unity export: %d items, %d lore, %d checkpoints, %d triggers, monster %s (%d patrol points)" % [
 		data.items.size(), data.lore.size(), data.checkpoints.size(), data.triggers.size(),
@@ -129,6 +161,9 @@ func _walk_child(child: Node, node: Node, level: Node) -> void:
 						"chase": t.get("monster") != null}))
 		elif child.name == "Monsters":
 			_add_monster(child)
+			var victim := child.get_node_or_null("Victim")
+			if victim:
+				_walk(victim, level)  # the missing trucker, and his lamp
 		elif child.name == "Cutscenes":
 			for c in child.get_children():
 				if c.get("shots") is Array:
@@ -136,7 +171,7 @@ func _walk_child(child: Node, node: Node, level: Node) -> void:
 		return
 	# Interactive things (doors, puzzles, lore, items) are scenes of their own.
 	# Doors become data; the rest come in later phases.
-	if child.scene_file_path.begins_with("res://assets/models/item_pack/"):
+	if child.scene_file_path.ends_with(".glb"):
 		_walk(child, level)  # just decoration: part of the level model
 		return
 	if child.scene_file_path != "":
@@ -158,6 +193,11 @@ func _walk_child(child: Node, node: Node, level: Node) -> void:
 	if child.name == "TeamCar":
 		data.team_car = {"p": pos(child.global_position), "r": rot(child.global_basis)}
 	if child.name == "TrunkLid" or str(child.name).begins_with("TrunkPistol"):
+		return
+	if child.get_parent().name == "WardZero" and child == child.get_parent().get("_chair"):
+		_moving_tag = "CHAIR_"
+		_walk(child, level)
+		_moving_tag = ""
 		return
 	# Puzzle movers (the fence gate, shutters, flood water...): Unity moves
 	# everything inside them when their puzzle is solved.
@@ -182,15 +222,23 @@ func _walk_child(child: Node, node: Node, level: Node) -> void:
 		return  # its children are part of the same baked mesh
 	if child is MultiMeshInstance3D:
 		_add_multimesh(child)
-	elif child is MeshInstance3D and child.mesh and child.is_visible_in_tree():
+	elif child is MeshInstance3D and child.mesh and child.is_inside_tree() and child.is_visible_in_tree():
 		_add_mesh(child.mesh, child.global_transform, _materials_of(child), str(child.name), false)
 	elif child is OmniLight3D or child is SpotLight3D:
+		if child.light_energy < 0.02 or not child.is_visible_in_tree():
+			return
 		_add_light(child)
+		if child.has_node("Cable"):  # it swings (scripts/environment/small_life.gd)
+			data.lights[-1]["swings"] = true
+			_moving_tag = "LAMP_%d_" % (data.lights.size() - 1)
+			_walk(child, level)
+			_moving_tag = ""
+			return
 	elif child is Label3D and child.is_visible_in_tree():
 		_add_label(child)
 	elif child is Decal and child.is_visible_in_tree():
 		# Blood, rust and grime. The picture shines along the decal's -Y.
-		data.stains.append({"tex": str(child.texture_albedo.resource_path.get_file().get_basename()),
+		data.stains.append({"tex": _stain_picture(child.texture_albedo),
 			"p": pos(child.global_position), "r": rot(child.global_basis),
 			"size": [child.size.x, child.size.z], "color": color(child.modulate)})
 	elif child is DirectionalLight3D:
@@ -203,6 +251,23 @@ func _walk_child(child: Node, node: Node, level: Node) -> void:
 	elif child is CollisionShape3D and child.shape and child.get_parent() is StaticBody3D:
 		_add_collider(child)
 	_walk(child, level)
+
+
+## Copies a stain's picture for Unity (which can't read .webp). Ones we may not share go in their own folder.
+func _stain_picture(picture: Texture2D) -> String:
+	var called := str(picture.resource_path.get_file().get_basename())
+	if picture.resource_path.contains("_dl/"):
+		var to := STAINS_DIR + "StainsPrivate/" + called + ".png"
+		if not FileAccess.file_exists(to):
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(to.get_base_dir()))
+			var image := picture.get_image()
+			if image.is_compressed():
+				image.decompress()
+			var big := maxi(image.get_width(), image.get_height())
+			if big > 1024:
+				image.resize(image.get_width() * 1024 / big, image.get_height() * 1024 / big, Image.INTERPOLATE_LANCZOS)
+			image.save_png(ProjectSettings.globalize_path(to))
+	return called
 
 
 func _materials_of(mi: MeshInstance3D) -> Array:
@@ -225,7 +290,7 @@ func _add_mesh(mesh: Mesh, xform: Transform3D, mats: Array, label: String, solid
 	mi.mesh = mesh
 	mi.transform = xform
 	_mesh_count += 1
-	mi.name = ("COL_" if solid else "") + ("MOVER_%d_" % _mover if _mover >= 0 else "") \
+	mi.name = ("COL_" if solid else "") + _moving_tag + ("MOVER_%d_" % _mover if _mover >= 0 else "") \
 		+ ("SLOT_%s_" % _slot_tag if _slot_tag != "" else "") + "%s_%d" % [label.validate_node_name(), _mesh_count]
 	for s in min(mats.size(), mesh.get_surface_count()):
 		if mats[s]:
@@ -258,7 +323,7 @@ func _add_light(light: Light3D) -> void:
 	var entry := {"p": pos(light.global_position), "r": rot(light.global_basis),
 		"color": color(light.light_color), "energy": light.light_energy,
 		"shadow": light.shadow_enabled, "spot": light is SpotLight3D,
-		"flicker": float(light.get("brokenness")) if light.get("brokenness") != null else -1.0,
+		"flicker": float(light.get("brokenness")) if light.get("brokenness") != null else float(_ward_lamps.get(light, -1.0)),
 		"pulse": light.get_script() != null and str(light.get_script().resource_path).ends_with("pulsing_light.gd"),
 		# lights inside a puzzle's light group start dark until the puzzle is solved
 		"starts_off": light.get_parent() != null and light.get_parent().get_parent() != null \
@@ -391,13 +456,263 @@ func _plain_materials(mesh: Mesh, xform: Transform3D, mats: Array) -> Array:
 	for s in mesh.get_surface_count():
 		var m := _material_of(mesh, s, mats)
 		var arrays := mesh.surface_get_arrays(s)
+		for extra in range(Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM3 + 1):
+			arrays[extra] = null
 		var kind := Mesh.PRIMITIVE_TRIANGLES if mesh is PrimitiveMesh else (mesh as ArrayMesh).surface_get_primitive_type(s)
+		var shader := str(m.shader.resource_path.get_file().get_basename()) if m is ShaderMaterial else ""
 		if m is ShaderMaterial and kind == Mesh.PRIMITIVE_TRIANGLES:
-			_split_shader_surface(out, arrays, xform, m)
+			match shader:
+				"hospital_wall", "hospital_floor", "hospital_ceiling":
+					_tiled_surface(out, arrays, xform, m, shader)
+				"bloody_clothes":
+					_bloody_surface(out, arrays, xform, m)
+				"terrain", "painted_wall", "old_concrete", "bark":
+					_split_shader_surface(out, arrays, xform, m)
+				_:
+					out.add_surface_from_arrays(kind, arrays)
+					out.surface_set_material(out.get_surface_count() - 1, _stand_in(m, shader))
 		else:
 			out.add_surface_from_arrays(kind, arrays)
 			out.surface_set_material(out.get_surface_count() - 1, m if m else _plain("plain_grey", null, null, null, Color(0.5, 0.5, 0.5)))
 	return [out, []]
+
+
+## Something close, for shaders glTF can't carry.
+func _stand_in(m: ShaderMaterial, shader: String) -> StandardMaterial3D:
+	if _plain_cache.has(shader):
+		return _plain_cache[shader]
+	var look := _plain(shader, null, null, null, Color(0.02, 0.02, 0.022))
+	match shader:
+		"blood_drag", "blood_pool":
+			look.albedo_color = Color(0.30, 0.02, 0.015)
+			look.albedo_texture = _drawn(128, 128, func(x: float, y: float) -> Color:
+				var wide := Vector2(x - 0.5, y - 0.5) * 2.0
+				var edge := (absf(wide.x) if shader == "blood_drag" else wide.length()) + 0.16 * sin(y * 19.0) * sin(x * 13.0 + y * 7.0) + 0.06 * sin(y * 61.0)
+				return Color(1, 1, 1, smoothstep(0.86, 0.68, edge) * (0.9 if shader == "blood_pool" else 0.6 + 0.35 * sin(x * 40.0 + 2.0 * sin(y * 9.0)))))
+			look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			look.roughness = 0.2
+		"computer_lights":
+			var luck := RandomNumberGenerator.new()
+			luck.seed = 77
+			var picks := []
+			for i in 128:
+				picks.append([Color(1.0, 0.10, 0.04), Color(1.0, 0.10, 0.04), Color(1.0, 0.55, 0.12), Color.BLACK, Color.BLACK][luck.randi() % 5])
+			look.emission_texture = _drawn(256, 128, func(x: float, y: float) -> Color:
+				var at := Vector2(x * 16.0, y * 8.0)
+				var off := (at - at.floor() - Vector2(0.5, 0.5)).length()
+				return (picks[int(at.y) * 16 + int(at.x)] as Color) * smoothstep(0.34, 0.16, off))
+			look.emission_enabled = true
+			look.emission = Color.WHITE
+		"computer_screen", "tv_static":
+			var words := m.get_shader_parameter("words") as Texture2D
+			look.emission_enabled = true
+			if shader == "computer_screen" and words:
+				look.emission_texture = words
+				look.emission = Color(1.0, 0.16, 0.08)
+			else:
+				look.emission_enabled = false  # (Unity turns the TV on itself)
+		"leaves_wind", "road_edge":
+			look.albedo_color = Color(0.8, 0.84, 0.68) if shader == "leaves_wind" else Color(0.24, 0.28, 0.18)
+			for slot in ["leaf", "dirt"]:
+				if m.get_shader_parameter(slot) is Texture2D:
+					look.albedo_texture = m.get_shader_parameter(slot)
+			look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR if shader == "leaves_wind" else BaseMaterial3D.TRANSPARENCY_ALPHA
+			look.alpha_scissor_threshold = 0.4
+			look.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"computer_eye":
+			look.emission_enabled = true
+			look.emission = Color(1.0, 0.05, 0.03)
+	return look
+
+
+## A small picture, from a function of where you are in it (0 to 1).
+func _drawn(wide: int, high: int, paint: Callable) -> ImageTexture:
+	var image := Image.create(wide, high, false, Image.FORMAT_RGBA8)
+	for y in high:
+		for x in wide:
+			image.set_pixel(x, y, paint.call((x + 0.5) / wide, (y + 0.5) / high))
+	return ImageTexture.create_from_image(image)
+
+
+## Every triangle of a surface as three [place in the level, normal], both in the level's space.
+func _triangles(arrays: Array, xform: Transform3D) -> Array:
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	var turn := xform.basis.inverse().transposed()
+	var out := []
+	for t in range(0, (indices.size() if indices.size() > 0 else verts.size()) - 2, 3):
+		var piece := []
+		for k in 3:
+			var id: int = indices[t + k] if indices.size() > 0 else t + k
+			piece.append([xform * verts[id], (turn * normals[id]).normalized()])
+		out.append(piece)
+	return out
+
+
+## Cuts flat pieces along `way` at each height in `cuts`.
+func _cut(pieces: Array, way: Vector3, cuts: Array) -> Array:
+	for cut: float in cuts:
+		var next := []
+		for piece: Array in pieces:
+			var low := []
+			var high := []
+			for k in piece.size():
+				var a: Array = piece[k]
+				var b: Array = piece[(k + 1) % piece.size()]
+				var da: float = (a[0] as Vector3).dot(way) - cut
+				var db: float = (b[0] as Vector3).dot(way) - cut
+				if da <= 0.0005: low.append(a)
+				if da >= -0.0005: high.append(a)
+				if (da < -0.0005 and db > 0.0005) or (da > 0.0005 and db < -0.0005):
+					var f := da / (da - db)
+					var middle := [(a[0] as Vector3).lerp(b[0], f), a[1]]
+					low.append(middle)
+					high.append(middle)
+			for part: Array in [low, high]:
+				if part.size() >= 3 and _wide(part, way, cut):
+					next.append(part)
+		pieces = next
+	return pieces
+
+
+func _wide(part: Array, way: Vector3, cut: float) -> bool:
+	for v: Array in part:
+		if absf((v[0] as Vector3).dot(way) - cut) > 0.0006:
+			return true
+	return false
+
+
+func _every(from: float, to: float, step: float) -> Array:
+	var out := []
+	var at := ceilf(from / step + 0.001) * step
+	while at < to - 0.001:
+		out.append(at)
+		at += step
+	return out
+
+
+func _reach(piece: Array, way: Vector3) -> Vector2:
+	var out := Vector2(INF, -INF)
+	for v: Array in piece:
+		var d: float = (v[0] as Vector3).dot(way)
+		out = Vector2(minf(out.x, d), maxf(out.y, d))
+	return out
+
+
+## The hospital pack's walls, floors and ceilings (assets/shaders/hospital_*.gdshader): cut into
+## 2 m panels, each with one of the pack's pictures. Dirt low down and damp up high is in the colors.
+func _tiled_surface(out: ArrayMesh, arrays: Array, xform: Transform3D, m: ShaderMaterial, shader: String) -> void:
+	var back := xform.affine_inverse()
+	var tools := {}
+	for piece: Array in _triangles(arrays, xform):
+		var n: Vector3 = ((piece[0][1] + piece[1][1] + piece[2][1]) as Vector3).normalized()
+		var flat := absf(n.y) > 0.7
+		var right := Vector3.RIGHT if flat else (Vector3(0, 0, -signf(n.x)) if absf(n.x) > absf(n.z) else Vector3(signf(n.z), 0, 0))
+		var up := Vector3(0, 0, -1) if flat else Vector3.UP
+		var ground := float(_param(m, "floor_y", -9.0))
+		var split := float(_param(m, "split_height", 1.0))
+		var corner: Vector2 = _param(m, "corner", Vector2.ZERO)
+		var tile: Vector2 = _param(m, "tile", Vector2(0.7, 0.7))
+		var pieces := [piece]
+		if shader != "hospital_ceiling":
+			var across := _reach(piece, right)
+			var along := _reach(piece, up)
+			pieces = _cut(pieces, right, _every(across.x, across.y, 2.0))
+			if flat:
+				pieces = _cut(pieces, up, _every(along.x, along.y, 2.0))
+			else:
+				pieces = _cut(pieces, up, [ground + 0.35, ground + split, ground + 2.2])
+		for part: Array in pieces:
+			var centre := Vector3.ZERO
+			for v: Array in part:
+				centre += v[0]
+			centre /= part.size()
+			var picture := ""
+			var bump := ""
+			var rough := ""
+			var luck := fposmod(sin(floorf(centre.dot(right) * 0.5) * 91.7 + right.dot(Vector3(3.1, 0, 7.7)) + floorf(centre.dot(n) * 2.0 + 0.5) * 17.3 + (floorf(centre.z * 0.5) * 41.0 if flat else 0.0)) * 43758.5, 1.0)
+			var low := false
+			match shader:
+				"hospital_ceiling":
+					picture = "tiles"
+					bump = "tiles_n"
+				"hospital_floor":
+					picture = "stained" if luck < 0.3 else ("worn" if luck < 0.55 else "broken")
+					bump = picture + "_n"
+					rough = "" if picture == "stained" else picture + "_orm"
+				_:
+					low = not flat and centre.y - ground < split
+					picture = (["green_a", "green_b", "green_b", "green_c", "green_c"] if low else ["cream_a", "cream_b", "cream_c", "cream_c", "cream_d"])[int(luck * 4.99)]
+					bump = picture + "_n" if picture[-1] in "bcd" and picture != "cream_b" else ""
+			if not tools.has(picture):
+				var fresh := SurfaceTool.new()
+				fresh.begin(Mesh.PRIMITIVE_TRIANGLES)
+				tools[picture] = [fresh, bump, rough]
+			var st: SurfaceTool = tools[picture][0]
+			for k in range(1, part.size() - 1):
+				for v: Array in [part[0], part[k], part[k + 1]]:
+					var w: Vector3 = v[0]
+					var h := w.y - ground
+					var uv := Vector2(w.dot(right) * 0.5, -w.dot(up) * 0.5)
+					var shade := 0.74
+					match shader:
+						"hospital_ceiling":
+							var id := ((Vector2(centre.x, centre.z) - corner) / tile).floor()
+							var which := fposmod(sin(id.dot(Vector2(12.98, 78.23))) * 43758.5, 1.0)
+							var at := ((Vector2(w.x, w.z) - corner) / tile - id).clamp(Vector2(0.01, 0.01), Vector2(0.99, 0.99))
+							uv = (at + Vector2(1.0 if which > 0.62 else 0.0, 1.0 if fposmod(which * 9.0, 1.0) > 0.7 else 0.0)) * 0.5
+							shade = 0.62
+						"hospital_floor":
+							uv = Vector2(w.x, w.z) * 0.5
+							shade = 0.62
+						_:
+							if low:
+								uv.y = 1.0 - h / split
+							elif not flat:
+								uv.y = 1.0 - (h - split) * 0.5
+							if not flat:
+								shade *= clampf(lerpf(0.30, 1.0, h / 0.35), 0.3, 1.0) * clampf(lerpf(1.0, 0.45, (h - 2.2) / 0.9), 0.45, 1.0)
+					st.set_color(Color(shade, shade * 0.96, shade * 0.86))
+					st.set_normal((back.basis * (v[1] as Vector3)).normalized())
+					st.set_uv(uv)
+					st.add_vertex(back * w)
+	for picture: String in tools:
+		var st: SurfaceTool = tools[picture][0]
+		st.generate_tangents()
+		st.commit(out)
+		var look := _plain("hospital_" + picture, _param(m, picture, null), _param(m, tools[picture][1], null) if tools[picture][1] != "" else null, null)
+		look.vertex_color_use_as_albedo = true
+		if tools[picture][2] != "":
+			look.roughness_texture = _param(m, tools[picture][2], null)
+			look.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		else:
+			look.roughness = 0.75
+		out.surface_set_material(out.get_surface_count() - 1, look)
+
+
+## The victim's clothes: soaked near the wound.
+func _bloody_surface(out: ArrayMesh, arrays: Array, xform: Transform3D, m: ShaderMaterial) -> void:
+	var back := xform.affine_inverse()
+	var raw: Variant = _param(m, "color", Color(0.3, 0.3, 0.3))
+	var cloth := Color(raw.x, raw.y, raw.z) if raw is Vector3 else raw as Color
+	var wound: Vector3 = _param(m, "wound", Vector3.ZERO)
+	var reach := float(_param(m, "reach", 0.55))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for piece: Array in _triangles(arrays, xform):
+		for v: Array in piece:
+			var w: Vector3 = v[0]
+			var wet := smoothstep(reach * 1.25, reach * 0.55, w.distance_to(wound) + 0.07 * sin(w.x * 31.0) * sin(w.z * 27.0))
+			st.set_color(cloth.lerp(Color(0.30, 0.012, 0.01), wet * 0.95))
+			st.set_normal((back.basis * (v[1] as Vector3)).normalized())
+			st.set_uv(Vector2(w.x, w.z))
+			st.add_vertex(back * w)
+	st.commit(out)
+	var look := _plain("bloody_clothes", null, null, null)
+	look.vertex_color_use_as_albedo = true
+	look.roughness = 0.55
+	out.surface_set_material(out.get_surface_count() - 1, look)
 
 
 func _material_of(mesh: Mesh, s: int, mats: Array) -> Material:
@@ -582,6 +897,8 @@ func _param_of(key: String, value: Variant) -> Dictionary:
 # ---------------------------------------------------------------- replaceable things
 
 func _slot_tag_for(node_name: String) -> String:
+	if node_name == "ComputerRoom":
+		return ""
 	if node_name == "TeamCar":
 		return "CAR"
 	if node_name.contains("Desk") or node_name == "BreakTable":

@@ -97,7 +97,7 @@ namespace Deepwell.EditorTools
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             Clear();
-            var json = Resources.Load<TextAsset>("Levels/chapter1");
+            var json = Resources.Load<TextAsset>("Levels/" + SZLevelBuilder.Pick("chapter1"));
             if (json == null)
             {
                 Debug.LogWarning("Deepwell: Levels/chapter1 is missing from Assets/Resources, so there's nothing to show.");

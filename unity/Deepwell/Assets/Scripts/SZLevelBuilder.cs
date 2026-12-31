@@ -23,6 +23,20 @@ namespace Deepwell
         // Level objects a downloaded asset can replace: "DESK_3" -> its parts.
         static readonly Dictionary<string, List<Transform>> SlotGroups = new Dictionary<string, List<Transform>>();
 
+        // Lamps on a cable (their hooks), and the wheelchair in Ward Zero.
+        public static readonly List<Transform> SwingingLamps = new List<Transform>();
+        public static readonly List<Transform> ChairParts = new List<Transform>();
+        static readonly Dictionary<int, List<Transform>> LampParts = new Dictionary<int, List<Transform>>();
+        const float CableLength = 0.55f;
+
+        // The full level (with the hospital pack and the other downloaded models) if this
+        // copy of the project has it; otherwise the public one. See tools/export_for_unity.gd.
+        public static string Pick(string chapter)
+        {
+            return Resources.Load<TextAsset>($"Levels/{chapter}_full") != null && Resources.Load<GameObject>($"Levels/{chapter}_full_level") != null
+                ? chapter + "_full" : chapter;
+        }
+
         static void AddMoverPart(int mover, Transform part)
         {
             if (mover < 0) return;
@@ -35,6 +49,10 @@ namespace Deepwell
             LightGroups.Clear();
             MoverParts.Clear();
             SlotGroups.Clear();
+            SwingingLamps.Clear();
+            ChairParts.Clear();
+            LampParts.Clear();
+            chapter = Pick(chapter);
             var json = Resources.Load<TextAsset>($"Levels/{chapter}");
             if (json == null)
             {
@@ -58,7 +76,9 @@ namespace Deepwell
         {
             MoverParts.Clear();
             SlotGroups.Clear();
-            return BuildGeometry(chapter, parent, preview: true);
+            ChairParts.Clear();
+            LampParts.Clear();
+            return BuildGeometry(Pick(chapter), parent, preview: true);
         }
 
         static GameObject BuildGeometry(string chapter, Transform parent, bool preview = false)
@@ -90,6 +110,14 @@ namespace Deepwell
                 var m = System.Text.RegularExpressions.Regex.Match(t.name, @"MOVER_(\d+)_");
                 if (m.Success && (t.parent == null || !System.Text.RegularExpressions.Regex.IsMatch(t.parent.name, @"MOVER_\d+_")))
                     AddMoverPart(int.Parse(m.Groups[1].Value), t);
+                if (t.name.StartsWith("CHAIR_") && !t.parent.name.StartsWith("CHAIR_")) ChairParts.Add(t);
+                var lamp = System.Text.RegularExpressions.Regex.Match(t.name, @"^LAMP_(\d+)_");
+                if (lamp.Success && !t.parent.name.StartsWith("LAMP_"))
+                {
+                    int number = int.Parse(lamp.Groups[1].Value);
+                    if (!LampParts.TryGetValue(number, out var bits)) LampParts[number] = bits = new List<Transform>();
+                    bits.Add(t);
+                }
                 var slot = System.Text.RegularExpressions.Regex.Match(t.name, @"SLOT_([A-Z]+_\d+)_");
                 if (slot.Success && (t.parent == null || !t.parent.name.Contains("SLOT_")))
                 {
@@ -181,8 +209,9 @@ namespace Deepwell
             var root = new GameObject("Lights").transform;
             root.SetParent(parent);
             int shadows = 0;
-            foreach (var l in data.lights)
+            for (int i = 0; i < data.lights.Length; i++)
             {
+                var l = data.lights[i];
                 var go = new GameObject(l.spot ? "SpotLight" : "PointLight");
                 go.transform.SetParent(root);
                 go.transform.SetPositionAndRotation(SZLevelData.V(l.p), SZLevelData.Q(l.r) * Quaternion.Euler(0f, 180f, 0f));
@@ -202,6 +231,16 @@ namespace Deepwell
                 light.renderMode = LightRenderMode.Auto;
                 if (l.flicker >= 0f) go.AddComponent<SZFlicker>().brokenness = l.flicker;
                 if (l.pulse) go.AddComponent<SZPulse>();
+                if (l.swings)
+                {
+                    var hook = new GameObject("LampHook").transform;
+                    hook.SetParent(root);
+                    hook.position = go.transform.position + Vector3.up * CableLength;
+                    go.transform.SetParent(hook, true);
+                    if (LampParts.TryGetValue(i, out var bits))
+                        foreach (var part in bits) part.SetParent(hook, true);
+                    SwingingLamps.Add(hook);
+                }
                 // A puzzle's lights (a room's power) stay dark until it's solved.
                 if (l.group >= 0)
                 {
@@ -270,7 +309,7 @@ namespace Deepwell
                 var key = s.tex + ColorUtility.ToHtmlStringRGB(tint);
                 if (!materials.TryGetValue(key, out var mat))
                 {
-                    var tex = Resources.Load<Texture2D>("Textures/Stains/" + s.tex);
+                    var tex = Resources.Load<Texture2D>("Textures/Stains/" + s.tex) ?? Resources.Load<Texture2D>("Textures/StainsPrivate/" + s.tex);
                     if (tex == null) continue;
                     materials[key] = mat = new Material(shader) { mainTexture = tex, color = tint };
                     mat.SetFloat("_Glossiness", s.tex.StartsWith("blood") ? 0.65f : 0.1f);  // wet blood

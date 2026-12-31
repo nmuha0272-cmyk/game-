@@ -68,6 +68,8 @@ namespace Deepwell
             Physics.SyncTransforms();  // make sure the new floors are solid before anyone stands on them
             SZLevelBuilder.BuildStains(Data, transform);
             BakeNavigation();
+            SZSmallLife.Create(Data, transform);   // dust, drips, swinging lamps, rats
+            SZWardZero.Create(Data, transform);
 
             var root = Group("Doors");
             for (int i = 0; i < Data.doors.Length; i++) Doors.Add(SZDoor.Create(Data.doors[i], i, root));

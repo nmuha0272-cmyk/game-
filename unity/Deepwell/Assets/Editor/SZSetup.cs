@@ -61,6 +61,13 @@ namespace Deepwell.EditorTools
         // Assets -> Deepwell -> unity -> the Godot project.
         static string GodotAssets() => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "assets", "models"));
 
+        // The same model with fewer triangles and smaller pictures, when there is one (much faster).
+        static string Lighter(string folder, string file)
+        {
+            var light = Path.Combine(GodotAssets(), "light", file);
+            return File.Exists(light) ? light : Path.Combine(folder, file);
+        }
+
         [MenuItem("Deepwell/Set Up Project (run this if something looks wrong)")]
         public static void SetUpEverything()
         {
@@ -112,7 +119,7 @@ namespace Deepwell.EditorTools
             int copied = 0;
             foreach (var file in ModelFiles)
             {
-                var from = Path.Combine(source, file);
+                var from = Lighter(source, file);
                 var to = Path.Combine(ModelsFolder, file);
                 if (!File.Exists(from) || File.Exists(to)) continue;
                 File.Copy(from, to);
@@ -120,7 +127,7 @@ namespace Deepwell.EditorTools
             }
             foreach (var pair in PropFiles)
             {
-                var from = Path.Combine(props, pair[0]);
+                var from = Lighter(props, pair[0]);
                 var to = Path.Combine(PropsFolder, pair[1]);
                 if (!File.Exists(from) || File.Exists(to)) continue;
                 File.Copy(from, to);
