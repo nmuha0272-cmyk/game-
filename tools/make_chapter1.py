@@ -402,6 +402,7 @@ for n,pos,h,roll in [("FrameL",(-1.5,1.35,0),2.6,0),("FrameR",(1.5,1.35,0),2.6,0
     mi(n,"Puzzles/Gate",pos,mesh("CylinderMesh",top_radius="0.03",bottom_radius="0.03",height=str(h),radial_segments="8",rings="1"),RUST,roll=roll)
 mi("SignBack","Puzzles/Gate",(-0.08,1.82,0.075),mesh("BoxMesh",size=v3(2.32,1.34,0.02)),RUST,roll=-2)
 mi("Sign","Puzzles/Gate",(-0.08,1.82,0.088),mesh("QuadMesh",size="Vector2(2.3, 1.32)"),SR(sc.sub("StandardMaterial3D",albedo_color=col(0.7,0.7,0.7),albedo_texture=ER(sc.ext("Texture2D","res://assets/textures/gate/sign.png")),roughness="0.75")),roll=-2,shadow=False)
+sc.node("Metal","Node3D","Puzzles/Gate",script=ER(SC("res://scripts/environment/gate_metal.gd")))  # the rusty wire
 mi("Lock","Puzzles/Gate",(0.04,1.1,0.08),mesh("BoxMesh",size=v3(0.11,0.14,0.05)),TC_CHROME)
 sc.node("Sound","AudioStreamPlayer3D","Puzzles/Gate",stream=ER(CREAKDOOR),pitch_scale="0.6",unit_size="6.0")
 inst("hold","GateLift","Puzzles",(-2.25,1.0,22.14),0,required_character="3",prompt_text=S("Lift the gate and hold it up (the others crawl under)"))

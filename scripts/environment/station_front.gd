@@ -24,7 +24,7 @@ var _kit := ShapeKit.new()
 var _rng := RandomNumberGenerator.new()
 var _brick := ShaderMaterial.new()
 var _stone := ShapeKit.surface("concrete_wall", 0.45, Color(0.40, 0.38, 0.35), 0.9)
-var _iron := ShapeKit.paint(Color(0.035, 0.032, 0.030), 0.6, 0.5)
+var _iron := BuildingParts.rust(Color(0.58, 0.52, 0.48))
 var _frame := ShapeKit.surface("wood", 1.4, Color(0.30, 0.28, 0.25), 0.9)
 var _board := ShapeKit.surface("wood", 0.9, Color(0.20, 0.17, 0.14), 0.95)
 var _dark := ShapeKit.paint(Color(0.004, 0.004, 0.005), 1.0)
@@ -51,6 +51,9 @@ func _ready() -> void:
 	_tower()
 	_chimney()
 	_yard()
+	_fire_escape()
+	_metal()
+	_lamps()
 	_kit.finish(self)
 	_litter()
 	_puddles()
@@ -220,6 +223,139 @@ func _stains() -> void:
 		for i in COLUMNS.size():
 			if _rng.randf() < 0.65:
 				HospitalPack.stain(self, "leak_a" if _rng.randf() < 0.5 else "leak_b", Vector3(COLUMNS[i] + _rng.randf_range(-0.3, 0.3), LOW + floor_ * TALL - 0.05, FRONT), Vector3.BACK, Vector2(1.3, 1.7))
+
+
+# ------------------------------------------------------------ the metal
+
+## Rusty stairs down the front, on the right. The last ladder hangs too high to reach.
+func _fire_escape() -> void:
+	var wall := FRONT + 0.12
+	for floor_ in 2:
+		var y := LOW + floor_ * TALL + 0.50
+		var from := 6.15
+		var to := 9.75
+		for i in 31:  # the floor: iron strips with gaps between
+			var x := lerpf(from, to, i / 30.0)
+			var deep := 0.62 if floor_ == 1 and x < 8.75 else 1.15  # (the stairs come up through the gap)
+			_kit.box(Vector3(x, y, wall + deep / 2.0), Vector3(0.055, 0.03, deep), _iron)
+		for z: float in [wall + 0.04, wall + 0.60, wall + 1.13]:
+			if floor_ == 0 or z < wall + 1.0:
+				_kit.box(Vector3((from + to) / 2.0, y - 0.05, z), Vector3(to - from, 0.09, 0.05), _iron)
+		_kit.box(Vector3(9.25, y - 0.05, wall + 1.13), Vector3(1.0, 0.09, 0.05), _iron)
+		for x: float in [from + 0.05, 7.95, to - 0.05]:
+			_kit.bar(Vector3(x, y - 0.06, wall + 1.08), Vector3(x, y - 1.05, wall), 0.028, _iron)
+			_kit.box(Vector3(x, y - 1.05, wall), Vector3(0.12, 0.22, 0.03), _iron)
+		for i in 7:
+			var x := lerpf(from, to, i / 6.0)
+			_kit.bar(Vector3(x, y, wall + 1.13), Vector3(x, y + 1.0, wall + 1.13), 0.018, _iron, 5)
+		for up: float in [0.5, 1.0]:
+			# upstairs one end of the rail came off and hangs down
+			var sag := 0.55 if floor_ == 1 else 0.0
+			_kit.bar(Vector3(from, y + up - sag, wall + 1.13 + sag * 0.3), Vector3(7.95, y + up, wall + 1.13), 0.022, _iron, 6)
+			_kit.bar(Vector3(7.95, y + up, wall + 1.13), Vector3(to, y + up, wall + 1.13), 0.022, _iron, 6)
+			for x: float in [from, to]:
+				_kit.bar(Vector3(x, y + up, wall), Vector3(x, y + up, wall + 1.13), 0.022, _iron, 6)
+	var low := Vector3(6.5, LOW + 0.52, wall + 0.88)
+	var high := Vector3(8.75, LOW + TALL + 0.50, wall + 0.88)
+	for side: float in [-0.24, 0.24]:
+		_kit.bar(low + Vector3(0, 0, side), high + Vector3(0, 0, side), 0.035, _iron, 6)
+	for i in 12:
+		_kit.box(low.lerp(high, (i + 0.5) / 12.0), Vector3(0.20, 0.025, 0.48), _iron)
+	var top := Vector3(9.45, LOW + 0.50, wall + 1.20)
+	var end := Vector3(9.62, 2.35, wall + 1.32)
+	for side: float in [-0.2, 0.2]:
+		_kit.bar(top + Vector3(side, 0.9, 0), end + Vector3(side, 0, 0), 0.020, _iron, 6)
+	for i in 8:
+		var at := (top + Vector3(0, 0.9, 0)).lerp(end, (i + 0.5) / 8.0)
+		_kit.bar(at - Vector3(0.2, 0, 0), at + Vector3(0.2, 0, 0), 0.014, _iron, 5)
+
+
+## Cages and plates over the windows, dishes and a rail on the roof, and what blocks the way in.
+func _metal() -> void:
+	for at: Vector2i in [Vector2i(0, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(5, 0), Vector2i(0, 1), Vector2i(4, 1), Vector2i(5, 1)]:
+		var middle := Vector3(COLUMNS[at.x], LOW + at.y * TALL + SILL + HIGH / 2.0, FRONT + 0.17)
+		var wide := WIDE + 0.16
+		var high := HIGH + 0.12
+		BuildingParts.mesh(self, middle, wide, high, true)
+		for s: float in [-1.0, 1.0]:
+			_kit.box(middle + Vector3(s * wide / 2.0, 0, 0), Vector3(0.05, high + 0.05, 0.05), _iron)
+			_kit.box(middle + Vector3(0, s * high / 2.0, 0), Vector3(wide, 0.05, 0.05), _iron)
+			for t: float in [-0.7, 0.7]:
+				_kit.box(middle + Vector3(s * wide / 2.0, t, -0.08), Vector3(0.04, 0.04, 0.16), _iron)
+	var plate := BuildingParts.rust(Color(0.40, 0.37, 0.36))
+	for at: Array in [[2, 1, 0.03, 0.0], [6, 0, -0.05, -0.12]]:
+		var middle := Vector3(COLUMNS[at[0]], LOW + at[1] * TALL + SILL + HIGH / 2.0 + at[3], FRONT + 0.19)
+		var turn := Basis(Vector3.BACK, at[2])
+		for half: float in [-0.5, 0.5]:
+			_kit.box(middle + turn * Vector3(0, half * 1.05, half * 0.02), Vector3(WIDE + 0.26, 1.08, 0.012), plate, Vector3(0, 0, at[2]))
+		for a: float in [-0.62, 0.62]:
+			for b in 5:
+				_kit.ball(middle + turn * Vector3(a, -0.92 + b * 0.46, 0.02), 0.022, _iron)
+	for part: Array in [[LEFT, 3.8], [5.4, RIGHT]]:  # a rail on the edge of the roof
+		for i in 6:
+			var x := lerpf(part[0], part[1], i / 5.0)
+			_kit.bar(Vector3(x, TOP + 0.6, FRONT - 0.05), Vector3(x, TOP + 1.35, FRONT - 0.05), 0.020, _iron, 5)
+		for up: float in [1.0, 1.35]:
+			_kit.bar(Vector3(part[0], TOP + up, FRONT - 0.05), Vector3(part[1], TOP + up, FRONT - 0.05), 0.022, _iron, 6)
+	# the weather station's dishes
+	BuildingParts.part(self, "Dishes", Vector3(-7.4, TOP + 0.10, -1.2), 20.0, 1.7)
+	BuildingParts.part(self, "Dishes", Vector3(-4.0, TOP + 0.10, -2.2), -35.0, 1.4)
+	BuildingParts.part(self, "RoofHut", Vector3(7.6, TOP + 0.10, -1.6), 0.0, 1.5)
+	# somebody tried to close this place
+	BuildingParts.part(self, "Sign", Vector3(2.75, 1.45, 0.30), 0.0, 1.0)
+	_block("Rail", Vector3(-2.7, 0.0, 4.6), 24.0, 1.2, Vector3(1.9, 1.05, 0.5))
+	_block("Rail", Vector3(3.1, 0.0, 12.2), -68.0, 1.2, Vector3(1.9, 1.05, 0.5))
+	_block("BarrierLong", Vector3(-5.2, 0.0, 23.7), 9.0, 1.25, Vector3(2.6, 0.9, 0.6))
+	_block("BarrierLong", Vector3(5.3, 0.0, 23.9), -14.0, 1.25, Vector3(2.6, 0.9, 0.6))
+	BuildingParts.part(self, "Cone", Vector3(-3.5, 0.02, 24.1), 10.0, 1.6)
+	BuildingParts.part(self, "Cone", Vector3(3.5, 0.02, 24.4), 60.0, 1.6)
+	# rusty wire you can really see on both sides of the gate, thick posts, and a warning
+	for s: float in [-1.0, 1.0]:
+		for half in 2:
+			BuildingParts.mesh(self, Vector3(s * 3.22, 0.78 + half * 1.46, 22.07), 2.90, 1.46)
+		_kit.box(Vector3(s * 1.65, 1.62, 22.0), Vector3(0.23, 3.24, 0.23), plate)
+		_kit.box(Vector3(s * 1.65, 3.27, 22.0), Vector3(0.31, 0.06, 0.31), _iron)
+		_kit.box(Vector3(s * 4.70, 1.52, 22.05), Vector3(0.12, 3.04, 0.12), plate)
+		for up: float in [0.05, 1.51, 2.97]:
+			_kit.bar(Vector3(s * 1.7, up, 22.07), Vector3(s * 4.7, up, 22.07), 0.028, _iron, 6)
+	BuildingParts.part(self, "Sign", Vector3(-3.55, 1.72, 22.13), 0.0, 1.15)
+
+
+## Two old lights still work: one over the iron stairs, and a floodlight in the grass.
+func _lamps() -> void:
+	var hot := ShapeKit.paint(Color(1.0, 0.80, 0.50), 0.4, 0.0, 4.0)
+	var at := Vector3(7.87, LOW + 2.0 * TALL - 0.35, FRONT + 0.75)
+	_kit.bar(at + Vector3(0, 0.12, -0.65), at + Vector3(0, 0.12, 0), 0.025, _iron, 6)
+	_kit.tube(at + Vector3(0, 0.06, 0), 0.20, 0.12, _iron, Vector3.ZERO, 0.05)
+	_kit.ball(at - Vector3(0, 0.03, 0), 0.055, hot)
+	var stairs := OmniLight3D.new()
+	stairs.light_color = Color(1.0, 0.74, 0.44)
+	stairs.light_energy = 2.2
+	stairs.omni_range = 9.0
+	stairs.shadow_enabled = true
+	stairs.position = at + Vector3(0, -0.25, 0.75)
+	add_child(stairs)
+	var ground := Vector3(-6.2, 0.35, 6.2)
+	_kit.box(ground, Vector3(0.42, 0.30, 0.22), _iron, Vector3(-0.75, 0, 0))
+	_kit.box(ground - Vector3(0, 0.2, 0), Vector3(0.30, 0.30, 0.06), _iron)
+	_kit.box(ground + Vector3(0, 0.08, -0.09), Vector3(0.34, 0.22, 0.02), hot, Vector3(-0.75, 0, 0))
+	var flood := SpotLight3D.new()
+	flood.light_color = Color(0.86, 0.90, 0.78)
+	flood.light_energy = 5.0
+	flood.spot_range = 17.0
+	flood.spot_angle = 48.0
+	flood.spot_attenuation = 0.8
+	flood.shadow_enabled = true
+	flood.position = ground + Vector3(0, 0.15, -0.25)
+	add_child(flood)
+	flood.basis = Basis.looking_at(Vector3(-4.6, 6.2, FRONT) - flood.position)
+
+
+func _block(part: String, at: Vector3, turn: float, size: float, block: Vector3) -> void:
+	if BuildingParts.part(self, part, at, turn, size):
+		_kit.at(at.x, at.y, at.z, turn)
+		_kit.solid(self, Vector3(0, block.y / 2.0, 0), block)
+		_kit.here = Transform3D.IDENTITY
 
 
 # ------------------------------------------------------------ the yard

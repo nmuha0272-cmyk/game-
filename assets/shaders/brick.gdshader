@@ -21,7 +21,7 @@ void fragment() {
 	vec2 slope;
 	vec3 col;
 	float rough;
-	old_brick(at, g, g2, drip, 1.0 - smoothstep(0.015, 0.05, fwidth(at.x) + fwidth(at.y)), col, rough, slope);
+	old_brick(at, g, g2, drip, 1.0 - smoothstep(0.03, 0.10, fwidth(at.x) + fwidth(at.y)), col, rough, slope);
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n + right * slope.x + up * slope.y, 0.0)).xyz);

@@ -49,3 +49,5 @@ __pycache__/
 # (Unity copies made from the private packs: the full level export and its stains)
 /unity/Deepwell/Assets/Resources/Levels/chapter1_full*
 /unity/Deepwell/Assets/Resources/Textures/StainsPrivate*
+# Parts cut from the abandoned building model (tools/building_parts.py)
+/assets/models/building/

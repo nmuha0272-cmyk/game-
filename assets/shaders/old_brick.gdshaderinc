@@ -14,7 +14,7 @@ void old_brick(vec2 at, vec4 g, vec4 g2, float drip, float detail, out vec3 col,
 	float edge_y = min(q.y, 1.0 - q.y) * 0.078;
 	float chipped = 0.004 + 0.004 * g2.r;
 	float brick = smoothstep(chipped, chipped + 0.004, min(edge_x, edge_y));
-	vec3 clay = mix(vec3(0.155, 0.066, 0.046), vec3(0.090, 0.045, 0.036), luck);
+	vec3 clay = mix(vec3(0.215, 0.080, 0.052), vec3(0.105, 0.046, 0.036), luck);
 	clay = mix(clay, vec3(0.045, 0.036, 0.034), step(0.86, brick_luck(id + 7.0)));  // burnt ones
 	clay *= 0.75 + 0.5 * g2.g;
 	vec3 mortar = vec3(0.115, 0.108, 0.098) * (0.7 + 0.5 * g2.a);
@@ -24,7 +24,7 @@ void old_brick(vec2 at, vec4 g, vec4 g2, float drip, float detail, out vec3 col,
 	// white salt that came out of the wall, soot, water, moss
 	col = mix(col, vec3(0.24, 0.23, 0.21), smoothstep(0.66, 0.90, g.r * 0.6 + g2.b * 0.4) * 0.45);
 	col *= 0.55 + 0.65 * g.g;
-	col = mix(col, vec3(0.022, 0.021, 0.019), 0.80 * drip);
+	col = mix(col, vec3(0.030, 0.026, 0.023), 0.50 * drip);
 	float moss = (1.0 - smoothstep(0.1, 1.3 + 1.2 * g.b, at.y)) * smoothstep(0.30, 0.65, g2.r * 0.6 + g.a * 0.4);
 	col = mix(col, vec3(0.030, 0.042, 0.018), moss * 0.85);
 	rough = mix(0.72, 0.30, max(drip * 0.8, 0.35 * g.b));  // wet from the rain
