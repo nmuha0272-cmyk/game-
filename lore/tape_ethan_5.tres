@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreEntry" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_entry"]
+
+[resource]
+script = ExtResource("1_entry")
+id = "tape_ethan_5"
+title = "Ethan's Tape 5: The Light"
+type = 1
+text = "ETHAN: I sat down for one minute. When I opened my eyes there was a wheelchair in front of me.\nETHAN: It wasn't there before. I KNOW it wasn't.\nETHAN: You used to be so scared of the dark. I always left my flashlight on for you, remember?\nETHAN: I left a light on, Eli. Come find me.\n(He breathes for a while. Click.)"
+owner_character = -1
+voice_line = "ELI: I remember. I'm coming, Ethan."

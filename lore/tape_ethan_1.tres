@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreEntry" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_entry"]
+
+[resource]
+script = ExtResource("1_entry")
+id = "tape_ethan_1"
+title = "Ethan's Tape 1: Testing"
+type = 1
+text = "ETHAN: Testing. Okay. It works. My phone's dead, so I took this old recorder off the front desk.\nETHAN: Eli, if you're hearing this, you followed me. Of course you did.\nETHAN: I'm going down to get Marcus and Jenna. Ten minutes. In and out.\nETHAN: I'll leave you one of these everywhere I stop. Follow the tapes, little brother.\n(Click.)"
+owner_character = -1
+voice_line = "ELI: That's him. That's Ethan. He sounds... he sounds okay.\nCOLE: That was three weeks ago, kid. Stay sharp."

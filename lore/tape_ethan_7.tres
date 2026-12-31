@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreEntry" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_entry"]
+
+[resource]
+script = ExtResource("1_entry")
+id = "tape_ethan_7"
+title = "The Seventh Tape"
+type = 1
+text = "ETHAN: Eli. It is me. It is Ethan.\nETHAN: It is safe down here. I am not cold. I am not hungry.\nETHAN: Bring your friends. Bring all of your friends.\nETHAN: Come down. Come down, BIG brother.\n(Something breathes, very close to the microphone. The tape does not stop.)"
+owner_character = -1
+voice_line = "ELI: ...He got it wrong.\nCOLE: That's not your brother. Move."

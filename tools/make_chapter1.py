@@ -13,7 +13,7 @@ X=dict(
  drag=P("res://scenes/interactables/evidence_drag_marks.tscn"), mphoto=P("res://scenes/interactables/evidence_monster_photo.tscn"),
  longman=P("res://scenes/monsters/long_man.tscn"), lfile=P("res://scenes/lore/lore_file.tscn"), lposter=P("res://scenes/lore/lore_poster.tscn"),
  locker=P("res://scenes/interactables/hiding_locker.tscn"), plate=P("res://scenes/puzzles/pressure_plate.tscn"),
- lpersonal=P("res://scenes/lore/lore_personal.tscn"), lpaper=P("res://scenes/lore/lore_paper.tscn"), tape=P("res://scenes/lore/tape_machine.tscn"),
+ lpersonal=P("res://scenes/lore/lore_personal.tscn"), lpaper=P("res://scenes/lore/lore_paper.tscn"), tape=P("res://scenes/lore/tape_machine.tscn"), etape=P("res://scenes/lore/ethan_tape.tscn"),
 )
 SC=lambda k: sc.ext("Script",k)
 S_GATE=SC("res://scripts/puzzles/puzzle_gate.gd"); S_CODE=SC("res://scripts/puzzles/code_display.gd"); S_LIGHTS=SC("res://scripts/puzzles/puzzle_lights.gd")
@@ -1779,6 +1779,9 @@ mi("HideoutJacket",U,(28.45,-8.83,-45.75),mesh("BoxMesh",size=v3(0.42,0.13,0.32)
 label("HideoutName",U,(28.45,-8.755,-45.75),0,"REYES",size=0.0022,font=32,color=(0.75,0.75,0.6),outline="0"); sc.nodes[-1][6]["transform"]=xform((28.45,-8.755,-45.75),8,-90)
 label("HideoutTally",U,(28.96,-7.5,-46.3),-90,"| | |\nDAY 3",size=0.005,font=40,color=CHALK,outline="0")
 label("HideoutWall",U,(27.6,-7.3,-45.03),180,"KEEP LOOKING\nBEHIND YOU",size=0.006,font=48,color=CHALK,outline="0")
+# The cassette tapes he left for Eli. The seventh only shows up when they've found the other six.
+for n,(pos,yaw) in enumerate([((-5.42,0.90,-4.80),262),((20.5,-8.40,-49.0),110),((50.25,-9.0,-86.9),35),((78.85,-8.10,-66.3),100),((85.1,-7.90,-64.6),75),((35.5,-9.0,-60.1),160),((40.4,-9.0,-60.2),20)]):
+    inst("etape",f"EthanTape{n+1}","Lore",pos,yaw,number=str(n+1))
 inst("lpersonal","EthanNote","Lore",(27.6,-8.95,-45.7),0,entry=ER(LORE("personal_son_ethan_hideout")))
 light("HideoutLantern","Lights",(26.6,-8.6,-45.5),color=(1,0.62,0.28),energy=0.7,rng=4,flicker=0.15,shadow=False,fixture=None)
 mi("HideoutLanternBody",U,(26.6,-8.85,-45.4),mesh("CylinderMesh",top_radius="0.06",bottom_radius="0.08",height="0.26",radial_segments="8",rings="1"),flat((1,0.6,0.25),glow=(1,0.55,0.2),glow_e=2.5),shadow=False)

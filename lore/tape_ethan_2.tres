@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreEntry" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_entry"]
+
+[resource]
+script = ExtResource("1_entry")
+id = "tape_ethan_2"
+title = "Ethan's Tape 2: The Beds"
+type = 1
+text = "ETHAN: There are beds down here. Rows of them. A weather station doesn't need beds.\nETHAN: Bunk fourteen. Somebody scratched your name in the wall, Eli. YOUR name.\nETHAN: There's something walking on the other side of this wall. It's been walking for an hour.\nETHAN: It doesn't get tired.\n(Footsteps. Slow. Very heavy. Click.)"
+owner_character = -1
+voice_line = "ELI: Why is my name down here?"

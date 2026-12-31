@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/ethan_tape.gd" id="1_tape"]
+
+[sub_resource type="BoxShape3D" id="Box"]
+size = Vector3(0.24, 0.16, 0.34)
+
+[node name="EthanTape" type="StaticBody3D"]
+script = ExtResource("1_tape")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("Box")

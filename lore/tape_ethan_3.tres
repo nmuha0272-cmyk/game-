@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreEntry" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_entry"]
+
+[resource]
+script = ExtResource("1_entry")
+id = "tape_ethan_3"
+title = "Ethan's Tape 3: Don't Blink"
+type = 1
+text = "ETHAN: I have to whisper. It's eating.\nETHAN: I figured something out. When I look at it, it stops. When I blink, it's closer.\nETHAN: So don't blink. And don't come alone. One of you works, one of you watches.\nETHAN: Eli... the eating stopped.\n(Click.)"
+owner_character = -1
+voice_line = "ELI: One works, one watches. You heard him."
