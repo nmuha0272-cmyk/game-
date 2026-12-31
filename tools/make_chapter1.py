@@ -320,7 +320,7 @@ light("GateLamp","Lights",(0.3,3.3,22.95),color=(1,0.8,0.52),energy=0.9,rng=6.5,
 # (the rest of the fog: scripts/environment/outside_look.gd)
 sc.node("YardFog","FogVolume",E,transform=xform((0,0.7,11)),size=v3(34,2.6,24),material=SR(sc.sub("FogMaterial",density="0.055",albedo=col(0.62,0.66,0.68),height_falloff="0.9",edge_fade="0.4")))
 
-for n,(x1,x2,z1,z2) in {"FenceSouthW":(-15,-1.6,21.96,22.04),"FenceSouthE":(1.6,15,21.96,22.04),"FenceWest":(-15.04,-14.96,0,22),"FenceEast":(14.96,15.04,0,22),"FenceNW":(-15,-10,-0.04,0.04),"FenceNE":(10,15,-0.04,0.04)}.items():
+for n,(x1,x2,z1,z2) in {"FenceSouthW":(-15,-4.7,21.96,22.04),"FenceGateW":(-4.7,-1.6,21.96,22.04),"FenceGateE":(1.6,4.7,21.96,22.04),"FenceSouthE":(4.7,15,21.96,22.04),"FenceWest":(-15.04,-14.96,0,22),"FenceEast":(14.96,15.04,0,22),"FenceNW":(-15,-10,-0.04,0.04),"FenceNE":(10,15,-0.04,0.04)}.items():
     BX(n,E,x1,x2,0,3,z1,z2,FENCE)
 for k,x in enumerate(x for x in range(-15,16,3) if abs(x) > 2):
     BX(f"PostS{k}",E,x-0.045,x+0.045,0,3.1,21.955,22.045,METAL)

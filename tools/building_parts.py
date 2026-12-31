@@ -7,7 +7,9 @@ fences and top, and building_base.png. Writes assets/models/building/ (private, 
 parts.glb (one node for each part, standing on the ground, facing +Z) and two pictures that
 repeat: rust.jpg / rust_rough.jpg and concrete.jpg.
 """
+import math
 import os
+import random
 import sys
 
 import bpy
@@ -79,6 +81,39 @@ def cut(name, sources):
     return bpy.data.objects.new(name, mesh)
 
 
+def torn(name, whole, holes, seed):
+    """A copy of the wire with ragged holes. `holes`: middle and size as parts of the width and
+    height. The wire round each hole is bent outward."""
+    luck = random.Random(seed)
+    mesh = whole.data.copy()
+    mesh.name = name
+    net = bmesh.new()
+    net.from_mesh(mesh)
+    low = [min(v.co[i] for v in net.verts) for i in (0, 2)]
+    size = [max(v.co[i] for v in net.verts) - low[k] for k, i in enumerate((0, 2))]
+    waves = [[luck.uniform(0, math.tau) for _ in range(3)] for _ in holes]
+
+    def far(point, hole, wave):
+        """0 in the middle of the hole, 1 on its ragged edge."""
+        x = (point.x - low[0] - hole[0] * size[0]) / (hole[2] * size[0])
+        y = (point.z - low[1] - hole[1] * size[1]) / (hole[3] * size[1])
+        turn = math.atan2(y, x)
+        ragged = 1 + 0.22 * math.sin(3 * turn + wave[0]) + 0.16 * math.sin(7 * turn + wave[1]) + 0.12 * math.sin(13 * turn + wave[2])
+        return math.hypot(x, y) / ragged
+
+    gone = [f for f in net.faces if any(far(f.calc_center_median(), h, w) < 1 for h, w in zip(holes, waves))]
+    bmesh.ops.delete(net, geom=gone, context="FACES")
+    for v in net.verts:
+        flat = v.co.copy()
+        for h, w in zip(holes, waves):
+            near = max(0.0, 1.0 - (far(flat, h, w) - 1.0) / 0.7)
+            v.co.y -= 0.16 * near * near  # (-Y here is +Z in the game)
+            v.co.z -= 0.05 * near * near
+    net.to_mesh(mesh)
+    print("PART", name, len(mesh.polygons))
+    return bpy.data.objects.new(name, mesh)
+
+
 def repeating(picture, box, size):
     """Mirrored both ways, so the edges always meet."""
     piece = Image.open(picture).convert("RGB").crop(box).resize((size // 2, size // 2), Image.LANCZOS)
@@ -97,6 +132,9 @@ def main():
     bpy.ops.import_scene.fbx(filepath=model)
     bpy.context.view_layer.update()
     made = [cut(name, sources) for name, sources in PARTS.items()]
+    made.append(torn("MeshTornA", made[0], [(0.30, 0.42, 0.13, 0.27), (0.78, 0.85, 0.09, 0.20)], 3))
+    made.append(torn("MeshTornB", made[0], [(0.66, 0.30, 0.19, 0.36), (0.12, 0.80, 0.07, 0.15)], 8))
+    made.append(torn("MeshTornC", made[0], [(0.95, 0.95, 0.36, 0.52), (0.25, 0.25, 0.08, 0.16)], 5))
     for thing in list(bpy.data.objects):
         if thing not in made:
             bpy.data.objects.remove(thing)

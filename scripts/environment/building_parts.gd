@@ -5,6 +5,9 @@ extends RefCounted
 
 const FOLDER := "res://assets/models/building/"
 
+const DARK := Color(0.74, 0.66, 0.62)  ## how dark the old metal is
+const METAL: Array[String] = ["Mesh", "MeshTornA", "MeshTornB", "MeshTornC", "Rail", "Dishes", "RoofHut"]
+
 static var _parts := {}  # name -> its mesh
 
 
@@ -13,6 +16,12 @@ static func _find(name: String) -> Mesh:
 		var all := (load(FOLDER + "parts.glb") as PackedScene).instantiate()
 		for piece: MeshInstance3D in all.find_children("*", "MeshInstance3D", true, false):
 			_parts[str(piece.name)] = piece.mesh
+			if str(piece.name) in METAL:
+				for i in piece.mesh.get_surface_count():
+					var look := piece.mesh.surface_get_material(i).duplicate() as BaseMaterial3D
+					look.albedo_color = DARK
+					look.cull_mode = BaseMaterial3D.CULL_DISABLED
+					piece.mesh.surface_set_material(i, look)
 		all.free()
 	return _parts.get(name)
 
@@ -30,16 +39,18 @@ static func part(parent: Node3D, name: String, at: Vector3, turn := 0.0, size :=
 
 
 ## A piece of rusty wire fence this big, with its middle at `middle`. `sideways`: for tall ones.
-static func mesh(parent: Node3D, middle: Vector3, wide: float, high: float, sideways := false) -> MeshInstance3D:
-	var node := part(parent, "Mesh", middle)
+## `torn`: "A", "B" or "C" for one with holes in it. `lean`: how it hangs, in radians.
+static func mesh(parent: Node3D, middle: Vector3, wide: float, high: float, sideways := false, torn := "", lean := Vector3.ZERO) -> MeshInstance3D:
+	var node := part(parent, "MeshTorn" + torn if torn else "Mesh", middle)
 	if node == null:
 		return null
-	var box := node.mesh.get_aabb()
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # (thin wire: you wouldn't see it)
+	var box := _find("Mesh").get_aabb()
 	var turn := Basis(Vector3.BACK, PI / 2.0 if sideways else 0.0)
 	var long := high if sideways else wide
 	var short := wide if sideways else high
 	var size := Basis.from_scale(Vector3(long / box.size.x, short / box.size.y, 1.0))
-	node.transform = Transform3D(turn * size, middle) * Transform3D(Basis(), -box.get_center())
+	node.transform = Transform3D(Basis.from_euler(lean) * turn * size, middle) * Transform3D(Basis(), -box.get_center())
 	return node
 
 
