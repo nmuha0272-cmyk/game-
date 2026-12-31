@@ -1,7 +1,7 @@
 class_name Goals
 extends Node
 ## Tells you what to do next, in a few words at the top left. It shows when the goal changes, when
-## you open your things (Tab) or the journal (J), and then gets out of the way. If the team is
+## you open your things (E) or the journal (J), and then gets out of the way. If the team is
 ## stuck on the same goal for a while, a tip appears under it. Also shows a button the first time
 ## you need it ("[F] Flashlight" when you stand in the dark, and so on).
 ##
@@ -122,7 +122,7 @@ func _solved(puzzle: String) -> bool:
 func _process(delta: float) -> void:
 	var me := _me()
 	var busy := GameState.menu_open or me == null or me.is_downed or not me.movement_enabled
-	var looking: bool = me != null and (Input.is_action_pressed("open_storage") or _journal_open())
+	var looking: bool = me != null and (_things_open(me) or _journal_open())
 	if me and not busy:
 		_played += delta
 		_time += delta
@@ -137,6 +137,11 @@ func _process(delta: float) -> void:
 	var up := me != null and (looking or (not busy and _show > 0.0))
 	_box.modulate.a = move_toward(_box.modulate.a, 1.0 if up else 0.0, delta * 2.2)
 	_keys.modulate.a = move_toward(_keys.modulate.a, 1.0 if _keys_for > 0.0 and not busy else 0.0, delta * 3.0)
+
+
+func _things_open(me: Player) -> bool:
+	var controls := me.get_node_or_null("InventoryControls")
+	return controls != null and controls.get("_storage_menu_open") == true
 
 
 func _journal_open() -> bool:

@@ -1297,10 +1297,10 @@ for k,(pos,yaw,text) in enumerate([((-9.83,1.8,-6.5),90,"REPORT ALL\nWEATHER ANO
     label(f"PosterText{k}",St,(pos[0]+dx,pos[1],pos[2]+dz),yaw,text,size=0.0028,font=32,color=(0.2,0.15,0.1),outline="0")
 # --- Hollowmere Laboratories: the company behind it all is on the walls (studio_logo/hollowmere)
 def hollow(k,clear=False):
-    e=dict(transparency="1") if clear else {}
-    return SR(sc.sub("StandardMaterial3D",albedo_color=col(0.8,0.78,0.72),albedo_texture=ER(sc.ext("Texture2D",f"res://assets/textures/hollowmere/{k}")),roughness="0.75",**e))
+    e=dict(transparency="1") if clear else {}  # (the seal is stamped on in dark green)
+    return SR(sc.sub("StandardMaterial3D",albedo_color=col(0.05,0.2,0.17,0.85) if clear else col(0.8,0.78,0.72),albedo_texture=ER(sc.ext("Texture2D",f"res://assets/textures/hollowmere/{k}")),roughness="0.75",**e))
 HP,HS,HSEAL=hollow("poster.jpg"),hollow("sign.jpg"),hollow("seal.png",True)
-for k,(par,pos,yaw,roll) in enumerate([(St,(-0.82,1.65,-13.6),90,-1.5),("Underground",(59.5,-7.55,-66.95),0,1.2),("Underground",(18,-7.5,-55.95),0,-2)]):
+for k,(par,pos,yaw,roll) in enumerate([(St,(-0.82,1.65,-13.6),90,-1.5),("Underground",(59.5,-7.55,-66.95),0,1.2),("Underground",(18,-7.12,-55.95),0,-2)]):
     mi(f"HollowPoster{k}",par,pos,mesh("QuadMesh",size="Vector2(0.74, 1.047)"),HP,yaw=yaw,roll=roll,shadow=False)
 mi("HollowSign","Underground",(53,-7.3,-66.95),mesh("QuadMesh",size="Vector2(1.6, 0.9)"),HS,shadow=False)
 mi("HollowSeal","Underground",(82.15,-7.4,-70.5),mesh("QuadMesh",size="Vector2(1.1, 1.1)"),HSEAL,yaw=90,shadow=False)

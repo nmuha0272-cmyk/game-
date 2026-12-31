@@ -1946,7 +1946,7 @@ albedo_texture = ExtResource("526_x")
 roughness = 0.75
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_529"]
-albedo_color = Color(0.8, 0.78, 0.72, 1)
+albedo_color = Color(0.05, 0.2, 0.17, 0.85)
 albedo_texture = ExtResource("528_x")
 roughness = 0.75
 transparency = 1
@@ -11999,7 +11999,7 @@ surface_material_override/0 = SubResource("StandardMaterial3D_525")
 cast_shadow = 0
 
 [node name="HollowPoster2" type="MeshInstance3D" parent="Underground"]
-transform = Transform3D(0.99939, 0.0349, 0, -0.0349, 0.99939, 0, 0, 0, 1, 18, -7.5, -55.95)
+transform = Transform3D(0.99939, 0.0349, 0, -0.0349, 0.99939, 0, 0, 0, 1, 18, -7.12, -55.95)
 mesh = SubResource("QuadMesh_530")
 surface_material_override/0 = SubResource("StandardMaterial3D_525")
 cast_shadow = 0
