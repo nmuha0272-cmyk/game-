@@ -428,6 +428,10 @@ sc.node("Front","Node3D",St,script=ER(SC("res://scripts/environment/station_fron
 sc.node("Clutter","Node3D",St,script=ER(SC("res://scripts/environment/station_clutter.gd")))
 # Ward Zero's peeling walls, floor, ceiling and furniture for the station (and some for the tunnels).
 sc.node("Dress","Node3D",St,script=ER(SC("res://scripts/environment/station_dress.gd")))
+# Two pairs of iron doors in the hall with orange light behind glass blocks (nothing opens them).
+DOORS=ER(SC("res://scripts/environment/old_doors.gd"))
+sc.node("OldDoorsA","Node3D",St,transform=xform((-0.85,0,-5.72),90),script=DOORS,first_number="105")
+sc.node("OldDoorsB","Node3D",St,transform=xform((-0.85,0,-10.6),90),script=DOORS,first_number="107",note=S("DON'T OPEN IT.\nNO MATTER WHOSE\nVOICE IT USES."))
 # Dust, dripping water, swinging lamps and rats, everywhere.
 sc.node("SmallLife","Node3D",".",script=ER(SC("res://scripts/environment/small_life.gd")))
 # The roof has fallen in over the west office (HOLE): it's built in four pieces round the gap.

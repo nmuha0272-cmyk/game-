@@ -53,8 +53,8 @@ const THINGS: Array = [
 	["Bag_Waste_Yellow_Tied", Vector3(60.8, -9.0, -82.2), 0.0, Vector3.ZERO], ["Bag_Waste_Yellow_Tied", Vector3(60.5, -9.0, -82.9), 140.0, Vector3.ZERO],
 	["Papers_Scattered_Floor", Vector3(56.3, -8.985, -86.9), 90.0, Vector3.ZERO], ["Papers_Scattered_Floor", Vector3(70.2, -8.985, -90.7), 15.0, Vector3.ZERO]]
 ## Damp and mold: picture, place on the wall, into the room, size.
-const STAINS: Array = [["mold_b", Vector3(-0.85, 2.3, -7.4), Vector3.RIGHT, Vector2(1.9, 1.8)], ["leak_b", Vector3(1.85, 2.2, -4.9), Vector3.LEFT, Vector2(1.9, 1.9)],
-	["leak_a", Vector3(-0.85, 2.2, -12.4), Vector3.RIGHT, Vector2(1.8, 1.8)], ["mold_a", Vector3(1.85, 1.2, -14.4), Vector3.LEFT, Vector2(1.7, 1.7)],
+const STAINS: Array = [["mold_b", Vector3(-0.85, 2.4, -8.1), Vector3.RIGHT, Vector2(1.9, 1.8)], ["leak_b", Vector3(1.85, 2.2, -4.9), Vector3.LEFT, Vector2(1.9, 1.9)],
+	["leak_a", Vector3(-0.85, 2.2, -13.0), Vector3.RIGHT, Vector2(1.8, 1.8)], ["mold_a", Vector3(1.85, 1.2, -14.4), Vector3.LEFT, Vector2(1.7, 1.7)],
 	["mold_b", Vector3(-9.85, 2.2, -10.4), Vector3.RIGHT, Vector2(2.2, 2.0)], ["leak_b", Vector3(-4.6, 2.2, -15.85), Vector3.BACK, Vector2(1.9, 1.9)],
 	["leak_b", Vector3(9.85, 2.2, -2.2), Vector3.LEFT, Vector2(1.9, 1.9)], ["mold_a", Vector3(9.85, 2.1, -9.6), Vector3.LEFT, Vector2(1.9, 1.9)],
 	["mold_b", Vector3(-14.4, 2.2, -11.85), Vector3.BACK, Vector2(2.1, 2.0)], ["leak_a", Vector3(-17.85, 2.2, -8.0), Vector3.RIGHT, Vector2(1.9, 1.9)]]

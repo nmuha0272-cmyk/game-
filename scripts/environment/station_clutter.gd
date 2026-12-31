@@ -89,7 +89,7 @@ func _hall() -> void:
 		_kit.box(note, size, _paper if i % 3 else _paper_old, Vector3(0, 0, _rng.randf_range(-0.22, 0.22)))
 		_kit.ball(note + Vector3(0, size.y * 0.42, 0.006), 0.009, _red)
 	# A bench.
-	_kit.at(-0.58, 0, -10.6, 90)
+	_kit.at(-0.58, 0, -8.05, 90)
 	for i in 4:
 		_kit.box(Vector3(0, 0.45, -0.16 + i * 0.105), Vector3(1.6, 0.03, 0.09), _wood)
 	for x: float in [-0.65, 0.65]:
