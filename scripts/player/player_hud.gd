@@ -122,7 +122,8 @@ func _process(_delta: float) -> void:
 		action_bar.visible = true
 		action_bar.value = interactor.hold_progress * 100.0
 
-	if status_label.text.is_empty() and HoldSwitch.held_by(player):
+	# (Playing alone, it stays up by itself, so there is nothing to hold.)
+	if status_label.text.is_empty() and not GameState.is_solo() and HoldSwitch.held_by(player):
 		status_label.text = "Holding it up. Stay still!   [E] Let go"
 	_show_gas_warning()
 	downed_overlay.visible = player.is_downed
