@@ -50,6 +50,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		close()
 	elif not GameState.menu_open:
 		open()
+	else:
+		return  # another menu is open (a paper, the journal): Esc is for closing that one
 	get_viewport().set_input_as_handled()
 
 

@@ -25,7 +25,13 @@ var current_target: Node = null:
 		return current_target if is_instance_valid(current_target) else null
 
 
+var _near := PhysicsShapeQueryParameters3D.new()
+
+
 func _ready() -> void:
+	var ball := SphereShape3D.new()
+	ball.radius = 0.16
+	_near.shape = ball
 	# Don't let the ray hit our own body.
 	if player:
 		add_exception(player)
@@ -36,11 +42,33 @@ func _physics_process(_delta: float) -> void:
 	var hit := get_collider()
 	if hit and hit.has_method("can_interact") and hit.can_interact(player):
 		found = hit
+	else:
+		found = _almost_looking_at()
 
 	if found != current_target:
 		current_target = found
 		target_changed.emit(found)
 	_update_hold(_delta)
+
+
+## Small things (a fuse on the floor) are hard to point at exactly: something loose within a
+## hand's width of where you're looking counts too.
+func _almost_looking_at() -> Node:
+	var at := get_collision_point() if is_colliding() else to_global(target_position)
+	_near.transform.origin = at
+	_near.collision_mask = collision_mask
+	if player:
+		_near.exclude = [player.get_rid()]
+	var best: Node = null
+	var best_distance := INF
+	for hit in get_world_3d().direct_space_state.intersect_shape(_near, 8):
+		var thing: Node = hit.collider
+		if thing is RigidBody3D and thing.has_method("can_interact") and thing.can_interact(player):
+			var distance := at.distance_to(thing.global_position)
+			if distance < best_distance:
+				best_distance = distance
+				best = thing
+	return best
 
 
 func _update_hold(delta: float) -> void:

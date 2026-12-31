@@ -6,6 +6,7 @@
 size = Vector3(0.24, 0.16, 0.34)
 
 [node name="EthanTape" type="StaticBody3D"]
+collision_layer = 8
 script = ExtResource("1_tape")
 
 [node name="Shape" type="CollisionShape3D" parent="."]

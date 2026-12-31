@@ -236,7 +236,7 @@ pipe("C1Pipe",(0.9,2.55,-11),(0.9,2.55,-29))
 # chart in the signal booth next door, and it drifts: one player reads it
 # out, another tunes. The broadcast gives the dormitory door code.
 BX("RadioDesk",NP_,-5,-1,0,0.9,-39.9,-38.8,DWOOD)
-inst("radio","Radio","Puzzles",(-3,0.9,-39.35),0,rotate_every="25.0")
+inst("radio","Radio","Puzzles",(-3,1.08,-39.35),0,rotate_every="25.0")
 sc.node("RadioChart","Label3D","Puzzles",node_paths=["source"],transform=xform((9.95,1.7,-35),-90),pixel_size="0.004",text=S(""),font_size="40",
         modulate=col(1,0.85,0.4),outline_size="0",script=ER(S_CODE),source=NP("../Radio"),template=S("EMERGENCY FREQUENCY\n%s\n(it drifts: check often)"))
 gate("RadioGate","Puzzles",["../Radio"],[],msg="Through the static, a voice: \"...dormitory door code... I repeat...\" Someone chalks the numbers on the wall.")

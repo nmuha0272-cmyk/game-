@@ -947,7 +947,7 @@ item("reel_tape",(43,-8.8,-61),"tape_final_recording")
 # the elevator car
 EL="Puzzles/Elevator"
 sc.node("Elevator","AnimatableBody3D","Puzzles",node_paths=["powered_by"],transform=xform((38,-9,-56)),script=ER(S_ELEV),powered_by=NP("../DualKey"))
-for n,(c,s) in {"Floor":((0,-0.1,0),(3.8,0.2,5.8)),"WallW":((-1.9,1.5,0),(0.1,3,5.8)),"WallE":((1.9,1.5,0),(0.1,3,5.8)),"WallBack":((0,1.5,2.9),(3.8,3,0.1)),"Ceiling":((0,3.05,0),(3.8,0.1,5.8))}.items():
+for n,(c,s) in {"Floor":((0,-0.1,-0.11),(3.8,0.2,6.04)),"WallW":((-1.9,1.5,0),(0.1,3,5.8)),"WallE":((1.9,1.5,0),(0.1,3,5.8)),"WallBack":((0,1.5,2.9),(3.8,3,0.1)),"Ceiling":((0,3.05,0),(3.8,0.1,5.8))}.items():
     sh=sc.sub("BoxShape3D", size=v3(*s)); me=sc.sub("BoxMesh", size=v3(*s))
     sc.node(n+"Shape","CollisionShape3D",EL,transform=xform(c),shape=SR(sh))
     sc.node(n,"MeshInstance3D",EL,transform=xform(c),mesh=SR(me),**{"surface_material_override/0":METAL})
@@ -994,13 +994,13 @@ for k,(x,z) in enumerate([(66.5,-60.5),(70,-60.5),(73.5,-60.5),(66.5,-71.5),(70,
         light(f"TankGlow{k}","Lights",(x,-7.2,z),color=(0.3,1,0.45),energy=0.35,rng=3.5,shadow=False,fixture=None)
     if k == 2:
         label(f"TankCrack{k}",U,(x,-7.4,z+0.67),0,"6",size=0.006,font=48,color=(0.7,0.65,0.5))
-for k,(x1,x2,z1,z2) in enumerate([(76,79.4,-63,-62),(76,79.4,-70,-69),(64.6,68,-66.5,-65.5)]):
+for k,(x1,x2,z1,z2) in enumerate([(76,79.4,-63,-62),(76,79.4,-70,-69),(70.4,73.8,-66.5,-65.5)]):  # (the last one used to block the doorway)
     BX(f"LabBench{k}",U,x1,x2,-9,-8.1,z1,z2,METAL)
 BX("LabDesk",U,78.4,79.6,-9,-8.1,-67,-65,DWOOD)
 BX("LabMonitorCase",U,79.3,79.75,-8.1,-7.3,-66.45,-65.55,BLACK)
 BX("LabScreen",U,79.25,79.3,-8.0,-7.4,-66.35,-65.65,SCREEN,collide=False)
 inst("lfile","SpecimenNotes","Lore",(77.5,-8.1,-62.5),15,entry=ER(LORE("file_specimen_notes")))
-item("battery",(65.5,-8.8,-58.8)); item("flare",(78.8,-8.8,-73)); item("walkie",(66,-8.1,-66))
+item("battery",(65.5,-8.8,-58.8)); item("flare",(78.8,-8.8,-73)); item("walkie",(71.8,-8.1,-66))
 label("LabWallWriting",U,(64.05,-7.4,-63),90,"HE IS NOT GONE\nHE IS IN THE WALLS",size=0.0045,font=40,color=(0.55,0.5,0.45),outline="0")
 sc.node("LabLights","Node3D","Puzzles",script=ER(S_LIGHTS))
 light("LabBright1","Puzzles/LabLights",(68,-5.6,-66),energy=1.0,rng=10)
@@ -1551,7 +1551,7 @@ for k,(x,z,w,d) in enumerate([(76,-52,1.2,1.8),(68.5,-46,1.6,1.2)]):
     sc.node(f"CommsPuddle{k}","MeshInstance3D",U,transform=sxform((x,-8.985,z),(k*67)%360,(max(w,d)*1.25,1,min(w,d)*1.35) if k%2 else (min(w,d)*1.35,1,max(w,d)*1.2)),mesh=ER(sc.ext("ArrayMesh","res://assets/models/set/puddle.obj")),cast_shadow="0",**{"surface_material_override/0":WATER})
 # the radio room: the radio on its desk, racks of dead equipment, the log, a tape machine
 BX("RadioDesk",NPROP,65.9,69.6,-9,-8.1,-53.95,-53.2,DWOOD)
-inst("radio","CommsRadio","Puzzles",(67.75,-8.1,-53.6),0,rotate_every="25.0")
+inst("radio","CommsRadio","Puzzles",(67.75,-7.92,-53.6),0,rotate_every="25.0")
 for k,z in enumerate([-51.5,-48.5,-45.5]):
     BX(f"CommsRack{k}",NPROP,64.55,65.3,-9,-6.9,z-1.1,z+1.1,METAL)
     for j in range(5):

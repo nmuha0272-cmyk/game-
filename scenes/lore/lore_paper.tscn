@@ -38,6 +38,7 @@ roughness = 1.0
 size = Vector3(0.25, 0.18, 0.005)
 
 [node name="LorePaper" type="StaticBody3D"]
+collision_layer = 8
 script = ExtResource("1_x")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
