@@ -1,21 +1,38 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/puzzles/item_socket.gd" id="1_x"]
+[ext_resource type="Material" path="res://assets/materials/rusty_metal.tres" id="2_m"]
+[ext_resource type="PackedScene" path="res://assets/models/item_pack/crowbar.glb" id="3_c"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+[sub_resource type="BoxShape3D" id="Shape"]
 size = Vector3(0.3, 0.4, 0.25)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3"]
-albedo_color = Color(0.35, 0.3, 0.25, 1)
-metallic = 0.8
-roughness = 0.7
+[sub_resource type="BoxMesh" id="Back"]
+size = Vector3(0.22, 0.38, 0.02)
 
-[sub_resource type="BoxMesh" id="BoxMesh_4"]
-size = Vector3(0.2, 0.35, 0.15)
+[sub_resource type="BoxMesh" id="Side"]
+size = Vector3(0.025, 0.24, 0.13)
 
-[sub_resource type="SphereMesh" id="SphereMesh_5"]
-radius = 0.03
-height = 0.06
+[sub_resource type="BoxMesh" id="Jaw"]
+size = Vector3(0.17, 0.03, 0.11)
+
+[sub_resource type="CylinderMesh" id="Bolt"]
+top_radius = 0.014
+bottom_radius = 0.016
+height = 0.018
+radial_segments = 6
+
+[sub_resource type="BoxMesh" id="Tag"]
+size = Vector3(0.3, 0.12, 0.006)
+
+[sub_resource type="StandardMaterial3D" id="TagPaint"]
+albedo_color = Color(0.62, 0.48, 0.1, 1)
+metallic = 0.4
+roughness = 0.65
+
+[sub_resource type="SphereMesh" id="Bulb"]
+radius = 0.018
+height = 0.036
 
 [node name="GateClamp" type="StaticBody3D" node_paths=PackedStringArray("lamp")]
 script = ExtResource("1_x")
@@ -26,21 +43,72 @@ lamp = NodePath("Lamp")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
-shape = SubResource("BoxShape3D_2")
+shape = SubResource("Shape")
 
 [node name="Bracket" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.07)
-mesh = SubResource("BoxMesh_4")
-surface_material_override/0 = SubResource("StandardMaterial3D_3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+mesh = SubResource("Back")
+surface_material_override/0 = ExtResource("2_m")
+
+[node name="SideL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, -0.02, 0.1)
+mesh = SubResource("Side")
+surface_material_override/0 = ExtResource("2_m")
+
+[node name="SideR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, -0.02, 0.1)
+mesh = SubResource("Side")
+surface_material_override/0 = ExtResource("2_m")
+
+[node name="JawTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.1)
+mesh = SubResource("Jaw")
+surface_material_override/0 = ExtResource("2_m")
+
+[node name="JawBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0.1)
+mesh = SubResource("Jaw")
+surface_material_override/0 = ExtResource("2_m")
+
+[node name="Bolt0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.09, 0.15, 0.045)
+mesh = SubResource("Bolt")
+surface_material_override/0 = ExtResource("2_m")
+
+[node name="Bolt1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.09, 0.15, 0.045)
+mesh = SubResource("Bolt")
+surface_material_override/0 = ExtResource("2_m")
+
+[node name="Bolt2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.09, -0.16, 0.045)
+mesh = SubResource("Bolt")
+surface_material_override/0 = ExtResource("2_m")
+
+[node name="Bolt3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.09, -0.16, 0.045)
+mesh = SubResource("Bolt")
+surface_material_override/0 = ExtResource("2_m")
+
+[node name="Tag" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.13)
+mesh = SubResource("Tag")
+surface_material_override/0 = SubResource("TagPaint")
 
 [node name="Lamp" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.12)
-mesh = SubResource("SphereMesh_5")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.155, 0.05)
+mesh = SubResource("Bulb")
 cast_shadow = 0
 
 [node name="Label" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0.1)
-pixel_size = 0.003
-text = "wedge something
-in here"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0.135)
+pixel_size = 0.0016
+modulate = Color(0.08, 0.07, 0.05, 1)
+outline_size = 0
+text = "JAM GATE
+WITH STEEL BAR"
 font_size = 28
+
+[node name="Placed" parent="." instance=ExtResource("3_c")]
+visible = false
+transform = Transform3D(0.259, -0.966, 0, 0.966, 0.259, 0, 0, 0, 1, 0, -0.02, 0.1)

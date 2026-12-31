@@ -18,6 +18,13 @@ func _ready() -> void:
 		label.text = label_text
 
 
+## If the scene has a "Placed" piece (the crowbar in the gate clamp), it shows once the item is in.
+func _process(_delta: float) -> void:
+	var placed := get_node_or_null("Placed") as Node3D
+	if placed and placed.visible != is_active:
+		placed.visible = is_active
+
+
 func can_interact(_by: Player) -> bool:
 	return enabled and not is_active
 
