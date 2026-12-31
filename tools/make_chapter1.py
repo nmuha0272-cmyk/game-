@@ -58,7 +58,16 @@ navmesh=sc.sub("NavigationMesh", geometry_parsed_geometry_type="1", geometry_sou
 sc.node("Chapter1","Node3D",script=ER(S_CHAPTER))
 sc.node("WorldEnvironment","WorldEnvironment",".",environment=SR(env))
 sc.node("OpeningDialogue","Node",".",script=ER(S_DIALOGUE))
-sc.node("Moon","DirectionalLight3D",".",transform=xform((0,20,0),30,-35),light_color=col(0.45,0.62,1.0),light_energy="0.75",shadow_enabled="true",directional_shadow_max_distance="70.0",script=ER(sc.ext("Script","res://scripts/environment/moon_above_ground.gd")))
+def look_from(a,b):
+    """A transform at a, looking at b (as Godot's look_at does it)."""
+    unit=lambda v: tuple(q/math.sqrt(sum(w*w for w in v)) for q in v)
+    cross=lambda p,q: (p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0])
+    z=unit(tuple(p-q for p,q in zip(a,b))); x=unit(cross((0,1,0),z)); y=cross(z,x)
+    return "Transform3D("+", ".join(f"{v:.5f}" for v in (x[0],y[0],z[0],x[1],y[1],z[1],x[2],y[2],z[2],*a))+")"
+# The trailer's moon: low behind the station, shining through the fog at you.
+sc.node("Moon","DirectionalLight3D",".",transform=look_from((-14,26,-34),(0,0,14)),light_color=col(0.42,0.62,1.0),light_energy="0.85",shadow_enabled="true",directional_shadow_max_distance="90.0",
+        light_volumetric_fog_energy="0.8",script=ER(sc.ext("Script","res://scripts/environment/moon_above_ground.gd")))
+sc.node("OutsideLook","Node",".",script=ER(SC("res://scripts/environment/outside_look.gd")))
 for g in ["Exterior","Station","Underground","Puzzles","Lore","Lights","Sound","Triggers","Checkpoints","ItemSpawnPoints","Monsters"]:
     sc.node(g,"Node3D",".")
 
@@ -243,7 +252,7 @@ BX("LandingFill",R,8,10,-4.6,-4.0,-25.3,-23.6,ROCK); BX("JunctionFill",R,8,10,-9
 E="Exterior"
 # Rain over the outside (it stops at the station's roof).
 rain_drop=sc.sub("QuadMesh", material=ER(sc.ext("Material","res://assets/materials/rain.tres")), size="Vector2(0.015, 0.45)")
-sc.node("Rain","GPUParticles3D",E,transform=xform((0,24,12)),amount="6000",lifetime="1.4",preprocess="1.4",
+sc.node("Rain","GPUParticles3D",E,transform=xform((0,24,12)),amount="3000",lifetime="1.4",preprocess="1.4",
         visibility_aabb="AABB(-50, -30, -60, 100, 32, 120)",process_material=ER(sc.ext("ParticleProcessMaterial","res://assets/materials/rain_process.tres")),
         draw_pass_1=SR(rain_drop))
 def rain_stop(name,x1,x2,y1,y2,z1,z2):
@@ -263,9 +272,13 @@ for n,c,sz,mt in [("StationExterior",(0,0,0),(50,10,30),ROAD),("Gate",(0,0,8),(8
     B(n,E+"/NewBuildingDraft",c,sz,mt,collide=False)
 DIRT=SR(sc.sub("StandardMaterial3D",albedo_texture=ER(sc.ext("Texture2D","res://assets/textures/gate/dirt.png")),roughness_texture=ER(sc.ext("Texture2D","res://assets/textures/gate/dirt_r.png")),
     normal_enabled="true",normal_texture=ER(sc.ext("Texture2D","res://assets/textures/ground_normal.jpg")),metallic_specular="0.6",uv1_scale=v3(1,7,1)))
-# A dirt road through the forest, and the track from it up to the gate.
-mi("Road",E,(0,0.02,39),mesh("PlaneMesh",size="Vector2(6, 44)"),DIRT,yaw=90,shadow=False)
-mi("GateTrack",E,(0,0.026,29.6),mesh("PlaneMesh",size="Vector2(5, 15)"),DIRT,shadow=False)
+# The trailer's forest: one wet dirt road straight up to the gate and on to the door, pale forest floor beside it.
+mi("Road",E,(0,0.035,43),mesh("PlaneMesh",size="Vector2(5.4, 48)"),DIRT,shadow=False)
+mi("GateTrack",E,(0,0.030,9.8),mesh("PlaneMesh",size="Vector2(5.4, 19)"),DIRT,shadow=False)
+FFLOOR=SR(sc.sub("StandardMaterial3D",albedo_texture=ER(sc.ext("Texture2D","res://assets/textures/forest_floor.png")),normal_enabled="true",normal_texture=ER(sc.ext("Texture2D","res://assets/textures/forest_floor_normal.png")),
+    roughness="0.6",uv1_scale=v3(1/3,1/3,1/3),uv1_triplanar="true",uv1_world_triplanar="true",texture_filter="5"))
+for n,(x1,x2,z1,z2) in {"S":(-60,60,0.3,70),"W":(-60,-18.35,-50,0.3),"E":(10.35,60,-50,0.3)}.items():
+    mi("Needles"+n,E,((x1+x2)/2,0.012,(z1+z2)/2),mesh("PlaneMesh",size=f"Vector2({x2-x1}, {z2-z1})"),FFLOOR,shadow=False)
 # Invisible walls where the forest gets too thick to walk through.
 sc.node("ForestEdge","StaticBody3D",E)
 for n,(x1,x2,z1,z2) in {"West":(-23,-22,-1,51),"East":(22,23,-1,51),"South":(-23,23,50,51),"NW":(-23,-15,-1,0),"NE":(15,23,-1,0)}.items():
@@ -279,6 +292,7 @@ for n,(x1,x2,z1,z2) in {"OuterW":(-150,-30,-150,160),"OuterE":(95,180,-150,160),
 random.seed(12)
 def blocked(x,z):
     if -22.8<x<22.8 and -0.8<z<50.8: return True        # the play area
+    if abs(x)<4.6+0.05*max(z-22,0) and z>0: return True   # the road
     if -19.5<x<11.5 and -24<z<1: return True            # the station (and infirmary)
     if -30<x<95 and -100<z<60: return False              # on the big ground block
     return abs(x)>140 or z<-140 or z>150
@@ -292,45 +306,36 @@ while len(trees)<520:
 floats=lambda rows: "PackedFloat32Array("+", ".join(f"{v:.3f}" for r in rows for v in r)+")"
 # A few big ones stand between the road and the fence, on both sides of the way to the gate.
 near=[]
-while len(near)<30:
-    x=random.choice((-1,1))*random.uniform(6.2,21.5); z=random.choice((random.uniform(24.2,33.2),random.uniform(44.5,49.5)))
-    if (z<34 and 9.5<x<19 and z>27.5) or (z>44 and abs(x)<8): continue   # (the old car; where the team stands)
+while len(near)<38:
+    z=random.uniform(24.0,49.8); x=random.choice((-1,1))*random.uniform(6.6+0.10*(z-24),21.8)
+    if abs(x)>21.8 or (z<34 and 10.5<x<18 and z>27.5) or (x<0 and x>-9.5 and z>32): continue   # (the old car; room for the team)
     if any((x-tx)**2+(z-tz)**2<7.0 for tx,tz,_,_ in near): continue
-    near.append((x,z,random.uniform(0.7,1.05),random.uniform(0,math.tau)))
+    near.append((x,z,random.uniform(0.70,1.0),random.uniform(0,math.tau)))
 tufts=[]
-while len(tufts)<750:
-    x=random.uniform(-22,22); z=random.uniform(22.4,49.5)
-    if 35.8<z<42.2 or (abs(x)<2.7 and z<37): continue
-    tufts.append((x,z,random.uniform(0.6,1.4),random.uniform(0,math.tau)))
-while len(tufts)<1350:
+while len(tufts)<950:   # thick along the road, like in the trailer
+    x=random.choice((-1,1))*(2.6+random.random()**1.6*11); z=random.uniform(22.4,49.8)
+    tufts.append((x,z,random.uniform(0.6,1.5),random.uniform(0,math.tau)))
+while len(tufts)<1500:
     x=random.uniform(-14.6,14.6); z=random.uniform(0.9,21.6)
-    if abs(x)<1.5+random.random()*0.5 or (8<x<12 and 10<z<14): continue
-    tufts.append((x,z,random.uniform(0.35,1.1),random.uniform(0,math.tau)))
+    if abs(x)<2.6 or (8<x<12 and 10<z<14): continue
+    tufts.append((x,z,random.uniform(0.45,1.3),random.uniform(0,math.tau)))
 sc.node("Forest","Node3D",E,script=ER(SC("res://scripts/environment/pine_forest.gd")),places=floats(trees),solid_places=floats(near),grass=floats(tufts))
 sc.node("OldCar","StaticBody3D",E,transform=xform((14.2,0,31.2),62,0,1.5),script=ER(SC("res://scripts/environment/old_car.gd")))
 # A lamp on a bent arm over the gate, so you can read the sign.
 BX("GateLampPole",E,1.95,2.05,0,3.5,22.1,22.2,METAL,collide=False); B("GateLampArm",E,(1.1,3.5,22.5),(1.9,0.05,0.05),METAL,collide=False,yaw=22)
-light("GateLamp","Lights",(0.3,3.3,22.95),color=(1,0.8,0.52),energy=1.5,rng=6.5,flicker=0.35,fixture="bulb")
-sc.node("GateFog","FogVolume",E,transform=xform((0,2.5,36)),size=v3(70,8,36),material=SR(sc.sub("FogMaterial",density="0.03",albedo=col(0.55,0.68,0.85),height_falloff="0.25",edge_fade="0.3")))
+light("GateLamp","Lights",(0.3,3.3,22.95),color=(1,0.8,0.52),energy=0.9,rng=6.5,flicker=0.35,fixture="bulb")
+# (the fog itself: scripts/environment/outside_look.gd)
 
-# A concrete path from the gate to the door, and telephone poles by the road.
-BX("Path",E,-1.2,1.2,0,0.02,0.3,21.8,FLOOR,collide=False)
-for k,x in enumerate([-19,-5,9,21]):
-    B(f"Pole{k}",E,(x,3.5,34.5),(0.25,7,0.25),DWOOD)
-    B(f"PoleBar{k}",E,(x,6.5,34.5),(1.6,0.12,0.12),DWOOD,collide=False)
-for k,(x1,x2) in enumerate([(-19,-5),(-5,9),(9,21)]):
-    for dx in (-0.7,0.7):
-        mi(f"Wire{k}_{dx}",E,((x1+x2)/2+dx*0,6.45,34.5+dx*0.0),mesh("BoxMesh",size=v3(x2-x1,0.02,0.02)),BLACK,shadow=False)
 for n,(x1,x2,z1,z2) in {"FenceSouthW":(-15,-1.6,21.96,22.04),"FenceSouthE":(1.6,15,21.96,22.04),"FenceWest":(-15.04,-14.96,0,22),"FenceEast":(14.96,15.04,0,22),"FenceNW":(-15,-10,-0.04,0.04),"FenceNE":(10,15,-0.04,0.04)}.items():
     BX(n,E,x1,x2,0,3,z1,z2,FENCE)
 for k,x in enumerate(x for x in range(-15,16,3) if abs(x) > 2):
-    BX(f"PostS{k}",E,x-0.07,x+0.07,0,3.1,21.93,22.07,METAL)
+    BX(f"PostS{k}",E,x-0.045,x+0.045,0,3.1,21.955,22.045,METAL)
 BX("GatePostL",E,-1.75,-1.55,0,3.1,21.9,22.1,METAL); BX("GatePostR",E,1.55,1.75,0,3.1,21.9,22.1,METAL)
 # The team's car waits on the road outside the gate, where everyone starts.
 # Its dome light and the informant's notebook moved with it.
-light("CarDomeLight","Lights",(-5.1,1.75,38.0),color=(1,0.8,0.5),energy=0.15,rng=2.0,flicker=0.5,fixture=None)
-inst("lpersonal","InformantNotebook","Lore",(-7.05,1.18,38.0),0,entry=ER(LORE("personal_journalist_notebook")))
-item("battery",(-6,0.2,41))
+light("CarDomeLight","Lights",(0.75,1.75,32.4),color=(1,0.8,0.5),energy=0.15,rng=2.0,flicker=0.5,fixture=None)
+inst("lpersonal","InformantNotebook","Lore",(0.75,1.18,30.45),0,entry=ER(LORE("personal_journalist_notebook")))
+item("battery",(-3.6,0.2,41))
 # The team's own car (they drove here in it; the same car as the home screen).
 # Parked on the road outside the gate, next to where everyone starts. At the
 # start, Eli and Cole take the pistols out of its trunk (the opening cutscene
@@ -344,7 +349,7 @@ TC_SEAT=SR(sc.sub("StandardMaterial3D", albedo_color=col(0.12,0.09,0.07), roughn
 TC_HEAD=SR(sc.sub("StandardMaterial3D", albedo_color=col(1,1,0.9), emission_enabled="true", emission=col(1,0.95,0.8), emission_energy_multiplier="3.0"))
 TC_TAIL=SR(sc.sub("StandardMaterial3D", albedo_color=col(0.5,0.02,0.02), emission_enabled="true", emission=col(1,0.05,0.03), emission_energy_multiplier="2.0"))
 TC="Exterior/TeamCar"
-sc.node("TeamCar","StaticBody3D","Exterior",transform=xform((-5.5,0,38.0),90),script=ER(SC("res://scripts/environment/team_car.gd")))  # road outside the gate
+sc.node("TeamCar","StaticBody3D","Exterior",transform=xform((0.75,0.03,32.0),0),script=ER(SC("res://scripts/environment/team_car.gd")))  # road outside the gate
 sc.node("CollisionShape3D","CollisionShape3D",TC,transform=xform((0,0.95,0.2)),shape=SR(sc.sub("BoxShape3D",size=v3(2.0,1.3,4.8))))
 def tbox(name,size,pos,mat,parent=TC,pitch=0):
     mi(name,parent,pos,mesh("BoxMesh",size=v3(*size)),mat,pitch=pitch)
@@ -373,7 +378,7 @@ tbox("Lid",(2.0,0.05,1.0),(0,0,0.5),TC_PAINT,parent=TC+"/TrunkLid")
 # Two pistols in the trunk.
 for k,x in enumerate([-0.25,0.25]):
     tbox(f"TrunkPistol{k}",(0.05,0.035,0.2),(x,1.09,2.1),BLACK)
-light("TeamCarDome","Lights",(-3.3,1.3,38.0),color=(1,0.85,0.6),energy=0.25,rng=2.5,shadow=False,fixture=None)
+light("TeamCarDome","Lights",(0.75,1.3,34.2),color=(1,0.85,0.6),energy=0.25,rng=2.5,shadow=False,fixture=None)
 # sign
 inst("drag","DragMarks","Lore",(0.6,0,26.5),8)
 # yard
@@ -392,7 +397,7 @@ B("Mast","Station",(6,7.5,-4),(0.15,8,0.15),METAL,collide=False)
 for k,y in enumerate([5,8,10.5]):
     B(f"MastBar{k}","Station",(6,y,-4),(1.4-k*0.35,0.06,0.06),METAL,collide=False)
 light("MastWarning","Lights",(6,11.6,-4),color=(1,0.1,0.05),energy=0.8,rng=6,pulse=True,shadow=False,fixture="bulb")
-item("crowbar",(-2.8,0.2,38.8))  # by the trunk, for the jammed front door
+item("crowbar",(-0.6,0.2,35.0))  # by the trunk, for the jammed front door
 item("crowbar",(8,0.2,15.5))   # (the yard one, for the gate)
 BX("LampPole",E,2.9,3.1,0,4.6,5.9,6.1,METAL)
 light("YardLamp","Lights",(3,4.4,6.4),color=(1,0.85,0.6),energy=1.4,rng=12,flicker=0.25,fixture="bulb")
@@ -404,8 +409,8 @@ sc.node("Mesh","MeshInstance3D","Puzzles/Gate",transform=xform((0,1.3,0)),mesh=S
 for n,pos,h,roll in [("FrameL",(-1.5,1.35,0),2.6,0),("FrameR",(1.5,1.35,0),2.6,0),("FrameM",(0.02,1.35,0),2.6,0),("FrameTop",(0,2.62,0),3.05,90),("FrameMid",(0,1.42,0),3.05,90),("FrameLow",(0,0.12,0),3.05,90),
                      ("BraceL",(-0.75,0.77,0),1.95,-49),("BraceR",(0.75,0.77,0),1.95,49)]:
     mi(n,"Puzzles/Gate",pos,mesh("CylinderMesh",top_radius="0.03",bottom_radius="0.03",height=str(h),radial_segments="8",rings="1"),RUST,roll=roll)
-mi("SignBack","Puzzles/Gate",(-0.08,1.82,0.075),mesh("BoxMesh",size=v3(1.92,1.11,0.02)),RUST,roll=-2)
-mi("Sign","Puzzles/Gate",(-0.08,1.82,0.088),mesh("QuadMesh",size="Vector2(1.9, 1.09)"),SR(sc.sub("StandardMaterial3D",albedo_color=col(0.7,0.7,0.7),albedo_texture=ER(sc.ext("Texture2D","res://assets/textures/gate/sign.png")),roughness="0.75")),roll=-2,shadow=False)
+mi("SignBack","Puzzles/Gate",(-0.08,1.82,0.075),mesh("BoxMesh",size=v3(2.32,1.34,0.02)),RUST,roll=-2)
+mi("Sign","Puzzles/Gate",(-0.08,1.82,0.088),mesh("QuadMesh",size="Vector2(2.3, 1.32)"),SR(sc.sub("StandardMaterial3D",albedo_color=col(0.7,0.7,0.7),albedo_texture=ER(sc.ext("Texture2D","res://assets/textures/gate/sign.png")),roughness="0.75")),roll=-2,shadow=False)
 mi("Lock","Puzzles/Gate",(0.04,1.1,0.08),mesh("BoxMesh",size=v3(0.11,0.14,0.05)),TC_CHROME)
 sc.node("Sound","AudioStreamPlayer3D","Puzzles/Gate",stream=ER(CREAKDOOR),pitch_scale="0.6",unit_size="6.0")
 inst("hold","GateLift","Puzzles",(-2.25,1.0,22.14),0,required_character="3",prompt_text=S("Lift the gate and hold it up (the others crawl under)"))
@@ -1760,7 +1765,7 @@ inst("lpaper","MissingPoster","Lore",(3.85,1.5,0.23),0,entry=ER(LORE("file_missi
 inst("lpersonal","FriendsCamera","Lore",(9.65,-3.95,-25.7),200,entry=ER(LORE("personal_son_friends_camera")))
 
 # pack upgrades: a pouch out by the informant's car, a backpack on the stairwell landing
-item("pouch",(-6.8,0.2,41)); item("backpack",(7.6,-3.8,-24))
+item("pouch",(-4.2,0.2,40.2)); item("backpack",(7.6,-3.8,-24))
 
 # ============================================================ ETHAN'S TRAIL (optional puzzle + hidden room)
 # Eli's older twin came through here three weeks ago and left a chalk E with a

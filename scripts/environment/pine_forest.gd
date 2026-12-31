@@ -76,10 +76,10 @@ func _plant(mesh: Mesh, spots: PackedFloat32Array, first: int, step: int, shadow
 static func _pine(number: int, needles: Material, bark: Material) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = number
-	var tall := rng.randf_range(11.0, 18.0)
+	var tall := rng.randf_range(13.0, 21.0)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rings := int(tall * 2.2)
+	var rings := int(tall * 2.3)
 	for i in rings:
 		var k := 0.13 + 0.87 * float(i) / rings
 		if k < 0.3 and rng.randf() < 0.45:

@@ -16,6 +16,17 @@ uniform sampler2D grime : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float floor_y = -9.0;
 uniform float split_height = 1.0;
 varying vec3 place;
+
+// The side that faces the weather is bare, washed-out concrete: no green paint out there.
+bool weather_side(vec3 p, vec3 n) {
+	if (p.y < -0.5 || abs(n.y) > 0.7) {
+		return false;
+	}
+	p += n * 0.2;
+	return !((abs(p.x) < 10.1 && p.z > -16.1 && p.z < 0.1) || (p.x > -18.2 && p.x < -9.8 && p.z > -12.2 && p.z < -1.8)
+			|| (p.x > 7.8 && p.x < 10.2 && p.z > -22.6 && p.z < -15.8));
+}
+
 varying vec3 facing;
 
 void vertex() {
@@ -29,11 +40,12 @@ void fragment() {
 	vec3 right = flat_top ? vec3(1.0, 0.0, 0.0) : (abs(n.x) > abs(n.z) ? vec3(0.0, 0.0, -sign(n.x)) : vec3(sign(n.z), 0.0, 0.0));
 	vec3 up = flat_top ? vec3(0.0, 0.0, -1.0) : vec3(0.0, 1.0, 0.0);
 	float h = place.y - floor_y;
+	bool outside = weather_side(place, n);
 	float along = dot(place, right) * 0.5;
 	vec2 dx = vec2(dFdx(along), -dFdx(dot(place, up)) * 0.5);
 	vec2 dy = vec2(dFdy(along), -dFdy(dot(place, up)) * 0.5);
 	float luck = fract(sin(floor(along) * 91.7 + dot(right, vec3(3.1, 0.0, 7.7)) + floor(dot(place, n) * 2.0 + 0.5) * 17.3) * 43758.5);
-	float high = flat_top ? dot(place, up) : h - split_height;
+	float high = flat_top ? dot(place, up) : (outside ? h : h - split_height);
 	vec3 col;
 	vec3 bump = vec3(0.5, 0.5, 1.0);
 	float rough = 0.78;
@@ -66,6 +78,9 @@ void fragment() {
 	col = mix(col, vec3(0.03, 0.026, 0.02), dirt * 0.75);
 	float mold = smoothstep(3.1 - 1.1 * g.b * g.r, 3.15, h) + smoothstep(0.62, 0.80, g.g * 0.6 + g2.g * 0.4) * 0.65;
 	col = mix(col, vec3(0.035, 0.045, 0.030), clamp(mold, 0.0, 1.0) * 0.75);
+	if (outside) {
+		col = mix(col, vec3(dot(col, vec3(0.3, 0.55, 0.15))) * vec3(1.0, 0.99, 0.95), 0.65) * 1.05;
+	}
 	ALBEDO = col;
 	ROUGHNESS = mix(rough, 0.38, 0.6 * drip);
 	vec3 b = bump * 2.0 - 1.0;
