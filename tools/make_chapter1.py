@@ -1076,7 +1076,7 @@ stinger("ShedSting",(10,1.2,12),(2.6,2.4,2.6),msg="Something moves between the t
 # Inside: generator, fuel tank, breaker panel, and the manual.
 # The generator (it starts by itself once it has fuel: its light and hum come on).
 BX("PowerGenBody",NPROP,18.0,20.0,-9,-7.9,-46.9,-45.5,METAL)
-BX("PowerGenTop",U,18.3,19.7,-7.9,-7.6,-46.7,-45.7,RUST)
+sc.node("PowerGenLook",None,U,instance=P("res://scenes/interactables/generator_look.tscn"),transform=sxform((19,-9,-46.2),0,(1.72,1.14,1.8)))
 sc.node("GenRunning","Node3D","Puzzles",script=ER(S_LIGHTS))
 light("PowerGenLamp","Puzzles/GenRunning",(19,-7,-45.2),color=(1,0.8,0.55),energy=0.8,rng=5)
 sc.node("GenHum","AudioStreamPlayer3D","Puzzles/GenRunning",transform=xform((19,-8.4,-46.2)),stream=ER(A("generator_hum.wav")),unit_size="6.0")
@@ -1145,7 +1145,8 @@ for k,(c,size) in enumerate([((21,-8.3,-68),(17.4,2.0)),((20.5,-8.3,-71),(3.0,4.
 p_=area("FloodArea","Triggers",(21,-8.5,-68),(17.4,1.2,2.0),S_FLOOD,np=["drained_by"],drained_by=NP("../../Puzzles/DrainGate"))
 fsh=sc.sub("BoxShape3D", size=v3(3.0,1.2,4.0))
 sc.node("Alcove","CollisionShape3D",p_,transform=xform((-0.5,0,-3)),shape=SR(fsh))
-label("FloodSign",U,(29.97,-7.2,-68),-90,"DOOR HELD SHUT BY WATER PRESSURE\nDRAIN TUNNEL E (PUMP ROOM)",size=0.003,font=32,color=(1,0.6,0.3))
+sc.node("FloodSign","Label3D","Puzzles",transform=xform((29.97,-7.2,-68),-90),pixel_size="0.003",text=S("DOOR HELD SHUT BY WATER PRESSURE\nDRAIN TUNNEL E (PUMP ROOM)"),font_size="32",
+        modulate=col(1,0.6,0.3),outline_size="4",shaded="true",script=ER(SC("res://scripts/puzzles/puzzle_sign.gd")))
 inst("lfile","FloodReport","Lore",(13,-8.4,-61.3),20,entry=ER(LORE("file_flood_report")))
 # --- the pump room
 inst("keypad","PumpKeypad","Puzzles",(21.97,-7.6,-72),-90)
@@ -1163,7 +1164,7 @@ pipe("PumpPipe",(16.6,-6.2,-81.5),(24.4,-6.2,-81.5),0.14)
 light("PumpLight","Lights",(20.5,-5.7,-78),color=(0.8,0.9,1),energy=0.5,rng=7,flicker=0.6)
 sc.node("DrainChart","Label3D","Puzzles",node_paths=["source"],transform=xform((9,-7.4,-85.93)),pixel_size="0.0034",text=S(""),font_size="40",
         modulate=col(0.75,0.7,0.6),outline_size="0",script=ER(S_CODE),source=NP("../PumpPanel"),template=S("DRAIN CHART - TUNNEL E PUMPS\n%s"))
-gate("DrainGate","Puzzles",["../PumpPanel"],["../FloodWater","../ElevatorRoomDoor"],msg="The pumps roar. The water drains away... and the elevator room door swings open.")
+gate("DrainGate","Puzzles",["../PumpPanel"],["../FloodWater","../ElevatorRoomDoor","../FloodSign"],msg="The pumps roar. The water drains away... and the elevator room door swings open.")
 # --- the vents: a long crawl from alcove A2, around the cell, to the pump room
 label("VentSign",U,(4.03,-8.1,-66),90,"VENT - CROUCH (C)",size=0.0025,font=32,color=(0.8,0.75,0.6))
 inst("lpersonal","VentNote","Lore",(2.9,-8.95,-80),0,entry=ER(LORE("personal_son_vent_note")))

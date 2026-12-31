@@ -8,9 +8,26 @@ var item: Dictionary = {}
 var _taken := false
 
 
+## Seconds an item gets to fall and come to rest.
+const SETTLE_TIME := 2.0
+
+
+func _settle() -> void:
+	if linear_velocity.length() > 0.15:  # still falling: wait a little longer
+		get_tree().create_timer(0.5).timeout.connect(_settle)
+	else:
+		freeze = true
+
+
 func _ready() -> void:
 	# Only the host simulates falling and bouncing.
 	freeze = not multiplayer.is_server()
+	# Walking into small things must not block you or kick them away into the dark:
+	# layer 4 is "can be looked at, can't be bumped into", and once it lies still it stays put.
+	collision_layer = 8
+	angular_damp = 6.0
+	if multiplayer.is_server():
+		get_tree().create_timer(SETTLE_TIME).timeout.connect(_settle)
 	var mesh := Items.make_mesh(item.id)
 	add_child(mesh)
 	var shape := BoxShape3D.new()

@@ -1,28 +1,15 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/materials/rusty_metal.tres" id="rusty_metal"]
 [ext_resource type="Script" path="res://scripts/interactables/generator.gd" id="1_gen"]
 [ext_resource type="AudioStream" path="res://assets/audio/generator_hum.wav" id="2_hum"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/generator_look.tscn" id="3_look"]
 
 [sub_resource type="BoxShape3D" id="Shape_gen"]
 size = Vector3(1.2, 1, 0.8)
 
-[sub_resource type="BoxMesh" id="Mesh_gen"]
-size = Vector3(1.2, 1, 0.8)
-
-[sub_resource type="StandardMaterial3D" id="Mat_gen"]
-albedo_color = Color(0.35, 0.33, 0.22, 1)
-metallic = 0.7
-roughness = 0.6
-
-[sub_resource type="CylinderMesh" id="Mesh_exhaust"]
-top_radius = 0.08
-bottom_radius = 0.08
-height = 0.4
-
 [sub_resource type="SphereMesh" id="Mesh_indicator"]
-radius = 0.05
-height = 0.1
+radius = 0.03
+height = 0.06
 
 [sub_resource type="StandardMaterial3D" id="Mat_indicator"]
 albedo_color = Color(0.6, 0.05, 0.05, 1)
@@ -40,18 +27,10 @@ indicator_material = SubResource("Mat_indicator")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("Shape_gen")
 
-[node name="Body" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-mesh = SubResource("Mesh_gen")
-surface_material_override/0 = ExtResource("rusty_metal")
-
-[node name="Exhaust" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.2, -0.2)
-mesh = SubResource("Mesh_exhaust")
-surface_material_override/0 = ExtResource("rusty_metal")
+[node name="Look" parent="." instance=ExtResource("3_look")]
 
 [node name="Indicator" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.8, 0.41)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44, 0.8, 0.42)
 mesh = SubResource("Mesh_indicator")
 surface_material_override/0 = SubResource("Mat_indicator")
 

@@ -16,9 +16,11 @@ const FOLLOW := 15.0
 
 @export var starts_on := false
 ## Seconds of light from a full battery.
-@export var battery_life := 180.0
+@export var battery_life := 300.0
 ## Below this charge (0 to 1) the light starts to flicker.
 @export var low_battery := 0.15
+## An empty battery never leaves you in pitch black: this much of the light is left.
+const EMBER := 0.2
 
 ## 0 = empty, 1 = full.
 var charge := 1.0
@@ -74,9 +76,6 @@ func _on_switched() -> void:
 
 
 func set_on(value: bool) -> void:
-	if value and charge <= 0.0:
-		get_tree().call_group("player_hud", "show_message", "Your flashlight battery is dead.")
-		return
 	visible = value
 	switched.emit(value)
 
@@ -171,9 +170,12 @@ func _update_beam(delta: float) -> void:
 		light_energy = _full_energy()
 		return
 	if GameState.flashlight_drain:
+		var before := charge
 		charge = maxf(charge - delta / battery_life, 0.0)
+		if before > 0.0 and charge <= 0.0:
+			get_tree().call_group("player_hud", "show_message", "Your flashlight is almost dead. Find a battery!")
 	if charge <= 0.0:
-		set_on(false)
+		light_energy = _full_energy() * EMBER * (randf_range(0.3, 0.8) if randf() < 0.06 else 1.0)
 	elif charge < low_battery and randf() < 0.08:
 		light_energy = _full_energy() * randf_range(0.1, 0.6)  # Dying battery flicker.
 	elif _monster_near(7.0) and randf() < 0.12:
