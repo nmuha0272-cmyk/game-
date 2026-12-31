@@ -40,7 +40,7 @@ func is_held() -> bool:
 
 
 func get_holders() -> Array[Player]:
-	var holders := []
+	var holders: Array[Player] = []
 	if held_by_1 != 0:
 		var p1 := Player.find(get_tree(), held_by_1)
 		if p1: holders.append(p1)

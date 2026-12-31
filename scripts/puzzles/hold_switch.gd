@@ -56,7 +56,7 @@ func _allowed(by: Player) -> bool:
 
 
 func get_holders() -> Array[Player]:
-	var holders := []
+	var holders: Array[Player] = []
 	if holder_id_1 != 0:
 		var p1 := Player.find(get_tree(), holder_id_1)
 		if p1: holders.append(p1)

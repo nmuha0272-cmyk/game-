@@ -121,6 +121,14 @@ func _run() -> void:
 		return finish("no player")
 	var p: Node = players[0]
 
+	# Everything you can use has to say what it does ("[E] Open door").
+	var silent: Array[String] = []
+	for thing in level.find_children("*", "", true, false):
+		if thing.has_method("get_prompt") and thing.has_method("can_interact") \
+				and thing.can_interact(p) and str(thing.get_prompt(p)) in ["", "<null>"]:
+			silent.append(str(thing.name))
+	check(silent.is_empty(), "every usable thing shows a hint %s" % str(silent))
+
 	# Solo: the three characters nobody picked get stand-in bodies.
 	check(od._stand_ins.size() == 3, "3 stand-in bodies spawned (%d)" % od._stand_ins.size())
 	var stand_ok := true
