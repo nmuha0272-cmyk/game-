@@ -1,8 +1,8 @@
 class_name CreepJumpScare
 extends CanvasLayer
 ## The Creep's jump scare, only on the caught player's screen:
-##   1. Everything goes black. A neck cracks. Two red eyes open in the dark.
-##   2. A wet breath... the eyes tip sideways...
+##   1. Everything goes black. A neck cracks. He has no eyes: only wet teeth catch a little light.
+##   2. A wet breath... the teeth tip sideways...
 ##   3. SLAM: the light snaps on and it's screaming in your face.
 ##   4. It bites down: claw marks, blood on the glass, black.
 ##
@@ -13,7 +13,7 @@ extends CanvasLayer
 
 ## When each part starts, in seconds. Two flashes only, far apart: fast
 ## flickering can make people with photosensitive epilepsy ill.
-const EYES := 0.15
+const TEETH := 0.15
 const TILT := 0.55
 const SLAM := 0.95
 const BITE := 2.05
@@ -59,7 +59,7 @@ func _ready() -> void:
 	dark.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	dark.ambient_light_color = Color.BLACK
 	dark.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	dark.glow_enabled = true  # the eyes
+	dark.glow_enabled = true  # the wet shine
 	dark.glow_intensity = 0.35
 	dark.glow_bloom = 0.0
 	dark.glow_hdr_threshold = 1.3
@@ -113,7 +113,7 @@ func _process(delta: float) -> void:
 func step(delta: float) -> void:
 	if _once("crack", 0.0):
 		_sound(CRACK, 4.0, 0.7)
-	if _once("breath", EYES):
+	if _once("breath", TEETH):
 		_sound(BREATH, 8.0, 0.65)
 	if _once("tilt", TILT):
 		_sound(CRACK, 8.0, 0.9)
@@ -141,7 +141,7 @@ func step(delta: float) -> void:
 func _pose(_delta: float) -> void:
 	var slammed := time >= SLAM
 	var since := maxf(time - SLAM, 0.0)
-	# Before: far off and black, only its eyes. It creeps a little closer.
+	# Before: far off and black, only its wet teeth. It creeps a little closer.
 	var tilt := 0.0
 	var at := Vector3(0.0, 0.1, lerpf(-1.9, -1.35, clampf(time / SLAM, 0.0, 1.0)))
 	var shake := Vector3.ZERO
@@ -163,8 +163,8 @@ func _pose(_delta: float) -> void:
 	_camera.fov = 58.0 + 26.0 * exp(-since * 7.0) if slammed else 58.0
 	_camera.rotation.z = randf_range(-0.03, 0.03) * exp(-since * 2.0) if slammed else 0.0
 	_key.light_energy = 3.2 if slammed else 0.0
-	_under.light_energy = 0.7 if slammed else 0.0
-	_black.color.a = 1.0 - smoothstep(EYES, EYES + 0.25, time) if time < BLACK else 1.0
+	_under.light_energy = 0.7 if slammed else 0.16 * smoothstep(TEETH, TEETH + 0.3, time)
+	_black.color.a = 1.0 - smoothstep(TEETH, TEETH + 0.25, time) if time < BLACK else 1.0
 
 
 ## True the first time `time` has passed `when`.

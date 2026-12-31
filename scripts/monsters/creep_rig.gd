@@ -68,7 +68,7 @@ func _skin() -> StandardMaterial3D:
 	skin.roughness_texture = load(FOLDER + ("creep_wet.webp" if ResourceLoader.exists(FOLDER + "creep_wet.webp") else "creep_rough.webp"))
 	skin.ao_enabled = true
 	skin.ao_texture = load(FOLDER + "creep_ao.webp")
-	skin.emission_enabled = true  # only its eyes
+	skin.emission_enabled = true  # only where the picture says (he has no eyes, so ours is black)
 	skin.emission_texture = load(FOLDER + "creep_eyes.webp")
 	skin.emission = Color(1.0, 0.1, 0.04)  # red
 	skin.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
