@@ -18,6 +18,9 @@ func _ready() -> void:
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
 	add_child(collision)
+	if Items.INFO[item.id].get("lies", false):  # a long thing lies down, it doesn't stand on its end
+		mesh.rotation_degrees = Vector3(90, 0, 0)
+		collision.rotation_degrees = Vector3(90, 0, 0)
 
 
 # The Interactor calls these, like on doors and switches.

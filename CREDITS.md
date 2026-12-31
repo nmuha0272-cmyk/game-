@@ -7,6 +7,8 @@
   https://sketchfab.com/3d-models/retro-horror-puzzle-item-pack-ed0c325a9d6a40ae8c4a134984210cd6,
   licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Changes: split into
   separate items, resized, and a green keycard made from the blue one.
+- Crowbar, med kit, reel tape, fuel can, gas mask, flare, pouch and backpack models: made by us
+  (`tools/make_items.py`), not part of that pack.
 - Made with Godot Engine.
 
 - Eli's voice: made with ElevenLabs (voice "Jeremy")

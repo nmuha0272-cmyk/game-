@@ -39,13 +39,13 @@ const INFO := {
 		"hint": "An old 3.5\" disk, labeled RECORDS. Old computers can still read it.",
 	},
 	"crowbar": {
-		"name": "Crowbar", "shape": "box", "size": Vector3(0.025, 0.6, 0.025),
-		"color": Color(0.55, 0.12, 0.08),
+		"name": "Crowbar", "shape": "box", "size": Vector3(0.1, 0.6, 0.03),
+		"color": Color(0.55, 0.12, 0.08), "model": "res://assets/models/item_pack/crowbar.glb", "lies": true, "hand_turn": Vector3(-16, 32, -14), "hand_move": Vector3(-0.03, -0.12, -0.1),
 		"hint": "Pries open jammed doors (breaks after one use).",
 	},
 	"flare": {
 		"name": "Flare", "shape": "cylinder", "size": Vector3(0.02, 0.22, 0),
-		"color": Color(0.8, 0.15, 0.1),
+		"color": Color(0.8, 0.15, 0.1), "model": "res://assets/models/item_pack/flare.glb", "lies": true, "hand_turn": Vector3(-20, 0, 14),
 		"hint": "Click to throw. Lights the area and distracts monsters for 10 seconds.",
 	},
 	# The Director's four stones (they open his private room in the Archive hall).
@@ -100,13 +100,13 @@ const INFO := {
 		"hint": "Walter's wrench. Click to repair a machine or panel he can reach.",
 	},
 	"medkit": {
-		"name": "Med Kit", "shape": "box", "size": Vector3(0.2, 0.12, 0.08),
-		"color": Color(0.85, 0.85, 0.82),
+		"name": "Med Kit", "shape": "box", "size": Vector3(0.2, 0.15, 0.08),
+		"color": Color(0.85, 0.85, 0.82), "model": "res://assets/models/item_pack/medkit.glb",
 		"hint": "Click while looking at a downed teammate up close to revive them.",
 	},
 	"gas_mask": {
-		"name": "Gas Mask", "shape": "box", "size": Vector3(0.18, 0.16, 0.12),
-		"color": Color(0.2, 0.26, 0.2),
+		"name": "Gas Mask", "shape": "box", "size": Vector3(0.18, 0.2, 0.2),
+		"color": Color(0.2, 0.26, 0.2), "model": "res://assets/models/item_pack/gas_mask.glb",
 		"hint": "Protects you in toxic gas while the filter lasts. Just carry it.",
 		"extra": {"filter": 45.0},
 	},
@@ -118,20 +118,20 @@ const INFO := {
 	# --- Pack upgrades: found in the world, click to wear. They never go
 	# away, they just make the inventory bigger (see Inventory.MAX_SLOTS).
 	"pouch": {
-		"name": "Field Pouch", "shape": "box", "size": Vector3(0.17, 0.13, 0.08),
-		"color": Color(0.42, 0.34, 0.2),
+		"name": "Field Pouch", "shape": "box", "size": Vector3(0.17, 0.13, 0.1),
+		"color": Color(0.42, 0.34, 0.2), "model": "res://assets/models/item_pack/pouch.glb",
 		"hint": "Click to strap it on: adds 1 gear slot (up to 8).",
 		"extra": {"pack_slots": 1},
 	},
 	"backpack": {
-		"name": "Backpack", "shape": "box", "size": Vector3(0.26, 0.34, 0.16),
-		"color": Color(0.24, 0.32, 0.24),
+		"name": "Backpack", "shape": "box", "size": Vector3(0.3, 0.42, 0.24),
+		"color": Color(0.24, 0.32, 0.24), "model": "res://assets/models/item_pack/backpack.glb",
 		"hint": "Click to strap it on: adds 2 gear slots (up to 8).",
 		"extra": {"pack_slots": 2},
 	},
 	"reel_tape": {
 		"name": "Reel Tape", "shape": "cylinder", "size": Vector3(0.07, 0.02, 0),
-		"color": Color(0.35, 0.22, 0.12),
+		"color": Color(0.35, 0.22, 0.12), "model": "res://assets/models/item_pack/reel_tape.glb", "hand_turn": Vector3(68, 0, 12),
 		"hint": "Play it on a tape machine to hear what's on it.",
 	},
 	"car_battery": {
@@ -142,7 +142,7 @@ const INFO := {
 	},
 	"fuel_can": {
 		"name": "Fuel Can", "shape": "box", "size": Vector3(0.28, 0.36, 0.16),
-		"color": Color(0.7, 0.12, 0.08),
+		"color": Color(0.7, 0.12, 0.08), "model": "res://assets/models/item_pack/fuel_can.glb",
 		"hint": "Fuel for the power room generator.",
 	},
 	"ammo_38": {
