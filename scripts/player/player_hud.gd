@@ -81,6 +81,10 @@ func _dress_up() -> void:
 	HudStyle.text(status_label, HudStyle.HEAD, 20, HudStyle.AMBER)
 	HudStyle.text(message_label, HudStyle.spaced(HudStyle.HEAD, 1), 23)
 	message_label.offset_top = 64.0
+	# A long message wraps in the middle of the screen: it never runs into the goal on the left.
+	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message_label.set_anchor_and_offset(SIDE_LEFT, 0.5, -290.0)
+	message_label.set_anchor_and_offset(SIDE_RIGHT, 0.5, 290.0)
 	HudStyle.text(subtitle_label, HudStyle.HEAD, 24, Color(0.97, 0.95, 0.9))
 	subtitle_label.offset_top = -170.0
 	subtitle_label.offset_bottom = -110.0
