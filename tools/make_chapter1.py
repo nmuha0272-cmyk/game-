@@ -59,6 +59,7 @@ sc.node("Chapter1","Node3D",script=ER(S_CHAPTER))
 sc.node("WorldEnvironment","WorldEnvironment",".",environment=SR(env))
 sc.node("OpeningDialogue","Node",".",script=ER(S_DIALOGUE))
 sc.node("Moon","DirectionalLight3D",".",transform=xform((0,20,0),30,-35),light_color=col(0.62,0.71,0.84),light_energy="0.80",shadow_enabled="true",directional_shadow_max_distance="70.0",script=ER(sc.ext("Script","res://scripts/environment/moon_above_ground.gd")))
+sc.node("Goals","Node",".",script=ER(SC("res://scripts/chapters/goals.gd")))
 sc.node("OutsideLook","Node",".",script=ER(SC("res://scripts/environment/outside_look.gd")))
 for g in ["Exterior","Station","Underground","Puzzles","Lore","Lights","Sound","Triggers","Checkpoints","ItemSpawnPoints","Monsters"]:
     sc.node(g,"Node3D",".")
@@ -1294,6 +1295,15 @@ for k,(pos,yaw,text) in enumerate([((-9.83,1.8,-6.5),90,"REPORT ALL\nWEATHER ANO
     mi(f"PosterBack{k}",St,pos,mesh("BoxMesh",size=v3(0.9,1.1,0.01)),POSTER,yaw=yaw,shadow=False)
     dx,dz=((0.01,0) if yaw==90 else (-0.01,0))
     label(f"PosterText{k}",St,(pos[0]+dx,pos[1],pos[2]+dz),yaw,text,size=0.0028,font=32,color=(0.2,0.15,0.1),outline="0")
+# --- Hollowmere Laboratories: the company behind it all is on the walls (studio_logo/hollowmere)
+def hollow(k,clear=False):
+    e=dict(transparency="1") if clear else {}
+    return SR(sc.sub("StandardMaterial3D",albedo_color=col(0.8,0.78,0.72),albedo_texture=ER(sc.ext("Texture2D",f"res://assets/textures/hollowmere/{k}")),roughness="0.75",**e))
+HP,HS,HSEAL=hollow("poster.jpg"),hollow("sign.jpg"),hollow("seal.png",True)
+for k,(par,pos,yaw,roll) in enumerate([(St,(-0.82,1.65,-13.6),90,-1.5),("Underground",(59.5,-7.55,-66.95),0,1.2),("Underground",(18,-7.5,-55.95),0,-2)]):
+    mi(f"HollowPoster{k}",par,pos,mesh("QuadMesh",size="Vector2(0.74, 1.047)"),HP,yaw=yaw,roll=roll,shadow=False)
+mi("HollowSign","Underground",(53,-7.3,-66.95),mesh("QuadMesh",size="Vector2(1.6, 0.9)"),HS,shadow=False)
+mi("HollowSeal","Underground",(82.15,-7.4,-70.5),mesh("QuadMesh",size="Vector2(1.1, 1.1)"),HSEAL,yaw=90,shadow=False)
 mi("Clock",St,(-1.15,2.55,-6),mesh("CylinderMesh",top_radius="0.18",bottom_radius="0.18",height="0.04",radial_segments="16",rings="1"),WHITE,yaw=-90,pitch=90,shadow=False)
 label("ClockHands",St,(-1.12,2.55,-6),-90,"3:17",size=0.003,font=32,color=(0.1,0.1,0.1),outline="0")
 for k,y in enumerate([0.0,0.45]):

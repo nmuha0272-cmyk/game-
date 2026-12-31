@@ -230,7 +230,7 @@ func _pine(number: int, needles: Material, bark: Material, giant: bool) -> Mesh:
 		LeafyTrees._limb(wood, middle, thick, 0.05, 28, 12, tall)
 		for i in 5:  # roots
 			var way := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 5.0 + rng.randf() * 0.7)
-			LeafyTrees._limb(wood, func(k: float) -> Vector3: return way * (thick * 0.7 + k * thick * 1.9) + Vector3.UP * (0.62 * pow(1.0 - k, 2.2) - 0.1), thick * 0.42, 0.05, 5, 7, 1.0)
+			LeafyTrees._limb(wood, func(k: float) -> Vector3: return way * (thick * 0.7 + k * thick * 1.9) + Vector3.UP * (0.62 * pow(maxf(0.0, 1.0 - k), 2.2) - 0.1), thick * 0.42, 0.05, 5, 7, 1.0)
 	else:
 		LeafyTrees._limb(wood, middle, thick, 0.03, 7, 7, tall)
 	var green := SurfaceTool.new()

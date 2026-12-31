@@ -199,6 +199,17 @@ func _run() -> void:
 			"acting/glance cleared after scene")
 
 	await _shot("5_player_view", 0.3)
+	# --- What to do next (scripts/chapters/goals.gd) ---
+	var goals: Goals = level.get_node_or_null("Goals")
+	check(goals != null and goals.current() == 0, "the first goal is the gate")
+	var missing: Array[String] = []
+	for goal: Array in Goals.GOALS:
+		if str(goal[2]).begins_with("gate:") and level.get_node_or_null("Puzzles/" + str(goal[2]).substr(5)) == null:
+			missing.append(str(goal[2]))
+	for need: Array in Goals.ELEVATOR:
+		if level.get_node_or_null("Puzzles/" + str(need[0])) == null:
+			missing.append(str(need[0]))
+	check(missing.is_empty(), "every goal has its puzzle %s" % str(missing))
 	# --- Third person (C) ---
 	var hud: Node = p.get_node("HUD")
 	check(hud.get_node_or_null("NoiseMeter") == null, "no loudness meter on the HUD")

@@ -81,6 +81,7 @@ const DIALOGUE := [
 ## trunk is at +Z), the old photo, and the cutscene-only bodies that act it.
 const TRUNK_SPOTS := {Characters.Id.SON: Vector3(-0.5, 0.0, 3.35), Characters.Id.GUARD: Vector3(0.5, 0.0, 3.35)}
 const PHOTO_TEXTURE := "res://assets/textures/eli_family_photo.png"
+var _face_light: OmniLight3D
 var _trunk_actors := {}   # character id -> Node3D
 var _hidden_bodies: Array[Node3D] = []
 var _photo: TextureRect = null
@@ -507,10 +508,11 @@ func _make_bars() -> void:
 
 	var hint := Label.new()
 	hint.text = "Hold [Space] to skip"
-	hint.anchor_left = 0.85
-	hint.anchor_right = 0.99
+	hint.anchor_left = 0.98
+	hint.anchor_right = 0.98
 	hint.anchor_top = 0.02
 	hint.anchor_bottom = 0.1
+	hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN  # (or the end of it leaves the screen)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.add_theme_color_override("font_color", Color(0.5, 0.5, 0.5))
 	layer.add_child(hint)
@@ -554,6 +556,17 @@ func _start_trunk() -> void:
 	var cole: Node3D = _trunk_actors[Characters.Id.GUARD]
 	eli.rotation.y = _yaw_toward(eli.global_position, cole.global_position)
 	cole.rotation.y = _yaw_toward(cole.global_position, eli.global_position)
+	# A cold light on their faces, from where we're standing (the car behind them is all red).
+	var face_light := OmniLight3D.new()
+	face_light.name = "FaceLight"
+	face_light.light_color = Color(0.80, 0.88, 1.0)
+	face_light.light_energy = 1.5
+	face_light.omni_range = 4.2
+	face_light.light_specular = 0.25
+	face_light.light_volumetric_fog_energy = 0.0
+	get_parent().add_child(face_light)
+	face_light.global_position = (eli.global_position + cole.global_position) / 2.0 + car.global_basis.z.normalized() * 1.9 + Vector3.UP * 2.25
+	_face_light = face_light
 	# The trunk swings open.
 	var lid := car.get_node_or_null("TrunkLid") as Node3D
 	if lid:
@@ -577,9 +590,11 @@ func _take_pistols() -> void:
 			var gun := car.get_node_or_null("TrunkPistol%d" % k) as Node3D
 			if gun:
 				gun.visible = false
-	for id: int in _trunk_actors:
+	for id: int in TRUNK_SPOTS:
 		var gun := Weapons.make_mesh("pistol")
-		gun.position = Vector3(0.24 if id == Characters.Id.SON else -0.24, 1.0, -0.3)
+		# In the hand hanging at their side, pointing at the ground.
+		gun.position = Vector3(0.24 if id == Characters.Id.SON else -0.24, 0.80, -0.08)
+		gun.rotation_degrees.x = -72.0
 		(_trunk_actors[id] as Node3D).add_child(gun)
 
 
@@ -668,6 +683,8 @@ func _show_photo(show: bool) -> void:
 
 ## Back to the whole team: the real bodies come back.
 func _end_trunk() -> void:
+	if is_instance_valid(_face_light):
+		_face_light.queue_free()
 	_show_photo(false)
 	for id: int in _trunk_actors:
 		_trunk_actors[id].queue_free()

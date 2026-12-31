@@ -143,10 +143,11 @@ func _make_bars() -> CanvasLayer:
 	layer.add_child(caption)
 	var hint := Label.new()
 	hint.text = "Hold [Space] to skip"
-	hint.anchor_left = 0.85
-	hint.anchor_right = 0.99
+	hint.anchor_left = 0.98
+	hint.anchor_right = 0.98
 	hint.anchor_top = 0.02
 	hint.anchor_bottom = 0.1
+	hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN  # (or the end of it leaves the screen)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.add_theme_color_override("font_color", Color(0.5, 0.5, 0.5))
 	layer.add_child(hint)
