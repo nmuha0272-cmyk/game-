@@ -362,7 +362,7 @@ func server_set_flashlight_drain(value: bool) -> void:
 func _set_flashlight_drain(value: bool) -> void:
 	flashlight_drain = value
 	if value:
-		get_tree().call_group("player_hud", "show_message", "Your flashlight is draining. Share batteries.")
+		get_tree().call_group("player_hud", "show_message", "Your flashlight is draining. " + ("Look for batteries." if is_solo() else "Share batteries."))
 
 
 ## Host only: the chapter is over (main.gd goes back to the lobby).
