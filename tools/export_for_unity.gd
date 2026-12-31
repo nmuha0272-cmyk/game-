@@ -32,7 +32,7 @@ const STAINS_DIR := "res://unity/Deepwell/Assets/Resources/Textures/"
 var data := {"lights": [], "doors": [], "labels": [], "spawns": [], "colliders": [],
 	"items": [], "lore": [], "lore_book": [], "checkpoints": [], "triggers": [], "monster": {},
 	"cutscenes": [], "dialogue": [], "team_car": {}, "puzzles": [], "lockers": [],
-	"stains": [], "moon": {}, "environment": {}, "ward": {}, "drips": [], "rats": [], "dust": []}
+	"stains": [], "moon": {}, "environment": {}, "ward": {}, "outside": {}, "drips": [], "rats": [], "dust": []}
 var _export_root: Node3D
 var _mesh_count := 0
 var _level: Node
@@ -248,6 +248,9 @@ func _walk_child(child: Node, node: Node, level: Node) -> void:
 		data.environment = {"ambient": color(env.ambient_light_color), "ambient_energy": env.ambient_light_energy,
 			"fog": env.volumetric_fog_enabled or env.fog_enabled, "fog_density": env.volumetric_fog_density,
 			"fog_color": color(env.volumetric_fog_albedo)}
+		# How the night looks outside, in front of the station (scripts/environment/outside_look.gd).
+		data.outside = {"ambient": color(OutsideLook.FOG.ambient_light_color), "ambient_energy": OutsideLook.FOG.ambient_light_energy,
+			"fog": true, "fog_density": OutsideLook.FOG.volumetric_fog_density, "fog_color": color(Color(0.17, 0.21, 0.25))}
 	elif child is CollisionShape3D and child.shape and child.get_parent() is StaticBody3D:
 		_add_collider(child)
 	_walk(child, level)
@@ -464,6 +467,10 @@ func _plain_materials(mesh: Mesh, xform: Transform3D, mats: Array) -> Array:
 			match shader:
 				"hospital_wall", "hospital_floor", "hospital_ceiling":
 					_tiled_surface(out, arrays, xform, m, shader)
+				"brick":
+					m.set_shader_parameter("albedo_tex", _brick_picture())
+					m.set_shader_parameter("upper_color", Color(0.62, 0.62, 0.62))
+					_split_shader_surface(out, arrays, xform, m)
 				"bloody_clothes":
 					_bloody_surface(out, arrays, xform, m)
 				"terrain", "painted_wall", "old_concrete", "bark":
@@ -491,6 +498,13 @@ func _stand_in(m: ShaderMaterial, shader: String) -> StandardMaterial3D:
 				return Color(1, 1, 1, smoothstep(0.86, 0.68, edge) * (0.9 if shader == "blood_pool" else 0.6 + 0.35 * sin(x * 40.0 + 2.0 * sin(y * 9.0)))))
 			look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			look.roughness = 0.2
+		"rain_puddle":
+			look.albedo_color = Color(0.012, 0.013, 0.014)
+			look.albedo_texture = _drawn(128, 128, func(x: float, y: float) -> Color:
+				var way := Vector2(x - 0.5, y - 0.5) * 2.0
+				return Color(1, 1, 1, 0.9 * smoothstep(0.88, 0.70, way.length() + 0.12 * sin(way.angle() * 3.0) + 0.06 * sin(way.angle() * 7.0 + 1.0))))
+			look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			look.roughness = 0.05
 		"computer_lights":
 			var luck := RandomNumberGenerator.new()
 			luck.seed = 77
@@ -523,6 +537,27 @@ func _stand_in(m: ShaderMaterial, shader: String) -> StandardMaterial3D:
 			look.emission_enabled = true
 			look.emission = Color(1.0, 0.05, 0.03)
 	return look
+
+
+## Dark old brick (assets/shaders/old_brick.gdshaderinc), 2.5 m to a picture.
+var _bricks: ImageTexture
+
+
+func _brick_picture() -> ImageTexture:
+	if _bricks == null:
+		_bricks = _drawn(512, 512, func(x: float, y: float) -> Color:
+			var row := floorf(y * 32.0)
+			var at := Vector2(x * 10.0 + 0.5 * fmod(row, 2.0), y * 32.0)
+			var id := Vector2(fposmod(floorf(at.x), 10.0), row)
+			var q := at - at.floor()
+			var luck := fposmod(sin(id.dot(Vector2(127.1, 311.7))) * 43758.5, 1.0)
+			var clay := Color(0.31, 0.15, 0.115).lerp(Color(0.19, 0.11, 0.095), luck)
+			if luck > 0.88:
+				clay = Color(0.11, 0.09, 0.085)
+			var gap := minf(minf(q.x, 1.0 - q.x) * 0.25, minf(q.y, 1.0 - q.y) * 0.078)
+			var soot := 0.72 + 0.28 * sin(x * TAU * 3.0 + 2.0 * sin(y * TAU))
+			return (Color(0.23, 0.215, 0.20) if gap < 0.005 else clay) * soot)
+	return _bricks
 
 
 ## A small picture, from a function of where you are in it (0 to 1).

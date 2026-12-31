@@ -1,14 +1,13 @@
 class_name OutsideLook
 extends Node
-## The night outside looks like it does in the trailer: thick blue fog with the moon behind the
-## station. Indoors and underground the level keeps its own darker air; walking through the front
+## The night outside: cold, gray and misty, so the old hospital comes out of the fog as you get closer. Indoors and underground the level keeps its own darker air; walking through the front
 ## door slides from one to the other.
 
-const FOG := {"volumetric_fog_density": 0.042, "volumetric_fog_length": 60.0, "volumetric_fog_albedo": Color(0.55, 0.68, 0.85),
-	"volumetric_fog_ambient_inject": 0.12, "volumetric_fog_sky_affect": 0.6,
-	"ambient_light_color": Color(0.12, 0.20, 0.34), "ambient_light_energy": 0.40}
+const FOG := {"volumetric_fog_density": 0.024, "volumetric_fog_length": 55.0, "volumetric_fog_albedo": Color(0.72, 0.75, 0.76),
+	"volumetric_fog_ambient_inject": 0.06, "volumetric_fog_sky_affect": 0.8,
+	"ambient_light_color": Color(0.20, 0.23, 0.26), "ambient_light_energy": 0.46}
 ## (Low graphics have no fog you can shine a light through: this simple kind stands in.)
-const SIMPLE_FOG := Color(0.012, 0.030, 0.072)
+const SIMPLE_FOG := Color(0.022, 0.029, 0.036)
 
 var _env: Environment
 var _inside := {}

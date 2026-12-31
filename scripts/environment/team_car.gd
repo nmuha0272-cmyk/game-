@@ -22,16 +22,16 @@ func _ready() -> void:
 		real.lid.reparent(hinge)
 
 
-## They left the engine off and the lights on: they shine at the gate, like in the trailer.
+## They left the engine off and the lights on: they shine at the gate, but not as far as the house behind it.
 func _lights() -> void:
 	for x: float in [-0.66, 0.66]:
 		var beam := SpotLight3D.new()
 		beam.position = Vector3(x, 0.72, -2.75)
 		beam.rotation = Vector3(0.012, -0.03 * x, 0)
-		beam.spot_range = 42.0
+		beam.spot_range = 17.0
 		beam.spot_angle = 25.0
 		beam.spot_attenuation = 0.75
-		beam.light_energy = 15.0
+		beam.light_energy = 7.0
 		beam.light_color = Color(1.0, 0.90, 0.76)
 		beam.light_volumetric_fog_energy = 0.5
 		beam.shadow_enabled = x > 0.0

@@ -32,6 +32,7 @@ namespace Deepwell
         public RatData[] rats;        // each rat's two hiding places
         public MoonData moon;
         public EnvironmentData environment;
+        public EnvironmentData outside;  // the gray, misty night in front of the station
 
         public static Vector3 V(float[] a) => a != null && a.Length >= 3 ? new Vector3(a[0], a[1], a[2]) : Vector3.zero;
         public static Quaternion Q(float[] a) => a != null && a.Length >= 4 ? new Quaternion(a[0], a[1], a[2], a[3]) : Quaternion.identity;

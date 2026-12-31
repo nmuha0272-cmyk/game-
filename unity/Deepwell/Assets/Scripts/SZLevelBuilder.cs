@@ -174,17 +174,12 @@ namespace Deepwell
             var env = data.environment;
             if (env != null)
             {
-                // A little cold light from above, almost none from below: shapes read
-                // in the dark without the flat "grey fog" look.
-                var ambient = SZLevelData.C(env.ambient) * Mathf.Max(env.ambient_energy, 0.05f);
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-                RenderSettings.ambientSkyColor = ambient * 1.4f + new Color(0.006f, 0.008f, 0.014f);
-                RenderSettings.ambientEquatorColor = ambient * 0.8f;
-                RenderSettings.ambientGroundColor = ambient * 0.25f;
-                RenderSettings.fog = env.fog;
                 RenderSettings.fogMode = FogMode.ExponentialSquared;
-                RenderSettings.fogDensity = Mathf.Clamp(env.fog_density * 2.5f, 0.005f, 0.08f);
-                RenderSettings.fogColor = SZLevelData.C(env.fog_color) * 0.08f;
+                RenderSettings.fog = env.fog;
+                SZOutsideLook.Show(env, env, 0f);
+                if (data.outside != null && data.outside.ambient != null && data.outside.ambient.Length >= 3)
+                    parent.gameObject.AddComponent<SZOutsideLook>().Set(env, data.outside);
             }
             RenderSettings.skybox = null;
 
@@ -209,6 +204,7 @@ namespace Deepwell
             var root = new GameObject("Lights").transform;
             root.SetParent(parent);
             int shadows = 0;
+            CarLights(data, root);
             for (int i = 0; i < data.lights.Length; i++)
             {
                 var l = data.lights[i];
@@ -248,6 +244,33 @@ namespace Deepwell
                     if (!LightGroups.TryGetValue(l.group, out var group)) LightGroups[l.group] = group = new List<Light>();
                     group.Add(light);
                 }
+            }
+        }
+
+        // The team left the car's lights on: they shine at the gate.
+        static void CarLights(SZLevelData data, Transform root)
+        {
+            var car = data.team_car;
+            if (car == null || car.p == null || car.p.Length != 3) return;
+            var turn = SZLevelData.Q(car.r);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var beam = new GameObject("CarHeadlight").AddComponent<Light>();
+                beam.transform.SetParent(root);
+                // (the front of the car is -Z)
+                beam.transform.SetPositionAndRotation(SZLevelData.V(car.p) + turn * new Vector3(side * 0.66f, 0.72f, -2.75f), turn * Quaternion.Euler(-0.7f, 180f, 0f));
+                beam.type = LightType.Spot;
+                beam.range = 17f;
+                beam.spotAngle = 50f;
+                beam.color = new Color(1f, 0.90f, 0.76f);
+                beam.intensity = 3f;
+                if (side > 0) beam.shadows = LightShadows.Soft;
+                var tail = new GameObject("CarTaillight").AddComponent<Light>();
+                tail.transform.SetParent(root);
+                tail.transform.position = SZLevelData.V(car.p) + turn * new Vector3(side * 0.66f, 0.85f, 2.95f);
+                tail.range = 3.6f;
+                tail.color = new Color(1f, 0.06f, 0.03f);
+                tail.intensity = 1.2f;
             }
         }
 

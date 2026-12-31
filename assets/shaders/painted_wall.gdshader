@@ -18,6 +18,7 @@ uniform float stripe_width = 0.06;
 uniform float grime_height = 0.35;
 uniform float floor_y = 0.0;  // how high the floor is in the level
 
+#include "res://assets/shaders/old_brick.gdshaderinc"
 varying vec3 world_pos;
 varying vec3 world_normal;
 
@@ -81,4 +82,10 @@ void fragment() {
 	// The flakes stand out from the wall.
 	vec2 across = vec2(dFdx(flake), dFdy(flake)) * smoothstep(limit - 0.06, limit, flake) * (1.0 - smoothstep(limit, limit + 0.05, flake));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz + vec3(-across.x, across.y, 0.0) * 6.0);
+	if (weather_side(world_pos, wn)) {
+		vec2 slope;
+		float wet = smoothstep(0.42, 0.85, texture(grime, at * vec2(0.37, 0.045)).b);
+		old_brick(at, texture(grime, at * 0.10), g2, wet, 1.0 - smoothstep(0.015, 0.05, fwidth(at.x) + fwidth(at.y)), ALBEDO, ROUGHNESS, slope);
+		NORMAL = normalize((VIEW_MATRIX * vec4(wn + (w.x > w.z ? vec3(0.0, slope.y, slope.x) : vec3(slope, 0.0)), 0.0)).xyz);
+	}
 }

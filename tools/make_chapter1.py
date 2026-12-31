@@ -58,15 +58,7 @@ navmesh=sc.sub("NavigationMesh", geometry_parsed_geometry_type="1", geometry_sou
 sc.node("Chapter1","Node3D",script=ER(S_CHAPTER))
 sc.node("WorldEnvironment","WorldEnvironment",".",environment=SR(env))
 sc.node("OpeningDialogue","Node",".",script=ER(S_DIALOGUE))
-def look_from(a,b):
-    """A transform at a, looking at b (as Godot's look_at does it)."""
-    unit=lambda v: tuple(q/math.sqrt(sum(w*w for w in v)) for q in v)
-    cross=lambda p,q: (p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0])
-    z=unit(tuple(p-q for p,q in zip(a,b))); x=unit(cross((0,1,0),z)); y=cross(z,x)
-    return "Transform3D("+", ".join(f"{v:.5f}" for v in (x[0],y[0],z[0],x[1],y[1],z[1],x[2],y[2],z[2],*a))+")"
-# The trailer's moon: low behind the station, shining through the fog at you.
-sc.node("Moon","DirectionalLight3D",".",transform=look_from((-14,26,-34),(0,0,14)),light_color=col(0.42,0.62,1.0),light_energy="0.85",shadow_enabled="true",directional_shadow_max_distance="90.0",
-        light_volumetric_fog_energy="0.8",script=ER(sc.ext("Script","res://scripts/environment/moon_above_ground.gd")))
+sc.node("Moon","DirectionalLight3D",".",transform=xform((0,20,0),30,-35),light_color=col(0.62,0.71,0.84),light_energy="0.80",shadow_enabled="true",directional_shadow_max_distance="70.0",script=ER(sc.ext("Script","res://scripts/environment/moon_above_ground.gd")))
 sc.node("OutsideLook","Node",".",script=ER(SC("res://scripts/environment/outside_look.gd")))
 for g in ["Exterior","Station","Underground","Puzzles","Lore","Lights","Sound","Triggers","Checkpoints","ItemSpawnPoints","Monsters"]:
     sc.node(g,"Node3D",".")
@@ -252,13 +244,13 @@ BX("LandingFill",R,8,10,-4.6,-4.0,-25.3,-23.6,ROCK); BX("JunctionFill",R,8,10,-9
 E="Exterior"
 # Rain over the outside (it stops at the station's roof).
 rain_drop=sc.sub("QuadMesh", material=ER(sc.ext("Material","res://assets/materials/rain.tres")), size="Vector2(0.015, 0.45)")
-sc.node("Rain","GPUParticles3D",E,transform=xform((0,24,12)),amount="3000",lifetime="1.4",preprocess="1.4",
+sc.node("Rain","GPUParticles3D",E,transform=xform((0,24,12)),amount="4500",lifetime="1.4",preprocess="1.4",
         visibility_aabb="AABB(-50, -30, -60, 100, 32, 120)",process_material=ER(sc.ext("ParticleProcessMaterial","res://assets/materials/rain_process.tres")),
         draw_pass_1=SR(rain_drop))
 def rain_stop(name,x1,x2,y1,y2,z1,z2):
     sc.node(name,"GPUParticlesCollisionBox3D",E,transform=xform(((x1+x2)/2,(y1+y2)/2,(z1+z2)/2)),size=v3(x2-x1,y2-y1,z2-z1))
 # (the station's roof, except the hole over the west office)
-rain_stop("RainRoofN",-18.65,12.15,0,12,-22.8,-8.5); rain_stop("RainRoofS",-18.65,12.15,0,12,-6.5,2.4)
+rain_stop("RainRoofN",-18.65,12.15,0,12,-22.8,-8.5); rain_stop("RainRoofS",-18.65,12.15,0,12,-6.5,2.4); rain_stop("RainFront",-10.5,10.5,0,10.6,-5.2,0.5)
 rain_stop("RainRoofW",-18.65,-5.5,0,12,-8.5,-6.5); rain_stop("RainRoofE",-3.0,12.15,0,12,-8.5,-6.5)
 rain_stop("RainGround",-55,55,-6,0,-50,72)  # (so it never falls into the rooms underground)
 # Nasir's gray-box layout for a new building, kept hidden (and not solid) as a draft.
@@ -272,12 +264,12 @@ for n,c,sz,mt in [("StationExterior",(0,0,0),(50,10,30),ROAD),("Gate",(0,0,8),(8
     B(n,E+"/NewBuildingDraft",c,sz,mt,collide=False)
 DIRT=SR(sc.sub("StandardMaterial3D",albedo_texture=ER(sc.ext("Texture2D","res://assets/textures/gate/dirt.png")),roughness_texture=ER(sc.ext("Texture2D","res://assets/textures/gate/dirt_r.png")),
     normal_enabled="true",normal_texture=ER(sc.ext("Texture2D","res://assets/textures/ground_normal.jpg")),metallic_specular="0.6",uv1_scale=v3(1,7,1)))
-# The trailer's forest: one wet dirt road straight up to the gate and on to the door, pale forest floor beside it.
+# One wet dirt road through the forest, straight up to the gate, and a concrete path from there to the door.
 mi("Road",E,(0,0.035,43),mesh("PlaneMesh",size="Vector2(5.4, 48)"),DIRT,shadow=False)
-mi("GateTrack",E,(0,0.030,9.8),mesh("PlaneMesh",size="Vector2(5.4, 19)"),DIRT,shadow=False)
+BX("Path",E,-1.2,1.2,0,0.02,0.3,21.8,FLOOR,collide=False)
 FFLOOR=SR(sc.sub("StandardMaterial3D",albedo_texture=ER(sc.ext("Texture2D","res://assets/textures/forest_floor.png")),normal_enabled="true",normal_texture=ER(sc.ext("Texture2D","res://assets/textures/forest_floor_normal.png")),
     roughness="0.6",uv1_scale=v3(1/3,1/3,1/3),uv1_triplanar="true",uv1_world_triplanar="true",texture_filter="5"))
-for n,(x1,x2,z1,z2) in {"S":(-60,60,0.3,70),"W":(-60,-18.35,-50,0.3),"E":(10.35,60,-50,0.3)}.items():
+for n,(x1,x2,z1,z2) in {"S":(-60,60,22.0,70),"W":(-60,-18.35,-50,0.3),"E":(10.35,60,-50,0.3)}.items():
     mi("Needles"+n,E,((x1+x2)/2,0.012,(z1+z2)/2),mesh("PlaneMesh",size=f"Vector2({x2-x1}, {z2-z1})"),FFLOOR,shadow=False)
 # Invisible walls where the forest gets too thick to walk through.
 sc.node("ForestEdge","StaticBody3D",E)
@@ -317,14 +309,15 @@ while len(tufts)<950:   # thick along the road, like in the trailer
     tufts.append((x,z,random.uniform(0.6,1.5),random.uniform(0,math.tau)))
 while len(tufts)<1500:
     x=random.uniform(-14.6,14.6); z=random.uniform(0.9,21.6)
-    if abs(x)<2.6 or (8<x<12 and 10<z<14): continue
+    if abs(x)<1.5+random.random()*0.5 or (8<x<12 and 10<z<14): continue
     tufts.append((x,z,random.uniform(0.45,1.3),random.uniform(0,math.tau)))
 sc.node("Forest","Node3D",E,script=ER(SC("res://scripts/environment/pine_forest.gd")),places=floats(trees),solid_places=floats(near),grass=floats(tufts))
 sc.node("OldCar","StaticBody3D",E,transform=xform((14.2,0,31.2),62,0,1.5),script=ER(SC("res://scripts/environment/old_car.gd")))
 # A lamp on a bent arm over the gate, so you can read the sign.
 BX("GateLampPole",E,1.95,2.05,0,3.5,22.1,22.2,METAL,collide=False); B("GateLampArm",E,(1.1,3.5,22.5),(1.9,0.05,0.05),METAL,collide=False,yaw=22)
 light("GateLamp","Lights",(0.3,3.3,22.95),color=(1,0.8,0.52),energy=0.9,rng=6.5,flicker=0.35,fixture="bulb")
-# (the fog itself: scripts/environment/outside_look.gd)
+# (the rest of the fog: scripts/environment/outside_look.gd)
+sc.node("YardFog","FogVolume",E,transform=xform((0,0.7,11)),size=v3(34,2.6,24),material=SR(sc.sub("FogMaterial",density="0.055",albedo=col(0.62,0.66,0.68),height_falloff="0.9",edge_fade="0.4")))
 
 for n,(x1,x2,z1,z2) in {"FenceSouthW":(-15,-1.6,21.96,22.04),"FenceSouthE":(1.6,15,21.96,22.04),"FenceWest":(-15.04,-14.96,0,22),"FenceEast":(14.96,15.04,0,22),"FenceNW":(-15,-10,-0.04,0.04),"FenceNE":(10,15,-0.04,0.04)}.items():
     BX(n,E,x1,x2,0,3,z1,z2,FENCE)
@@ -390,13 +383,10 @@ BX("ShedFloor",E,8.65,11.35,0,0.03,10.65,13.35,DWOOD,collide=False)
 BX("ShedRoof",E,8.3,11.7,2.5,2.65,10.3,13.7,METAL)
 for k,(bx,bz) in enumerate([(7.8,10.6),(7.3,11.5),(12.2,14.2)]):
     barrel(f"Barrel{k}",E,bx,0,bz)
-# The radar dome sits on a short drum ON the roof (it used to poke through the office ceiling).
-B("RadarBase","Station",(-5,3.75,-9),(3.2,0.5,3.2),CONC,collide=False)
-sc.node("RadarDome","CSGSphere3D","Station",transform=xform((-5,5.6,-9)),radius="2.2",radial_segments="16",rings="8",material=WHITE)
-B("Mast","Station",(6,7.5,-4),(0.15,8,0.15),METAL,collide=False)
-for k,y in enumerate([5,8,10.5]):
-    B(f"MastBar{k}","Station",(6,y,-4),(1.4-k*0.35,0.06,0.06),METAL,collide=False)
-light("MastWarning","Lights",(6,11.6,-4),color=(1,0.1,0.05),energy=0.8,rng=6,pulse=True,shadow=False,fixture="bulb")
+B("Mast","Station",(6,14.0,-3.4),(0.15,8,0.15),METAL,collide=False)
+for k,y in enumerate([12.5,15,17.2]):
+    B(f"MastBar{k}","Station",(6,y,-3.4),(1.4-k*0.35,0.06,0.06),METAL,collide=False)
+light("MastWarning","Lights",(6,18.1,-3.4),color=(1,0.1,0.05),energy=0.8,rng=6,pulse=True,shadow=False,fixture="bulb")
 item("crowbar",(-0.6,0.2,35.0))  # by the trunk, for the jammed front door
 item("crowbar",(8,0.2,15.5))   # (the yard one, for the gate)
 BX("LampPole",E,2.9,3.1,0,4.6,5.9,6.1,METAL)
@@ -431,6 +421,8 @@ BX("HallEastA",St,1.85,2.15,0,H,-16,-11,WALL); BX("HallEastB",St,1.85,2.15,0,H,-
 BX("DirectorWall",St,2,10,0,H,-6.3,-6.0,WALL)
 # The walls go on above the two open doorways.
 BX("LintelOffice",St,-1.15,-0.85,2.25,H,-4,-2.5,WALL); BX("LintelBreak",St,1.85,2.15,2.25,H,-3,-1.5,WALL)
+# The rest of the old hospital: two more floors of brick, the clock, the yard.
+sc.node("Front","Node3D",St,script=ER(SC("res://scripts/environment/station_front.gd")))
 sc.node("Clutter","Node3D",St,script=ER(SC("res://scripts/environment/station_clutter.gd")))
 # Ward Zero's peeling walls, floor, ceiling and furniture for the station (and some for the tunnels).
 sc.node("Dress","Node3D",St,script=ER(SC("res://scripts/environment/station_dress.gd")))
@@ -541,10 +533,10 @@ for k,z in enumerate([-11,-9]):
     nb(f"TankLeg{k}",11.0,11.8,0,0.45,z-0.06,z+0.06,METAL)
 nb("FuelPipe",10.32,10.85,1.3,1.38,-10.04,-9.96,METAL)
 # Rooftop: humming air units, vents, a dead satellite dish and aerials.
-for k,(x,z) in enumerate([(-8,-3),(2.5,-12.5)]):
+for k,(x,z) in enumerate([(-8,-11),(2.5,-12.5)]):
     BX(f"ACUnit{k}",St,x-0.8,x+0.8,H+0.3,H+1.3,z-0.6,z+0.6,METAL)
     mi(f"ACFan{k}",St,(x,H+1.32,z),mesh("CylinderMesh",top_radius="0.45",bottom_radius="0.45",height="0.04",radial_segments="16",rings="1"),BLACK,shadow=False)
-for k,(x,z) in enumerate([(-2,-6),(4,-2.5),(-6,-14)]):
+for k,(x,z) in enumerate([(-2,-6.5),(4,-7.5),(-6,-14)]):
     mi(f"RoofVent{k}",St,(x,H+0.65,z),mesh("CylinderMesh",top_radius="0.18",bottom_radius="0.18",height="0.7",radial_segments="10",rings="1"),METAL,shadow=False)
     mi(f"RoofVentCap{k}",St,(x,H+1.05,z),mesh("CylinderMesh",top_radius="0.05",bottom_radius="0.3",height="0.15",radial_segments="10",rings="1"),METAL,shadow=False)
 mi("DishPost",St,(8,H+0.9,-13),mesh("CylinderMesh",top_radius="0.06",bottom_radius="0.08",height="1.2",radial_segments="8",rings="1"),METAL,shadow=False)
