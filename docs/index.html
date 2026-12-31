@@ -1,5 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>Deep Static Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deepwell | Deep Static Games</title>
+<link rel="icon" type="image/png" href="media/icon.png">
+<link rel="apple-touch-icon" href="media/icon.png">
+<meta name="theme-color" content="#0b0a0a">
+<meta property="og:title" content="Deepwell: a 1-4 player co-op horror game">
+<meta property="og:description" content="Eight people went in. Nobody came out. Now it's your turn.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nmuha0272-cmyk.github.io/game-/">
+<meta property="og:image" content="https://nmuha0272-cmyk.github.io/game-/media/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <!--
   SITE 12 // STAFF NOTICE
   The night bus arrives at 02:00. Do not look at the passengers.
@@ -742,7 +755,13 @@ footer { padding-block: 56px 32px; background: #070606; border-top: 1px solid va
 @media (max-width: 900px) { .feat { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .feat { grid-template-columns: 1fr; } .feat-card { min-height: 240px; } }
 @media (prefers-reduced-motion: reduce) { .reveal { transform: none; transition: none; } }
+/* ---------- Hollowmere ---------- */
+.hollow { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 40px; align-items: center; margin: 56px 0; }
+.hollow img { width: 100%; height: auto; border: 1px solid var(--rule); transform: rotate(-1.2deg); }
+@media (max-width: 760px) { .hollow { grid-template-columns: 1fr; gap: 24px; } .hollow img { max-width: 260px; } }
 </style>
+</head>
+<body>
 
 <div class="ticker" aria-label="Latest"><div class="ticker-track"><span>EIGHTH PERSON MISSING NEAR BLACKWATER</span><span>THEY WENT IN. NOBODY CAME OUT.</span><span>NEW: THE OPENING — THE ROAD, THE MEETING, THE TRUNK</span><span>1–4 PLAYER CO-OP HORROR</span><span>DO NOT GO PAST THE GATE AFTER DARK</span><span>DEMO IN DEVELOPMENT</span><span>HAVE YOU SEEN ETHAN REYES?</span><span>EIGHTH PERSON MISSING NEAR BLACKWATER</span><span>THEY WENT IN. NOBODY CAME OUT.</span><span>NEW: THE OPENING — THE ROAD, THE MEETING, THE TRUNK</span><span>1–4 PLAYER CO-OP HORROR</span><span>DO NOT GO PAST THE GATE AFTER DARK</span><span>DEMO IN DEVELOPMENT</span><span>HAVE YOU SEEN ETHAN REYES?</span></div></div>
 <header class="bar">
@@ -787,7 +806,7 @@ footer { padding-block: 56px 32px; background: #070606; border-top: 1px solid va
       <div>
         <p class="eyebrow">Now making</p>
         <h2>A co-op horror game for <span class="nw">1–4</span> players</h2>
-        <p class="lede">Under an old weather station is a Cold War lab that was sealed in 1999 with people still inside. This year, eight people went missing on the road outside. Four people go in to find them.</p>
+        <p class="lede">Blackwater was a hospital, then a weather station. Under it is a Cold War lab that was sealed in 1999 with people still inside. This year, eight people went missing on the road outside. Four people go in to find them.</p>
       </div>
       <div class="intro">
         <div class="monitor">
@@ -870,7 +889,7 @@ footer { padding-block: 56px 32px; background: #070606; border-top: 1px solid va
     <div class="tab-hero-in">
       <p class="eyebrow">Our first game · in development</p>
       <h1>Deepwell</h1>
-      <p class="tab-lede">A Cold War lab under a fake weather station. Eight people missing. Four go in.</p>
+      <p class="tab-lede">A Cold War lab under an abandoned hospital. Eight people missing. Four go in.</p>
     </div>
   </section>
   <section class="s-deepwell">
@@ -886,13 +905,13 @@ footer { padding-block: 56px 32px; background: #070606; border-top: 1px solid va
 
 
     <figure class="station">
-      <img src="media/station.jpg" alt="The abandoned weather station at night, ivy on the walls and a single light by the door." loading="eager">
+      <img src="media/station.jpg" alt="The abandoned Blackwater hospital in the rain at night. The clock has stopped at 3:17, and somebody is standing in the one lit window." loading="eager">
       <figcaption>BLACKWATER WEATHER STATION 7 · OCT 2015 · 23:41</figcaption>
     </figure>
 
     <div class="story">
       <div>
-        <p>Under the weather station is a secret Cold War lab that studied "soldier enhancement." In 1999 the experiments went wrong. The lower floors were sealed with people still inside, and the official story was a gas leak.</p>
+        <p>Blackwater was a state hospital long before it was a weather station. Under it is a secret Cold War lab, run by Hollowmere Laboratories, that studied "soldier enhancement." In 1999 the experiments went wrong. The lower floors were sealed with people still inside, and the official story was a gas leak.</p>
         <p>Now it's 2015. Eli Reyes's two best friends went in to find out the truth and never came back. Three weeks ago his older twin brother, Ethan, followed them. Eli is going in after him.</p>
         <p>Nothing inside was ever updated: reel-to-reel tapes, bulky computers, bunker doors. Your phones get no signal down there. All you have is walkie-talkies, flashlights, and each other.</p>
       </div>
@@ -911,13 +930,21 @@ footer { padding-block: 56px 32px; background: #070606; border-top: 1px solid va
         </ol>
       </div>
     </div>
+    <div class="hollow">
+      <img src="media/hollowmere.jpg" alt="An old torn poster: four figures in a row, each taller than the last. The tallest has red eyes. It says GROW WITH US. Hollowmere Laboratories." loading="lazy">
+      <div>
+        <p class="eyebrow">Who did this</p>
+        <h2>Hollowmere Laboratories</h2>
+        <p>Their posters are still on the walls. "One vitamin a day. You won't know yourself."</p>
+      </div>
+    </div>
   </section>
 
   <section class="s-timeline">
     <p class="eyebrow">What happened at Site 12</p>
     <h2>The story so far</h2>
     <ol class="timeline">
-      <li class=""><span class="when">1960s</span><div><h3>Site 12 opens</h3><p>A secret lab is built under a fake weather station. Project Ironwood studies "soldier enhancement." Volunteers are told they're getting vitamins.</p></div></li>
+      <li class=""><span class="when">1960s</span><div><h3>Site 12 opens</h3><p>A secret lab is built under the old Blackwater hospital. A weather station is the cover story. Project Ironwood studies "soldier enhancement." Volunteers are told they're getting vitamins.</p></div></li>
       <li class=""><span class="when">Phase One</span><div><h3>Subject 7</h3><p>The first volunteer given Serum H-7 won't stop growing. Six feet, then seven, then nine. They move him to the tunnels.</p></div></li>
       <li class="red"><span class="when">1999</span><div><h3>The sealing</h3><p>Level B is sealed with people still inside. The official story is a gas leak. Nobody comes home.</p></div></li>
       <li class=""><span class="when">Aug 2015</span><div><h3>The road</h3><p>People start disappearing on the access road: a reporter, a hiker, a surveyor.</p></div></li>
@@ -1120,7 +1147,7 @@ footer { padding-block: 56px 32px; background: #070606; border-top: 1px solid va
       <article class="lead">
         <h2 class="headline">Eighth person vanishes near old weather station</h2>
         <p class="standfirst">Army Reservist Ethan Reyes, 21, was last seen on the access road three weeks ago. Families ask why the search has stopped.</p>
-        <figure class="press-photo"><img src="media/station.jpg" alt="The Blackwater Weather Station at night, seen through the gate." loading="lazy"><figcaption>The Blackwater Weather Station, closed since 1999. The gate was found open on Oct. 8. <i>Courier photo</i></figcaption></figure>
+        <figure class="press-photo"><img src="media/station.jpg" alt="The Blackwater Weather Station, in the old state hospital, at night in the rain." loading="lazy"><figcaption>The Blackwater Weather Station, closed since 1999. The gate was found open on Oct. 8. <i>Courier photo</i></figcaption></figure>
         <div class="cols">
           <p class="byline">By Courier Staff</p>
           <p><span class="dropcap">B</span>LACKWATER — Ethan Reyes was last seen walking up the station access road in his uniform jacket. He is the eighth person to go missing near the Blackwater Weather Station since August.</p>
@@ -1289,6 +1316,9 @@ footer { padding-block: 56px 32px; background: #070606; border-top: 1px solid va
     <p class="eyebrow">Dev log</p>
     <h2>What we're working on</h2>
     <ol class="devlog">
+      <li><time>Dec 31</time><p>The game now shows your next goal, gives you a tip when you're stuck, and shows each button the first time you need it.</p></li>
+      <li><time>Dec 31</time><p>Ethan left cassette tapes for Eli to find.</p></li>
+      <li><time>Dec 30</time><p>Blackwater looks like the old hospital it was: a stopped clock, dead trees, and somebody in the one lit window.</p></li>
       <li><time>Nov 19</time><p>A new title screen, and a new opening: the drive, the gas station, and picking your character from inside the trunk.</p></li>
       <li><time>Nov 19</time><p>The studio logo now opens the game. Press any key to skip it.</p></li>
       <li><time>Nov 18</time><p>New opening: the team meets at a gas station, and everyone starts with gear in their inventory.</p></li>
@@ -2242,3 +2272,5 @@ document.querySelectorAll("[data-jump]").forEach(a => a.addEventListener("click"
     const r = el.getBoundingClientRect(); if (r.top < innerHeight) el.classList.add("in"); }), 50));
 })();
 </script>
+</body>
+</html>

@@ -597,6 +597,7 @@ def flat(c,a=1.0,rough=1.0,cull=False,metal=0.0,glow=None,glow_e=1.0):
     if glow: p.update(emission_enabled="true",emission=col(*glow),emission_energy_multiplier=str(glow_e))
     return SR(sc.sub("StandardMaterial3D",**p))
 IVY=flat((0.1,0.24,0.06),cull=True); IVY2=flat((0.17,0.32,0.08),cull=True); WEED=flat((0.22,0.3,0.09),cull=True)
+BLADE=flat((0.075,0.095,0.045),cull=True); BLADE2=flat((0.135,0.12,0.065),cull=True)  # (some of it is dead)
 MOLD=flat((0.03,0.05,0.02),0.55); WATERSTAIN=flat((0.12,0.09,0.05),0.4); COBWEB=flat((0.85,0.85,0.82),0.22,cull=True)
 LEAF=flat((0.22,0.12,0.04),cull=True); LEAF2=flat((0.3,0.18,0.06),cull=True); DUST=flat((0.35,0.33,0.3),0.35)
 PUDDLE=flat((0.02,0.025,0.03),0.85,rough=0.04,metal=0.3); RUBBLE=CONC; TILE=flat((0.62,0.6,0.55))
@@ -624,22 +625,25 @@ def rot(yaw,pitch,roll):
     mul=lambda a,b: [[sum(a[i][k]*b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
     return mul(mul(Y,Xm),Z)
 def emit_batches():
-    quad1=mesh("QuadMesh",size="Vector2(1, 1)")
-    for kind,mat in (("ivy",IVY),("ivy2",IVY2),("weed",WEED),("leaf",LEAF),("leaf2",LEAF2)):
+    quad1=mesh("QuadMesh",size="Vector2(1, 1)"); point=mesh("PrismMesh",size=v3(1,1,0.004))
+    for kind,mat in (("ivy",IVY),("ivy2",IVY2),("weed",WEED),("leaf",LEAF),("leaf2",LEAF2),("blade",BLADE),("blade2",BLADE2)):
         items=BATCH.get(kind,[])
         if not items: continue
         buf=[]
         for (x,y,z),(w,h),yw,pt,rl in items:
             m=rot(yw,pt,rl)
             buf+=[m[0][0]*w,m[0][1]*h,m[0][2],x, m[1][0]*w,m[1][1]*h,m[1][2],y, m[2][0]*w,m[2][1]*h,m[2][2],z]
-        mm=sc.sub("MultiMesh", transform_format="1", instance_count=str(len(items)), mesh=quad1,
+        mm=sc.sub("MultiMesh", transform_format="1", instance_count=str(len(items)), mesh=point if kind.startswith("blade") else quad1,
                   buffer="PackedFloat32Array("+", ".join(f"{v:.3f}" for v in buf)+")")
         sc.node("Leaves_"+kind,"MultiMeshInstance3D",DEC,multimesh=SR(mm),material_override=mat,cast_shadow="0")
+_blades=random.Random(5)
 def tuft(name,x,y,z,size=0.35):
     """A clump of weeds: thin grass blades leaning out."""
     for j in range(random.randint(5,9)):
-        batch("weed" if j%3 else "ivy2",(x+random.uniform(-0.08,0.08),y+size*0.45,z+random.uniform(-0.08,0.08)),
-              (random.uniform(0.04,0.07),size*random.uniform(0.6,1.0)),yaw=random.uniform(0,180),roll=random.uniform(-25,25))
+        dx,dz,w,h,yw,rl=random.uniform(-0.08,0.08),random.uniform(-0.08,0.08),random.uniform(0.04,0.07),size*random.uniform(0.6,1.0),random.uniform(0,180),random.uniform(-25,25)
+        for i in range(3):  # (its own dice, so nothing else in the level moves)
+            r=_blades.uniform; tall=h*r(0.7,1.25); lean=rl+r(-14,14)
+            batch("blade" if (i+j)%3 else "blade2",(x+dx*1.6+r(-0.07,0.07),y+tall*0.46,z+dz*1.6+r(-0.07,0.07)),(w*r(0.28,0.5),tall),yaw=yw+r(-60,60),roll=lean)
 
 # The caved-in roof: a broken slab leaning into the office, rubble, rebar, and the rain coming in.
 hx,hz=(HOLE[0]+HOLE[1])/2,(HOLE[2]+HOLE[3])/2

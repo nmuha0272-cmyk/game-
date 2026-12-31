@@ -7,7 +7,8 @@ const FOG := {"volumetric_fog_density": 0.024, "volumetric_fog_length": 55.0, "v
 	"volumetric_fog_ambient_inject": 0.06, "volumetric_fog_sky_affect": 0.8,
 	"ambient_light_color": Color(0.20, 0.23, 0.26), "ambient_light_energy": 0.46}
 ## (Low graphics have no fog you can shine a light through: this simple kind stands in.)
-const SIMPLE_FOG := Color(0.022, 0.029, 0.036)
+const SIMPLE_FOG := Color(0.125, 0.167, 0.198)
+const SIMPLE_THICK := 0.028
 
 var _env: Environment
 var _inside := {}
@@ -22,9 +23,7 @@ func _ready() -> void:
 	_env = world.environment
 	for what: String in FOG:
 		_inside[what] = _env.get(what)
-	_env.fog_light_color = SIMPLE_FOG
 	_env.fog_light_energy = 1.0
-	_env.fog_density = 0.022
 	_env.fog_sky_affect = 0.85
 
 
@@ -46,10 +45,11 @@ func _process(delta: float) -> void:
 	var next := goal if _mix < 0.0 or absf(camera.global_position.y - _last_y) > 3.0 else move_toward(_mix, goal, delta * 0.9)
 	_last_y = camera.global_position.y
 	_env.fog_enabled = next > 0.01 and not _env.volumetric_fog_enabled
+	_env.fog_light_color = SIMPLE_FOG  # (here, because the settings put their own back)
+	_env.fog_density = SIMPLE_THICK * next
 	if is_equal_approx(next, _mix):
 		return
 	_mix = next
-	_env.fog_density = 0.022 * _mix
 	for what: String in FOG:
 		_env.set(what, lerp(_inside[what], FOG[what], _mix))
 
