@@ -8,7 +8,7 @@ uniform float strength : hint_range(0.0, 1.0) = 1.0;
 uniform float vignette = 0.55;
 uniform float grain = 0.026;
 uniform float fringe = 0.00008;
-uniform float sharp = 0.35;
+uniform float sharp = 0.1;
 // Extra darkness and redness when hurt (set from the HUD when downed).
 uniform float hurt : hint_range(0.0, 1.0) = 0.0;
 
