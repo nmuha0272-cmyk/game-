@@ -129,7 +129,7 @@ func _draw_page() -> void:
 	if not has_map():
 		_words(Vector2(40, 110), "Nobody has drawn a map of this place.", HudStyle.HEAD, 22, HudStyle.DIM)
 		return
-	var world := Rect2(0.5, -100.5, 92, 74.5) if _below else Rect2(-19, -23.5, 36, 66)
+	var world := Rect2(0.5, -100.5, 94, 98.5) if _below else Rect2(-19, -23.5, 36, 66)
 	var paper := Rect2(40, 74, page.x - 80, page.y - 150)
 	var scale_by := minf(paper.size.x / world.size.x, paper.size.y / world.size.y)
 	var corner := paper.position + (paper.size - world.size * scale_by) / 2.0
@@ -195,6 +195,12 @@ func _draw_next(spot: Callable) -> void:
 	if to[2] != _below:
 		return
 	_diamond(spot.call(to[0], to[1]), 8.0 + 2.0 * sin(_clock * 4.0))
+	# The elevator needs a few things. Once the old hospital is open, this is where to go in there.
+	var door := _level.get_node_or_null("Puzzles/OldHospitalDoor")
+	var step: int = goals.hospital_step()
+	if Goals.GOALS[goals._now][2] == "gate:ConsolesEnabled" and door and door.is_open and step < Goals.HOSPITAL.size():
+		var at: Vector2 = Goals.HOSPITAL[step][2]
+		_diamond(spot.call(at.x, at.y), 8.0 + 2.0 * sin(_clock * 4.0))
 
 
 func _draw_legend(at: Vector2) -> void:

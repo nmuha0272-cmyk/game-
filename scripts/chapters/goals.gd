@@ -29,7 +29,11 @@ const GOALS: Array = [
 ## What the elevator needs, as a list you can tick off.
 const ELEVATOR: Array = [["PowerGate", "Power (2 fuses and the generator)"], ["OverrideRead", "The director's order"], ["ElevatorKeySlot", "The elevator key"],
 	["DormBreakers", "The dorm breakers"], ["CommsGate", "An OK over the radio"],
-	["BrakeSlot", "The brake handle (old hospital, past Ward Zero)"]]
+	["BrakeSlot", "The brake handle"]]
+## The way to the brake handle, step by step: [puzzle that ends the step, what to do, where (x and z)].
+const HOSPITAL: Array = [["CallGate", "old hospital, past Ward Zero: answer every bell", Vector2(89.4, -49.0)], ["XrayBox", "find the 4 X-rays and hang them on the light box", Vector2(83.6, -9.5)],
+	["CabinetGate", "the numbers open the surgeon's cabinet", Vector2(71.0, -6.5)], ["ShortcutGate", "bring it to the elevator: the way out is WEST", Vector2(53.0, -32.8)],
+	["BrakeSlot", "put it in by the elevator", Vector2(41.4, -60.0)]]
 
 static var _taught := {}  # buttons you've been shown since the game started
 
@@ -87,6 +91,14 @@ func _me() -> Player:
 		if player.is_multiplayer_authority():
 			return player
 	return null
+
+
+## The step of HOSPITAL the team is on (past the end: done).
+func hospital_step() -> int:
+	for i in HOSPITAL.size():
+		if not _solved(HOSPITAL[i][0]) and not _solved("BrakeSlot"):
+			return i
+	return HOSPITAL.size()
 
 
 ## The goal the team is on (its place in GOALS).
@@ -159,7 +171,8 @@ func _look_again() -> void:
 	var done := 0
 	if next < GOALS.size() and GOALS[next][2] == "gate:ConsolesEnabled":
 		for need: Array in ELEVATOR:
-			done += 1 if _solved(need[0]) else 0
+			done += 10 if _solved(need[0]) else 0
+		done += hospital_step()
 	if next != _now:
 		_now = next
 		_done_count = done
@@ -182,7 +195,10 @@ func _write(with_tip: bool) -> void:
 	if GOALS[_now][2] == "gate:ConsolesEnabled":
 		var lines: PackedStringArray = []
 		for need: Array in ELEVATOR:
-			lines.append(("[x]  " if _solved(need[0]) else "[  ]  ") + need[1])
+			var words: String = need[1]
+			if need[0] == "BrakeSlot" and not _solved("BrakeSlot"):
+				words += " (%s)" % HOSPITAL[hospital_step()][1]
+			lines.append(("[x]  " if _solved(need[0]) else "[  ]  ") + words)
 		_tip.text = "\n".join(lines)
 	_tip.visible = not _tip.text.is_empty()
 
