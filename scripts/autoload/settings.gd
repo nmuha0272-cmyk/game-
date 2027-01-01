@@ -50,6 +50,7 @@ const REMAP_ACTIONS := [
 	["flashlight", "Flashlight"],
 	["ability", "Character ability"],
 	["drop_item", "Drop item"],
+	["open_storage", "Your things (bag)"],
 	["journal", "Journal"],
 	["map", "Map"],
 	["ping", "Ping (mark a spot)"],

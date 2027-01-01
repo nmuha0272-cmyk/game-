@@ -125,11 +125,19 @@ func find_working_gas_mask() -> Array:
 
 # ------------------------------------------------------------- host-only changes
 
-## Host only: add item to inventory. Prefers storage, then quick.
+## Host only: add item to inventory. Things you use with your hands go on an empty key (1-4)
+## first, the rest goes into the bag first.
 func server_add(item: Dictionary) -> bool:
 	if not multiplayer.is_server():
 		return false
 	var result: Array = free_slot()
+	if Items.wants_hand(item):
+		var order: Array = range(QUICK_SLOTS)
+		order.push_front(active_quick)
+		for i: int in order:
+			if quick_slots[i].is_empty():
+				result = [true, i]
+				break
 	if result[1] < 0:
 		return false
 	if result[0]: # is_quick
@@ -188,6 +196,20 @@ func server_swap(quick_idx: int, storage_idx: int) -> void:
 	var tmp: Dictionary = quick_slots[quick_idx]
 	quick_slots[quick_idx] = storage_slots[storage_idx]
 	storage_slots[storage_idx] = tmp
+	_send_to_everyone()
+
+## Host only: put what's in one place in another (they trade places if it's taken).
+func server_move(from_quick: bool, from: int, to_quick: bool, to: int) -> void:
+	if not multiplayer.is_server() or player.is_downed:
+		return
+	if not (is_valid_quick(from) if from_quick else is_valid_storage(from)) \
+			or not (is_valid_quick(to) if to_quick else is_valid_storage(to)):
+		return
+	var here := quick_slots if from_quick else storage_slots
+	var there := quick_slots if to_quick else storage_slots
+	var thing: Dictionary = here[from]
+	here[from] = there[to]
+	there[to] = thing
 	_send_to_everyone()
 
 ## Used by toxic gas to drain a gas mask's filter (checks both arrays).
@@ -269,6 +291,23 @@ func request_swap(quick_idx: int, storage_idx: int) -> void:
 	else:
 		_request_swap.rpc_id(1, quick_idx, storage_idx)
 
+## Owner moves something in their bag (any place to any place).
+func request_move(from_quick: bool, from: int, to_quick: bool, to: int) -> void:
+	if multiplayer.is_server():
+		server_move(from_quick, from, to_quick, to)
+	else:
+		_request_move.rpc_id(1, from_quick, from, to_quick, to)
+
+## The same as drop / give / use below, for any place in the bag.
+func request_drop_at(is_quick: bool, slot: int) -> void:
+	_ask("drop", is_quick, slot, 0)
+
+func request_give_at(is_quick: bool, slot: int, target_id: int) -> void:
+	_ask("give", is_quick, slot, target_id)
+
+func request_use_at(is_quick: bool, slot: int, target_id: int) -> void:
+	_ask("use", is_quick, slot, target_id)
+
 ## Owner drops active quick item.
 func request_drop() -> void:
 	_ask("drop", true, active_quick, 0)
@@ -309,6 +348,12 @@ func _request_select_quick(slot: int) -> void:
 func _request_swap(quick_idx: int, storage_idx: int) -> void:
 	if multiplayer.is_server() and multiplayer.get_remote_sender_id() == player.get_multiplayer_authority():
 		server_swap(quick_idx, storage_idx)
+
+
+@rpc("any_peer", "reliable")
+func _request_move(from_quick: bool, from: int, to_quick: bool, to: int) -> void:
+	if multiplayer.is_server() and multiplayer.get_remote_sender_id() == player.get_multiplayer_authority():
+		server_move(from_quick, from, to_quick, to)
 
 
 ## Host only: execute action.

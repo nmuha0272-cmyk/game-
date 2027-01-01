@@ -139,9 +139,11 @@ func _process(delta: float) -> void:
 	_keys.modulate.a = move_toward(_keys.modulate.a, 1.0 if _keys_for > 0.0 and not busy else 0.0, delta * 3.0)
 
 
-func _things_open(me: Player) -> bool:
-	var controls := me.get_node_or_null("InventoryControls")
-	return controls != null and controls.get("_storage_menu_open") == true
+func _things_open(_who: Player) -> bool:
+	for bag: Control in get_tree().get_nodes_in_group("bag"):
+		if bag.visible:
+			return true
+	return false
 
 
 func _journal_open() -> bool:

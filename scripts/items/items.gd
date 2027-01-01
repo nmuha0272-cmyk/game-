@@ -120,13 +120,13 @@ const INFO := {
 	"pouch": {
 		"name": "Field Pouch", "shape": "box", "size": Vector3(0.17, 0.13, 0.1),
 		"color": Color(0.42, 0.34, 0.2), "model": "res://assets/models/item_pack/pouch.glb",
-		"hint": "Click to strap it on: adds 1 gear slot (up to 8).",
+		"hint": "Click to strap it on: 1 more place in your bag.",
 		"extra": {"pack_slots": 1},
 	},
 	"backpack": {
 		"name": "Backpack", "shape": "box", "size": Vector3(0.3, 0.42, 0.24),
 		"color": Color(0.24, 0.32, 0.24), "model": "res://assets/models/item_pack/backpack.glb",
-		"hint": "Click to strap it on: adds 2 gear slots (up to 8).",
+		"hint": "Click to strap it on: 2 more places in your bag.",
 		"extra": {"pack_slots": 2},
 	},
 	"reel_tape": {
@@ -186,13 +186,13 @@ const INFO := {
 	"weapon_revolver": {
 		"name": ".38 Revolver", "shape": "box", "size": Vector3(0.24, 0.14, 0.05),
 		"color": Color(0.32, 0.3, 0.3),
-		"hint": "Pick it up to arm yourself. Draw it with 4.",
+		"hint": "Pick it up to arm yourself. Left click to fire, C to put it away.",
 		"extra": {"weapon": "revolver", "loaded": 6, "reserve": {"38": 6}},
 	},
 	"weapon_pistol": {
 		"name": "9mm Pistol", "shape": "box", "size": Vector3(0.24, 0.14, 0.05),
 		"color": Color(0.28, 0.28, 0.3),
-		"hint": "Pick it up to arm yourself. Draw it with 4.",
+		"hint": "Pick it up to arm yourself. Left click to fire, C to put it away.",
 		"extra": {"weapon": "pistol", "loaded": 15, "reserve": {"9mm": 15}},
 	},
 	"weapon_suppressed_9mm": {
@@ -412,6 +412,37 @@ static func is_weapon(item: Dictionary) -> bool:
 	return not item.is_empty() and item.has("weapon")
 
 
+const USABLE := ["battery", "medkit", "flare", "pouch", "backpack", "walkie", "eli_phone"]
+
+
+## Does something happen when you use it? (The rest you just carry: keys, fuses...)
+static func can_use(item: Dictionary) -> bool:
+	return not item.is_empty() and (str(item.id) in USABLE or is_ammo(item))
+
+
+## Things you want in your hand in a hurry.
+static func wants_hand(item: Dictionary) -> bool:
+	return is_weapon(item) or str(item.get("id", "")) in ["flare", "medkit", "film_camera"]
+
+
+## What's left in it, in words ("" if it doesn't count anything).
+static func numbers(item: Dictionary) -> String:
+	if item.is_empty():
+		return ""
+	if is_melee(item):
+		return "Condition: %d%%" % roundi(100.0 * float(item.get("durability", 0)) / maxf(float(item.get("max_durability", 1)), 1.0))
+	if is_weapon(item):
+		var spare := 0
+		for kind in item.get("reserve", {}):
+			spare += int(item.reserve[kind])
+		return "Loaded: %d     Spare: %d" % [int(item.get("loaded", 0)), spare]
+	if is_ammo(item):
+		return "Rounds: %d" % int(item.get("rounds", 0))
+	if item.has("filter"):
+		return "Filter: %d seconds left" % ceili(item.filter)
+	return "Heavy: it slows you down" if is_heavy(item) else ""
+
+
 ## True if the item is an ammo box (ammo_38, ammo_9mm, etc.).
 static func is_ammo(item: Dictionary) -> bool:
 	return not item.is_empty() and item.id.begins_with("ammo_")
@@ -443,6 +474,12 @@ static func make_mesh(id: String, layers := 1) -> Node3D:
 			part.layers = layers
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		return model
+	var built := Weapons.make_small_thing(id)
+	if built:
+		for part: MeshInstance3D in built.find_children("*", "MeshInstance3D", true, false):
+			part.layers = layers
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		return built
 	var instance := MeshInstance3D.new()
 	if info.shape == "cylinder":
 		var cylinder := CylinderMesh.new()

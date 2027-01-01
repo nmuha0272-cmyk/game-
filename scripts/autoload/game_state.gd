@@ -32,6 +32,8 @@ var checkpoint_inventories := {}
 var level_progress := {}
 ## Lore entry IDs the team has found. Shared by everyone.
 var journal: Array = []
+## Rooms the team has been in (name -> true), for the map (M).
+var rooms_seen := {}
 ## Whether flashlight batteries drain (Chapter 1 turns this on in the stairwell).
 var flashlight_drain := true
 
@@ -68,6 +70,7 @@ func reset() -> void:
 	checkpoint_inventories = {}
 	level_progress = {}
 	journal = []
+	rooms_seen = {}
 	menu_open = false
 	from_save = false
 	continue_on_start = false
@@ -455,6 +458,7 @@ func server_save_game() -> bool:
 	save.set_value("game", "checkpoint_order", checkpoint_order)
 	save.set_value("game", "level_progress", level_progress)
 	save.set_value("game", "journal", journal)
+	save.set_value("game", "rooms_seen", rooms_seen)
 	save.set_value("game", "time", Time.get_datetime_string_from_system(false, true))
 	if checkpoint_inventories.has("eli_cole_bond_level"):
 		save.set_value("game", "bond", checkpoint_inventories["eli_cole_bond_level"])
@@ -483,6 +487,7 @@ func server_load_game() -> bool:
 	checkpoint_order = save.get_value("game", "checkpoint_order", 0)
 	level_progress = save.get_value("game", "level_progress", {}).duplicate(true)
 	journal = save.get_value("game", "journal", []).duplicate()
+	rooms_seen = save.get_value("game", "rooms_seen", {}).duplicate()
 	checkpoint_inventories = {}
 	if save.has_section_key("game", "bond"):
 		checkpoint_inventories["eli_cole_bond_level"] = save.get_value("game", "bond")

@@ -82,6 +82,7 @@ const ROOMS: Array = [
 	["DormLink", 21.50, -53.00, 25.50, -51.00, true, ""],
 	["DormUtility", 23.00, -56.00, 29.00, -48.00, true, ""],
 	["HideoutDoorSlot", 26.60, -48.35, 28.60, -47.45, true, ""],
+	["Hideout", 26.20, -47.60, 29.00, -45.00, true, "Ethan's hideout"],
 	["SafeRoomCarve", 59.87, -70.60, 63.09, -67.32, true, ""],
 	["SafeRoomJunctionCarve", 10.75, -35.18, 13.97, -31.90, true, ""],
 	["SafeRoomElevatorCarve", 36.83, -80.60, 40.05, -77.32, true, ""],

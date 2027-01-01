@@ -1,5 +1,5 @@
 extends Node3D
-## Shows the player's weapon in their hand while it's drawn (4), and hides it
+## Shows the player's weapon in their hand while it's out (C puts it away), and hides it
 ## when holstered. The weapon is the item in the active quick slot.
 ## Built from boxes for now (no animations yet).
 ##

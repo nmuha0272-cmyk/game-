@@ -3,7 +3,8 @@ extends MenuBase
 ## The map (M). The game doesn't stop while you look at it, so find a quiet spot first.
 ##
 ## Rooms the team has been in are filled in and have their name; the rest is only an outline.
-## Safe rooms, weapons lying around and the team are looked up in the level itself, so new ones
+## Weapons only show once someone has been in the room they are in.
+## Safe rooms, weapons and the team are looked up in the level itself, so new ones
 ## show up here without any extra work. Monsters are never on it.
 ## The rooms come from map_data.gd, which tools/make_chapter1.py writes.
 
@@ -16,7 +17,8 @@ const UNSEEN := Color(0.085, 0.095, 0.10)
 const NEXT: Array = [[0, 22, false], [0.5, 0, false], [0.5, -2, false], [6, -11, false], [9, -15, false], [14, -42, true],
 	[20.5, -42, true], [20.5, -78, true], [38, -68, true], [38, -68, true], [38, -56, true]]
 
-var _seen := {}  # room name -> true
+var _seen: Dictionary:  # room name -> true (kept in GameState, so it is saved)
+	get: return GameState.rooms_seen
 var _level: Node
 var _below := false
 var _clock := 0.0
@@ -89,8 +91,6 @@ func has_map() -> bool:
 func _look_around() -> void:
 	var players := get_tree().get_nodes_in_group("players")
 	if players.is_empty():
-		if not GameState.game_in_progress:
-			_seen.clear()
 		return
 	var goals := get_tree().root.find_children("*", "Goals", true, false)
 	_level = goals[0].get_parent() if not goals.is_empty() else null
@@ -99,6 +99,24 @@ func _look_around() -> void:
 		for room: Array in MapData.ROOMS:
 			if room[5] == _is_below(player) and at.x >= room[1] and at.x <= room[3] and at.y >= room[2] and at.y <= room[4]:
 				_seen[room[0]] = true
+
+
+## Ethan's hideout isn't on the map until you find it.
+func _secret(room: Array) -> bool:
+	return room[0].begins_with("Hideout") and not _seen.has("Hideout")
+
+
+## The (smallest) room a spot is in, "" if it isn't in any.
+func _room_of(at: Vector3) -> String:
+	var best := ""
+	var smallest := INF
+	for room: Array in MapData.ROOMS:
+		if room[5] == (at.y < -3.0) and at.x >= room[1] and at.x <= room[3] and at.z >= room[2] and at.z <= room[4]:
+			var area: float = (room[3] - room[1]) * (room[4] - room[2])
+			if area < smallest:
+				smallest = area
+				best = room[0]
+	return best
 
 
 # ------------------------------------------------------------ drawing
@@ -118,16 +136,16 @@ func _draw_page() -> void:
 	var spot := func(x: float, z: float) -> Vector2: return corner + (Vector2(x, z) - world.position) * scale_by
 	# Walls first, then the floors over them: rooms that touch run into each other.
 	for room: Array in MapData.ROOMS:
-		if room[5] == _below:
+		if room[5] == _below and not _secret(room):
 			_page.draw_rect(Rect2(spot.call(room[1], room[2]), Vector2(room[3] - room[1], room[4] - room[2]) * scale_by).grow(1.6),
 					Color(WALL, 1.0 if _seen.has(room[0]) else 0.33))
 	for room: Array in MapData.ROOMS:
-		if room[5] == _below:
+		if room[5] == _below and not _secret(room):
 			_page.draw_rect(Rect2(spot.call(room[1], room[2]), Vector2(room[3] - room[1], room[4] - room[2]) * scale_by),
 					SEEN if _seen.has(room[0]) else UNSEEN)
 	if not _below:  # (up here the rooms share their walls)
 		for room: Array in MapData.ROOMS:
-			if not room[5]:
+			if not room[5] and not _secret(room):
 				_page.draw_rect(Rect2(spot.call(room[1], room[2]), Vector2(room[3] - room[1], room[4] - room[2]) * scale_by),
 						Color(WALL, 0.8 if _seen.has(room[0]) else 0.33), false, 1.5)
 	for room: Array in MapData.ROOMS:
@@ -143,7 +161,8 @@ func _draw_page() -> void:
 			_page.draw_rect(Rect2(c - half, half * 2.0), SAFE, false, 2.0)
 			_cross(c, 5.0, SAFE)
 	for item in _level.find_child("Items", true, false).get_children():
-		if Items.is_weapon(item.get("item")) and (item.global_position.y < -3.0) == _below:
+		if Items.is_weapon(item.get("item")) and (item.global_position.y < -3.0) == _below \
+				and _seen.has(_room_of(item.global_position)):
 			_gun(spot.call(item.global_position.x, item.global_position.z), GUN)
 	_draw_next(spot)
 	var me := _me()

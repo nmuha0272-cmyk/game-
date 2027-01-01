@@ -202,6 +202,61 @@ static func make_melee_mesh(id: String) -> Node3D:
 	return holder
 
 
+## Ammo, the walkie-talkie and the torches, built from simple shapes (null: not one of those).
+## They stand up, like their sizes in Items.INFO.
+static func make_small_thing(id: String) -> Node3D:
+	var brass := Color(0.72, 0.52, 0.2)
+	var thing := Node3D.new()
+	match id:
+		"ammo_38":
+			_add(thing, [_up(0.021, 0.014, Vector3(0, -0.012, 0), BLACK)])
+			for i in 6:
+				var at := Vector3(cos(TAU * i / 6.0), 0, sin(TAU * i / 6.0)) * 0.0135
+				_add(thing, [_up(0.0052, 0.034, at + Vector3.UP * 0.005, brass), _up(0.004, 0.012, at + Vector3.UP * 0.026, Color(0.42, 0.3, 0.24))])
+		"ammo_9mm":
+			_add(thing, [_part(Vector3(0.022, 0.11, 0.034), Vector3.ZERO, STEEL), _part(Vector3(0.026, 0.01, 0.04), Vector3(0, -0.058, 0), BLACK)])
+			var round := _tube(0.005, 0.026, Vector3(0, 0.059, 0), brass)
+			thing.add_child(round)
+		"ammo_12ga":
+			for i in 6:
+				var at := Vector3((i % 3 - 1) * 0.024, 0, (i / 3) * 0.024 - 0.012)
+				_add(thing, [_up(0.0105, 0.045, at + Vector3.UP * 0.01, Color(0.62, 0.1, 0.07)), _up(0.0112, 0.016, at - Vector3.UP * 0.019, brass)])
+		"ammo_308":
+			_add(thing, [_part(Vector3(0.064, 0.012, 0.012), Vector3(0, -0.032, 0), WORN)])
+			for i in 5:
+				var at := Vector3((i - 2) * 0.0125, 0, 0)
+				_add(thing, [_up(0.0055, 0.052, at, brass), _up(0.0035, 0.024, at + Vector3.UP * 0.037, Color(0.5, 0.33, 0.22))])
+		"ammo_dart":
+			_add(thing, [_up(0.0085, 0.06, Vector3.ZERO, Color(0.55, 0.75, 0.72)), _up(0.0015, 0.04, Vector3(0, 0.05, 0), WORN),
+				_up(0.011, 0.022, Vector3(0, -0.04, 0), Color(0.8, 0.16, 0.1)), _up(0.0092, 0.008, Vector3(0, 0.03, 0), STEEL)])
+		"ammo_flare_shell":
+			_add(thing, [_up(0.02, 0.062, Vector3(0, 0.01, 0), Color(0.72, 0.2, 0.07)), _up(0.0212, 0.02, Vector3(0, -0.03, 0), brass), _up(0.0205, 0.008, Vector3(0, 0.03, 0), BLACK)])
+		"walkie":
+			_add(thing, [_part(Vector3(0.058, 0.125, 0.034), Vector3(0, -0.025, 0), Color(0.12, 0.13, 0.11)), _up(0.006, 0.09, Vector3(-0.019, 0.08, 0), BLACK),
+				_up(0.008, 0.014, Vector3(0.014, 0.044, 0), BLACK), _part(Vector3(0.036, 0.018, 0.004), Vector3(0, 0.016, 0.017), Color(0.45, 0.55, 0.3)),
+				_part(Vector3(0.008, 0.035, 0.014), Vector3(-0.031, 0.0, 0), Color(0.6, 0.15, 0.08))])
+			for i in 5:
+				thing.add_child(_part(Vector3(0.04, 0.003, 0.004), Vector3(0, -0.015 - i * 0.009, 0.017), BLACK))
+		"flashlight", "heavy_flashlight":
+			var big := id == "heavy_flashlight"
+			var r := 0.034 if big else 0.017
+			var h := 0.28 if big else 0.17
+			_add(thing, [_up(r, h, Vector3(0, -0.02, 0), STEEL if not big else Color(0.25, 0.27, 0.22)), _up(r * 1.5, h * 0.2, Vector3(0, h * 0.5, 0), BLACK),
+				_up(r * 1.3, 0.004, Vector3(0, h * 0.6 + 0.001, 0), Color(0.95, 0.92, 0.75)), _up(r * 1.08, h * 0.3, Vector3(0, -h * 0.25, 0), BLACK),
+				_part(Vector3(r * 0.6, h * 0.1, r * 0.5), Vector3(0, h * 0.2, r), Color(0.6, 0.15, 0.08))])
+		_:
+			thing.free()
+			return null
+	return thing
+
+
+## A round bar standing up.
+static func _up(radius: float, length: float, pos: Vector3, color: Color) -> MeshInstance3D:
+	var bar := _tube(radius, length, pos, color)
+	bar.rotation_degrees.x = 0.0
+	return bar
+
+
 static func _add(to: Node3D, parts: Array) -> void:
 	for part: Node3D in parts:
 		to.add_child(part)

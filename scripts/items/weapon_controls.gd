@@ -1,12 +1,13 @@
 extends Node
 ## Weapon/melee controls for the active quick slot item.
-## 4 = toggle draw/holster, R = reload (guns), left-click = fire/swing.
+## Picking a weapon (1-4) takes it out. C = put it away / take it out, R = reload (guns), left-click = fire/swing.
 ## Only does anything on your own player.
 
 @export var inventory: Inventory
 
 var _cooldown := 0.0
 var _drawn := false
+var _held := ""  # the weapon that is out (or put away) now
 
 
 func _ready() -> void:
@@ -59,8 +60,13 @@ func _process(_delta: float) -> void:
 func _on_inventory_changed() -> void:
 	# If active quick slot changed or item removed, holster
 	var item := inventory.get_active_quick()
-	if item.is_empty() or not item.has("weapon"):
-		_drawn = false
+	var now := "" if item.is_empty() or not item.has("weapon") else "%d %s" % [inventory.active_quick, item.weapon]
+	if now == _held:
+		return
+	_held = now
+	_drawn = not now.is_empty()
+	if inventory.player.is_multiplayer_authority():
+		_request_set_drawn.call_deferred(_drawn)
 
 
 func _toggle_drawn() -> void:

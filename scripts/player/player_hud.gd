@@ -22,16 +22,11 @@ extends CanvasLayer
 @onready var battery_label: Label = $BatteryLabel
 @onready var subtitle_label: Label = $SubtitleLabel
 @onready var quick_chat_wheel: Node = $QuickChatWheel
-@onready var storage_panel: PanelContainer = $StoragePanel
 
 var _quick_panels: Array[PanelContainer] = []
 var _quick_labels: Array[Label] = []
-var _storage_slots: Array[PanelContainer] = []
-var _storage_labels: Array[Label] = []
 var _durability_bar: ProgressBar = null
 var _durability_bg: PanelContainer = null
-var _storage_grid: GridContainer = null
-var _storage_vbox: VBoxContainer = null
 
 var _message_tween: Tween
 var _prompt: KeyPrompt
@@ -48,7 +43,6 @@ func _ready() -> void:
 	flash_overlay.modulate.a = 0.0
 	_dress_up()
 	_build_quick_hotbar()
-	_build_storage_panel()
 	_build_durability_bar()
 
 	player.get_node("Inventory").changed.connect(_refresh_all)
@@ -99,7 +93,6 @@ func _dress_up() -> void:
 	check.setup(interactor)
 	action_bar.offset_top = 92.0
 	action_bar.offset_bottom = 96.0
-	storage_panel.add_theme_stylebox_override("panel", HudStyle.card(0.94))
 
 
 func _process(_delta: float) -> void:
@@ -117,7 +110,7 @@ func _process(_delta: float) -> void:
 
 	# The item list shows when something changes, then gets out of the way.
 	_hotbar_awake -= _delta
-	hotbar.modulate.a = move_toward(hotbar.modulate.a, 1.0 if _hotbar_awake > 0.0 or storage_panel.visible else 0.0,
+	hotbar.modulate.a = move_toward(hotbar.modulate.a, 1.0 if _hotbar_awake > 0.0 else 0.0,
 			_delta * (6.0 if _hotbar_awake > 0.0 else 0.8))
 
 	var ability: Ability = ability_holder.ability
@@ -199,34 +192,6 @@ func _build_quick_hotbar() -> void:
 		_quick_labels.append(item_label)
 
 
-func _build_storage_panel() -> void:
-	storage_panel.visible = false
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 8)
-	storage_panel.add_child(vbox)
-
-	var title := Label.new()
-	title.text = "BAG     click an item, then a quick slot, to swap them"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	HudStyle.text(title, HudStyle.spaced(HudStyle.HEAD, 1), 18)
-	vbox.add_child(title)
-
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(400, 300)
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vbox.add_child(scroll)
-
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	scroll.add_child(grid)
-
-	_storage_grid = grid
-	_storage_vbox = vbox
-
-
 func _build_durability_bar() -> void:
 	# Created dynamically when melee is equipped
 	_durability_bg = PanelContainer.new()
@@ -248,7 +213,6 @@ func _build_durability_bar() -> void:
 
 func _refresh_all() -> void:
 	_refresh_quick_hotbar()
-	_refresh_storage_panel()
 	_update_durability_bar()
 
 
@@ -259,99 +223,12 @@ func _refresh_quick_hotbar() -> void:
 		var item := inventory.get_quick(i)
 		_quick_labels[i].text = Items.display_name(item).to_upper() if not item.is_empty() else ""
 		var selected := i == inventory.active_quick
-		_quick_panels[i].visible = not item.is_empty() or storage_panel.visible
+		_quick_panels[i].visible = not item.is_empty()
 		if item.is_empty():
 			_quick_labels[i].text = "—"
 		_quick_labels[i].add_theme_color_override("font_color", HudStyle.BONE if selected else HudStyle.DIM)
 		_quick_labels[i].add_theme_font_size_override("font_size", 22 if selected else 17)
 		_quick_panels[i].modulate = Color.WHITE
-
-
-func _refresh_storage_panel() -> void:
-	var inventory: Inventory = player.get_node("Inventory")
-	var grid: GridContainer = _storage_grid
-
-	# Clear existing
-	for child in grid.get_children():
-		grid.remove_child(child)
-		child.queue_free()
-
-	for i in inventory.storage_count():
-		var item := inventory.get_storage(i)
-		var panel := PanelContainer.new()
-		panel.custom_minimum_size = Vector2(120, 62)
-		panel.add_theme_stylebox_override("panel", HudStyle.card(0.6))
-		panel.add_theme_constant_override("margin_left", 4)
-		panel.add_theme_constant_override("margin_right", 4)
-		panel.add_theme_constant_override("margin_top", 4)
-		panel.add_theme_constant_override("margin_bottom", 4)
-		var vbox := VBoxContainer.new()
-		vbox.add_theme_constant_override("separation", 2)
-		panel.add_child(vbox)
-
-		var item_label := Label.new()
-		item_label.text = Items.display_name(item) if not item.is_empty() else ""
-		HudStyle.text(item_label, HudStyle.HEAD, 15)
-		item_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		item_label.clip_text = true
-		item_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		vbox.add_child(item_label)
-
-		# Store indices for click handling
-		panel.set_meta("storage_idx", i)
-		panel.set_meta("is_storage", true)
-		panel.gui_input.connect(_on_storage_slot_gui_input.bind(i))
-
-		grid.add_child(panel)
-
-
-func open_storage_menu() -> void:
-	storage_panel.visible = true
-	_refresh_all()
-
-
-func close_storage_menu() -> void:
-	storage_panel.visible = false
-
-
-func refresh_storage_menu() -> void:
-	if storage_panel.visible:
-		_refresh_storage_panel()
-
-
-func _on_storage_slot_gui_input(event: InputEvent, storage_idx: int) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		# Clicked a storage item - now wait for quick slot click
-		_pending_storage_swap = storage_idx
-		# Highlight quick slots to indicate swap mode
-		for p in _quick_panels:
-			p.modulate = HudStyle.AMBER
-
-
-func _gui_input(event: InputEvent) -> void:
-	if _pending_storage_swap >= 0 and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		# Check if clicked on a quick slot
-		for i in _quick_panels.size():
-			var panel := _quick_panels[i]
-			if _is_mouse_over(panel, event.position):
-				# Swap!
-				player.inventory.request_swap(i, _pending_storage_swap)
-				_pending_storage_swap = -1
-				for p in _quick_panels:
-					p.modulate = Color.WHITE
-				return
-		# Clicked elsewhere - cancel
-		_pending_storage_swap = -1
-		for p in _quick_panels:
-			p.modulate = Color.WHITE
-
-
-func _is_mouse_over(control: Control, mouse_pos: Vector2) -> bool:
-	var rect := Rect2(control.global_position, control.size)
-	return rect.has_point(mouse_pos)
-
-
-var _pending_storage_swap := -1
 
 
 func _update_durability_bar() -> void:

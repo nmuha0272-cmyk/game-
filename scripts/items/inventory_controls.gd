@@ -1,17 +1,10 @@
 extends Node
-## Inventory controls: 1/2/3/4 = quick slots, E = open storage menu, G = drop, T = give.
+## Inventory controls: 1/2/3/4 (or the mouse wheel) = what you hold, G = drop, T = give.
+## The bag itself (Tab) is in scripts/ui/bag_menu.gd.
 ## Only does anything on your own player.
 
 @export var inventory: Inventory
 @export var interactor: Interactor
-
-var _storage_menu_open := false
-
-
-func _ready() -> void:
-	# Listen for inventory changes to close menu if inventory structure changes
-	inventory.changed.connect(_on_inventory_changed)
-
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not inventory.player.is_multiplayer_authority() or inventory.player.is_downed:
@@ -26,18 +19,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			inventory.select_quick(i)
 			return
 
-	# Open/close storage menu with E
-	if event.is_action_pressed("open_storage"):
-		_toggle_storage_menu()
-		return
-
-	# Close storage menu with E or Escape
-	if _storage_menu_open and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("open_storage")):
-		_close_storage_menu()
-		return
-
-	# Only handle use/drop/give when storage menu is closed
-	if _storage_menu_open:
+	# The mouse wheel goes to the next thing you carry.
+	var step := int(event.is_action_pressed("slot_next")) - int(event.is_action_pressed("slot_prev"))
+	if step != 0:
+		for i in range(1, Inventory.QUICK_SLOTS):
+			var at := posmod(inventory.active_quick + step * i, Inventory.QUICK_SLOTS)
+			if not inventory.get_quick(at).is_empty():
+				inventory.select_quick(at)
+				break
 		return
 
 	if event.is_action_pressed("use_item") and not _is_melee_or_gun_drawn():
@@ -57,33 +46,6 @@ func _is_melee_or_gun_drawn() -> bool:
 	if item.is_empty() or not item.has("weapon"):
 		return false
 	return true
-
-
-func _toggle_storage_menu() -> void:
-	_storage_menu_open = not _storage_menu_open
-	if _storage_menu_open:
-		_open_storage_menu()
-	else:
-		_close_storage_menu()
-
-
-func _open_storage_menu() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	GameState.menu_open = true
-	get_tree().call_group("player_hud", "open_storage_menu")
-
-
-func _close_storage_menu() -> void:
-	_storage_menu_open = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	GameState.menu_open = false
-	get_tree().call_group("player_hud", "close_storage_menu")
-
-
-func _on_inventory_changed() -> void:
-	# If storage size changed, rebuild storage menu
-	if _storage_menu_open:
-		get_tree().call_group("player_hud", "refresh_storage_menu")
 
 
 ## The teammate you're looking at, if they're close enough to hand things to.

@@ -2006,11 +2006,11 @@ for k,z in enumerate([-62,-66,-70,-74]):
 
 # ============================================================ THE MAP (M): the real rooms, written for scripts/ui/map_menu.gd
 NAMES={"Junction":"Junction","PowerRoom":"Power room","Darkroom":"Darkroom","DormBunks":"Dorm","TunnelT":"Tunnel","Cell":"Cell","SupplyRoom":"Supplies",
- "ShowerRoom":"Showers","Armory":"Armory","PumpRoom":"Pumps","ElevatorRoom":"Elevator room","Shaft":"Elevator","GaugeRoom":"Gauges","BoilerRoom":"Boilers","Booth":"Booth",
+ "ShowerRoom":"Showers","Armory":"Armory","PumpRoom":"Pumps","ElevatorRoom":"Elevator room","Shaft":"Elevator","GaugeRoom":"Gauges","BoilerRoom":"Boilers","Booth":"Booth","Hideout":"Ethan's hideout",
  "Vault":"Vault","ComputerRoom":"Computers","SpecimenLab":"Lab","Morgue":"Morgue","ColdRoom":"Cold room","Archive":"Archive","RadioRoom":"Radio","AntennaRoom":"Antenna","WardBeds":"Ward Zero"}
 ROOMS=[]
 for n,c,s in CARVED:
-    if not(-10<c[1]<-4.5 or n=="Shaft") or n.startswith("SafeRoom") and not n.endswith("Carve") or max(s[0],s[2])>40 or n in("Hideout",): continue
+    if not(-10<c[1]<-4.5 or n=="Shaft") or n.startswith("SafeRoom") and not n.endswith("Carve") or max(s[0],s[2])>40: continue
     z1,z2=(-59.2,-52.8) if n=="Shaft" else (c[2]-s[2]/2,c[2]+s[2]/2)
     ROOMS.append((n,c[0]-s[0]/2,z1,c[0]+s[0]/2,z2,True,NAMES.get(n,"")))
 for n,x1,z1,x2,z2,t in [("Yard",-15,0,15,22,"Yard"),("Road",-3.2,22,3.2,42,"Road"),("Office",-10,-16,-1,0,"Office"),("Hall",-1,-16,2,0,"Hall"),("Break",2,-6.15,10,0,"Break room"),
