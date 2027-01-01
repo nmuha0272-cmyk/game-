@@ -1,12 +1,17 @@
 class_name NurseCall
 extends PuzzleInput
 ## The nurses' call board in the old hospital. Press it once and the bells start: one room
-## rings, the board shows its number, and somebody has to go there and pull the cord next to the bed.
-## Then another room rings. Pull the wrong cord, or let it ring for too long, and something
-## else hears it. After the last call every bell rings at once, and the board is solved.
+## rings, the board shows WHO is calling, and somebody has to go there and pull the cord next to the bed.
+## Who sleeps where is for the players to find out: cards by the beds, the rules on the desk, their ears.
+## Then another room rings. Every cord you pull wakes one of the patients (ward_fight.gd); the wrong
+## cord, or a bell that rings too long, wakes another one. After the last call every bell rings at once,
+## and when the last of them is down, the board is solved.
 
 const CALLS := 5
-const PATIENCE := 24.0  ## seconds a bell may ring before the monsters hear it
+const PATIENCE := 40.0  ## seconds a bell may ring before it wakes somebody
+const NAMES: Array[String] = ["AVERY", "BLOOM", "CRANE", "DOYLE"]  ## who sleeps in room 1 to 4
+## The lamps on the board, from left to right (not in the order of the rooms).
+const LAMPS: Array[int] = [3, 1, 4, 2]
 const BELL := preload("res://assets/audio/call_bell.wav")
 ## What you find in each room when you get there (room 1 to 4).
 const FOUND: Array[String] = ["The bed is empty. The sheets are still warm.", "The cord is wet. Something was chewing on it.",
@@ -15,6 +20,7 @@ const AGAIN := "It rang again. You were only just in here."
 
 ## The cords, room 1 first.
 @export var cords: Array[Node] = []
+@export var fight: WardFight
 
 var ringing := 0  ## the room that calls (0 = none)
 var answered := 0
@@ -50,13 +56,13 @@ func _ready() -> void:
 		bulb.material_override = glow
 		bulb.position = Vector3(x, 0.02, 0.05)
 		add_child(bulb)
-		_say(str(i + 1), Vector3(x, -0.13, 0.045), 64)
+		_say(NAMES[LAMPS[i] - 1], Vector3(x, -0.13, 0.045), 36)
 	kit.finish(self)
 	for cord in cords:
 		var bell := AudioStreamPlayer3D.new()
 		bell.stream = BELL
-		bell.unit_size = 9.0
-		bell.max_distance = 60.0
+		bell.unit_size = 4.0
+		bell.max_distance = 34.0
 		cord.add_child(bell)
 		_bells.append(bell)
 	if not multiplayer.is_server():
@@ -98,12 +104,15 @@ func server_pulled(room: int) -> void:
 	if is_active or _ending or ringing == 0:
 		return
 	if room != ringing:
-		_show.rpc(ringing, answered, "Wrong room. The bell gets louder.")
-		get_tree().call_group("monsters", "hear_noise", (cords[room - 1] as Node3D).global_position, 45.0)
+		_show.rpc(ringing, answered, "The bell doesn't stop. Another bed creaks.")
+		if fight.alive() < 2:
+			fight.add(1)
 		return
 	var found := AGAIN if _order.slice(0, answered).has(room) else FOUND[room - 1]
 	_wait = 4.0
 	_show.rpc(0, answered + 1, found)
+	if answered < CALLS:
+		fight.add(1)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -120,7 +129,7 @@ func _show(room: int, count: int, words: String) -> void:
 func _all_ring() -> void:
 	_ending = true
 	ringing = 0
-	get_tree().call_group("player_hud", "show_message", "Every bell in the ward rings at once.")
+	get_tree().call_group("player_hud", "show_message", "Every bell rings at once.")
 
 
 func _on_active_changed(active: bool) -> void:
@@ -136,7 +145,8 @@ func _process(delta: float) -> void:
 	_blink += delta
 	for i in 4:
 		var on := _ending or ringing == i + 1
-		_bulbs[i].emission_energy_multiplier = 5.0 if on and fmod(_blink, 0.5) < 0.32 else 0.0
+		var lit := _ending or ringing == LAMPS[i]
+		_bulbs[i].emission_energy_multiplier = 5.0 if lit and fmod(_blink, 0.5) < 0.32 else 0.0
 		if on and not _bells[i].playing:
 			_bells[i].pitch_scale = 0.96 + i * 0.03
 			_bells[i].play()
@@ -148,15 +158,19 @@ func _process(delta: float) -> void:
 		_late += delta
 		if _late > PATIENCE:
 			_late = 0.0
-			get_tree().call_group("monsters", "hear_noise", (cords[ringing - 1] as Node3D).global_position, 60.0)
+			if fight.alive() == 0:
+				fight.add(1)
 	elif _wait > 0.0:
 		_wait -= delta
 		if _wait > 0.0:
 			return
 		if _ending:
-			server_set_active(true)
+			_wait = 0.5
+			if fight.is_clear():
+				server_set_active(true)
 		elif answered >= CALLS:
 			_wait = 4.5
+			fight.add(2)
 			_all_ring.rpc()
 		else:
 			_show.rpc(_order[answered], answered, "")

@@ -1,10 +1,16 @@
 extends PuzzleInput
 ## The light box in the X-ray room. Hang up the films the team has found (any time, as many
 ## as you have). Each one shows a number somebody swallowed: the code of the surgeon's cabinet.
+## They DON'T hang in the right order: every film says how tall its patient is, and the note on the box
+## says he lines them up by height.
 
 @export var films: Array[Node] = []
 ## The keypad whose code is on the films.
 @export var source: Node
+
+## Film 1 to 4: whose it is, and which digit of the code is in it (0 = the shortest patient).
+const WHO: Array[String] = ["CRANE   188 cm", "AVERY   161 cm", "BLOOM   174 cm", "DOYLE   231 cm"]
+const DIGIT: Array[int] = [2, 0, 1, 3]
 
 var _hung := 0  # one bit for every film
 
@@ -38,7 +44,16 @@ func _ready() -> void:
 		number.outline_modulate = Color(0.0, 0.01, 0.02, 0.95)
 		number.position = Vector3(x + [0.0, 0.08, 0.03, 0.06][i], [0.12, -0.14, -0.10, 0.10][i], 0.026)
 		add_child(number)
-		_panels.append([picture, number, back])
+		var who := Label3D.new()
+		who.text = WHO[i]
+		who.font_size = 64
+		who.pixel_size = 0.00115
+		who.modulate = Color(0.95, 0.97, 0.9)
+		who.outline_size = 26
+		who.outline_modulate = Color(0.0, 0.01, 0.02, 1.0)
+		who.position = Vector3(x, -0.325, 0.03)
+		add_child(who)
+		_panels.append([picture, number, back, who])
 	_lamp.light_color = Color(0.72, 0.88, 1.0)
 	_lamp.omni_range = 4.5
 	_lamp.position = Vector3(0, 0, 0.7)
@@ -96,7 +111,8 @@ func _on_interact(_by: Player) -> void:
 	_hang.rpc(now)
 	if now == 15:
 		server_set_active(true)
-		GameState.server_announce("Four people. Each of them swallowed a number.")
+		get_tree().call_group("ward_fight", "films_hung")
+		GameState.server_announce("Four people. None of them chewed.")
 
 
 @rpc("authority", "call_local", "reliable")
@@ -119,6 +135,7 @@ func _refresh() -> void:
 		var up := _hung >> i & 1 == 1
 		(_panels[i][0] as Node3D).visible = up
 		(_panels[i][1] as Label3D).visible = up
-		(_panels[i][1] as Label3D).text = code.substr(i, 1)
+		(_panels[i][1] as Label3D).text = code.substr(DIGIT[i], 1)
+		(_panels[i][3] as Label3D).visible = up
 		(_panels[i][2] as StandardMaterial3D).emission_energy_multiplier = 1.5 if up else 0.25
 	_lamp.light_energy = 0.15 + 0.22 * _count(_hung)

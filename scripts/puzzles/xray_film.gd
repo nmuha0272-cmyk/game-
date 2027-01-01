@@ -39,7 +39,8 @@ func can_interact(_by: Player) -> bool:
 
 func _on_interact(_by: Player) -> void:
 	server_set_active(true)
-	GameState.server_announce("You have X-ray %d of 4. It wants a light behind it." % number)
+	get_tree().call_group("ward_fight", "film_taken")
+	GameState.server_announce("An X-ray. Something in there isn't bone.")
 
 
 func _on_active_changed(active: bool) -> void:

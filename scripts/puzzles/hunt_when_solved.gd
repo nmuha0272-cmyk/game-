@@ -20,6 +20,7 @@ func _solved(active: bool) -> void:
 	# (`_was_solved` is already true when a save or a checkpoint puts the puzzle back.)
 	if not active or not multiplayer.is_server() or puzzle._was_solved:
 		return
+	get_tree().call_group("ward_fight", "server_stop")
 	await get_tree().create_timer(delay).timeout
 	if not is_inside_tree() or not is_instance_valid(monster):
 		return

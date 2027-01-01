@@ -7,6 +7,6 @@ script = ExtResource("1_entry")
 id = "file_admissions_rules"
 title = "Rules for the Night Desk"
 type = 0
-text = "RULES FOR THE NIGHT DESK\n\n1. When a bell rings, the board shows the room. Go there. Pull the cord by the bed.\n2. Answer EVERY bell. Also from empty rooms. Most of all from empty rooms.\n3. Never pull the wrong cord. It makes the bell louder, and he likes the bells.\n4. If a room rings twice, do not look under the bed the second time.\n5. The surgery doors only open when every bell has been answered. This is to keep him on that side.\n\nSomebody wrote under it: he is not on that side anymore"
+text = "RULES FOR THE NIGHT DESK\n\n1. When a bell rings, the board shows who is calling. Go to them. Pull the cord by the bed.\n2. Answer EVERY bell. Also from empty beds. Most of all from empty beds.\n3. Never pull the wrong cord. It wakes the others.\n4. If somebody rings twice, do not look under the bed the second time.\n5. Bloom eats the name cards. Stop replacing them.\n6. Doyle is to stay STRAPPED to the bed. Since he started climbing, we strap him twice.\n7. The surgery doors stay shut until every bell has been answered and the ward is quiet again. Quiet means nobody is standing.\n\nSomebody wrote under it: take something heavy with you"
 owner_character = -1
 voice_line = ""

@@ -487,7 +487,16 @@ func _getting_restless() -> bool:
 	if restless_after <= 0.0 or _prowling or _calm < restless_after or _ignore_players_time > 0.0:
 		return false
 	var nearest := _nearest_standing_player()
-	return nearest != null and global_position.distance_to(nearest.global_position) > 20.0
+	return nearest != null and global_position.distance_to(nearest.global_position) > 20.0 \
+			and not _fight_at(nearest.global_position)
+
+
+## Are they busy fighting the others there (ward_fight.gd)? Then it stays away.
+func _fight_at(point: Vector3) -> bool:
+	for fight: WardFight in get_tree().get_nodes_in_group("ward_fight"):
+		if fight.covers(point):
+			return true
+	return false
 
 
 ## It doesn't know where you are. It picks a spot 12 to 18 meters from somebody, that it can
@@ -716,7 +725,7 @@ func _start_search(around: Vector3) -> void:
 
 ## Host only: something made a loud noise (a door, a flash, a heavy object).
 func hear_noise(noise_position: Vector3, radius: float) -> void:
-	if not multiplayer.is_server() or _ignore_players_time > 0.0:
+	if not multiplayer.is_server() or _ignore_players_time > 0.0 or _fight_at(noise_position):
 		return
 	var mode = GameState.voice_mode if GameState else "normal"
 	

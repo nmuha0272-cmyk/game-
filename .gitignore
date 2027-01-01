@@ -51,3 +51,6 @@ __pycache__/
 /unity/Deepwell/Assets/Resources/Textures/StainsPrivate*
 # Parts cut from the abandoned building model (tools/building_parts.py)
 /assets/models/building/
+
+# The enemy models (sent by the team, not ours to share)
+assets/models/enemies/

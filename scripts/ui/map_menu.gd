@@ -181,7 +181,8 @@ func _draw_page() -> void:
 	_draw_legend(Vector2(40, page.y - 40))
 
 
-## A diamond where the team has to go next.
+## What the team is trying to do. Where is for them to find out: only when they've been stuck for a long
+## time, a diamond marks it.
 func _draw_next(spot: Callable) -> void:
 	var goals := _level.get_node_or_null("Goals")
 	if goals == null:
@@ -191,6 +192,8 @@ func _draw_next(spot: Callable) -> void:
 	if goals == null or goals._now < 0:
 		return
 	_words(Vector2(330, 56), "NOW:  " + Goals.GOALS[goals._now][0], HudStyle.HEAD, 22, HudStyle.BONE)
+	if goals.stuck_for < Goals.LOST_AFTER:
+		return
 	var to: Array = NEXT[mini(goals._now, NEXT.size() - 1)]
 	if to[2] != _below:
 		return
@@ -199,12 +202,12 @@ func _draw_next(spot: Callable) -> void:
 	var door := _level.get_node_or_null("Puzzles/OldHospitalDoor")
 	var step: int = goals.hospital_step()
 	if Goals.GOALS[goals._now][2] == "gate:ConsolesEnabled" and door and door.is_open and step < Goals.HOSPITAL.size():
-		var at: Vector2 = Goals.HOSPITAL[step][2]
+		var at: Vector2 = Goals.HOSPITAL[step][1]
 		_diamond(spot.call(at.x, at.y), 8.0 + 2.0 * sin(_clock * 4.0))
 
 
 func _draw_legend(at: Vector2) -> void:
-	for line: Array in [["you", "You"], ["next", "Go here"], ["safe", "Safe room"], ["gun", "Weapon"]]:
+	for line: Array in [["you", "You"], ["safe", "Safe room"], ["gun", "Weapon"]]:
 		var c := at + Vector2(10, -6)
 		match line[0]:
 			"you": _page.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -9), c + Vector2(7, 7), c + Vector2(0, 3), c + Vector2(-7, 7)]), Color.WHITE)

@@ -139,11 +139,11 @@ func _admissions() -> void:
 func _hall() -> void:
 	# handrails, broken where the doors are
 	_kit.here = Transform3D.IDENTITY
-	for r: Array in [[84.07, -47.8, -33.4], [84.07, -31.6, -20.2], [86.93, -47.8, -44.9], [86.93, -43.1, -37.9], [86.93, -36.1, -30.4], [86.93, -28.6, -20.2]]:
+	for r: Array in [[84.07, -47.8, -33.6], [84.07, -31.4, -20.2], [86.93, -47.8, -45.1], [86.93, -42.9, -38.1], [86.93, -35.9, -30.6], [86.93, -28.4, -20.2]]:
 		_kit.box(Vector3(r[0], 0.92, (r[1] + r[2]) / 2.0), Vector3(0.045, 0.11, r[2] - r[1]), _wood)
 	# a number over every door
 	for d: Array in [[87.0, -44.0, -90.0, "1"], [87.0, -37.0, -90.0, "2"], [84.0, -32.5, 90.0, "3"], [87.0, -29.5, -90.0, "4"]]:
-		_frame(Vector3(d[0], 0, d[1]), 1.4, true)
+		_frame(Vector3(d[0], 0, d[1]), 1.8, true)
 		_sign(d[3], Vector3(d[0] + (0.08 if d[2] > 0.0 else -0.08), 2.56, d[1]), d[2], 0.0044, Color(0.75, 0.69, 0.5))
 	_sign("SURGERY", Vector3(85.5, 2.66, -20.06), 180.0, 0.0044, Color(0.62, 0.12, 0.08))
 	# frames and signs along the surgery hall

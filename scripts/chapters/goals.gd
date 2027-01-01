@@ -1,44 +1,46 @@
 class_name Goals
 extends Node
 ## Tells you what to do next, in a few words at the top left. It shows when the goal changes, when
-## you open your things (E) or the journal (J), and then gets out of the way. If the team is
-## stuck on the same goal for a while, a tip appears under it. Also shows a button the first time
+## you open your things (E) or the journal (J), and then gets out of the way. It never says HOW: that is
+## for the players to find out. If they get nowhere for minutes, a small nudge appears under it. Also shows a button the first time
 ## you need it ("[F] Flashlight" when you stand in the dark, and so on).
 ##
 ## Every computer works this out for itself from what the team has done, so nothing is sent over
 ## the network, and it's right after loading a save too.
 
-const TIP_AFTER := 150.0  # seconds on the same goal
+const TIP_AFTER := 300.0  # seconds on the same goal
+const LOST_AFTER := 480.0  # seconds without getting anywhere: now the map marks where to look
 const SHOWS_FOR := 9.0
 
 ## goal, tip, and how you know it's done: "gate:Name" (a puzzle in Puzzles), "gates:A,B" (all of
 ## them), or the name of a test below. A goal is also done when any later one is.
 const GOALS: Array = [
-	["Get through the gate", "One of you lifts it. Somebody else jams it open with the crowbar by the car.", "past_gate"],
-	["Get inside the hospital", "The front door is jammed. Pry it open with a crowbar.", "inside"],
-	["Turn the power on", "Look for the old terminal and the breaker near the front door.", "gate:EntrancePower"],
-	["Get into the director's office", "The door code shows on his screen, but only while a tape plays AND somebody holds the power switch in the hall.", "gate:OfficeGate"],
-	["Find the way down", "He hid something behind the filing cabinet. The lock needs a keycard.", "below"],
-	["Open the power room", "It's right by the stairs. The reader wants a keycard: search the side rooms.", "gate:PowerDoorGate"],
-	["Get the power back on", "Put fuel in the generator, then set the breakers like the picture on the wall.", "gate:PowerRestored"],
-	["Follow Ethan into the tunnels", "The way is flooded. The pump room can drain it.", "gate:DrainGate"],
+	["Get through the gate", "It takes more than one pair of hands. Or something to jam it with.", "past_gate"],
+	["Get inside the hospital", "That door has been stuck for years. Hands won't do.", "inside"],
+	["Turn the power on", "Something by the front door still hums.", "gate:EntrancePower"],
+	["Get into the director's office", "He was always watching his own tapes. The screen forgets everything when the power goes.", "gate:OfficeGate"],
+	["Find the way down", "There are scratches on the office floor.", "below"],
+	["Open the power room", "The people who worked here dropped everything and ran.", "gate:PowerDoorGate"],
+	["Get the power back on", "Somebody drew a picture so the night shift wouldn't get it wrong.", "gate:PowerRestored"],
+	["Follow Ethan into the tunnels", "Where there's water, there's a pump.", "gate:DrainGate"],
 	["Wake up the elevator", "", "gate:ConsolesEnabled"],
-	["Turn both keys at the same time", "One person at each console. Count out loud: 3, 2, 1.", "gate:DualKey"],
+	["Two keys", "They never trusted one person to do it alone.", "gate:DualKey"],
 	["Get in the elevator!", "", "never"],
 ]
-## What the elevator needs, as a list you can tick off.
-const ELEVATOR: Array = [["PowerGate", "Power (2 fuses and the generator)"], ["OverrideRead", "The director's order"], ["ElevatorKeySlot", "The elevator key"],
-	["DormBreakers", "The dorm breakers"], ["CommsGate", "An OK over the radio"],
-	["BrakeSlot", "The brake handle"]]
-## The way to the brake handle, step by step: [puzzle that ends the step, what to do, where (x and z)].
-const HOSPITAL: Array = [["CallGate", "old hospital, past Ward Zero: answer every bell", Vector2(89.4, -49.0)], ["XrayBox", "find the 4 X-rays and hang them on the light box", Vector2(83.6, -9.5)],
-	["CabinetGate", "the numbers open the surgeon's cabinet", Vector2(71.0, -6.5)], ["ShortcutGate", "bring it to the elevator: the way out is WEST", Vector2(53.0, -32.8)],
-	["BrakeSlot", "put it in by the elevator", Vector2(41.4, -60.0)]]
+## What the elevator needs, as a list you can tick off. (What, not how or where.)
+const ELEVATOR: Array = [["PowerGate", "Power"], ["OverrideRead", "The director's order"], ["ElevatorKeySlot", "The elevator key"],
+	["DormBreakers", "The dorm breakers"], ["CommsGate", "An OK from above"],
+	["BrakeSlot", "The brake handle. The surgeon had it last"]]
+## The way to the brake handle, step by step: [puzzle that ends the step, where (x and z)].
+## Only used to mark the map when the team has been stuck for a long time.
+const HOSPITAL: Array = [["CallGate", Vector2(89.4, -49.0)], ["XrayBox", Vector2(83.6, -9.5)],
+	["CabinetGate", Vector2(71.0, -6.5)], ["ShortcutGate", Vector2(53.0, -32.8)], ["BrakeSlot", Vector2(41.4, -60.0)]]
 
 static var _taught := {}  # buttons you've been shown since the game started
 
 var _now := -1
 var _time := 0.0
+var stuck_for := 0.0  ## seconds since the team last got anything done
 var _show := 0.0
 var _check := 0.0
 var _done_count := -1
@@ -139,6 +141,7 @@ func _process(delta: float) -> void:
 	if me and not busy:
 		_played += delta
 		_time += delta
+		stuck_for += delta
 		_show -= delta
 		_check -= delta
 		if _check <= 0.0:
@@ -175,11 +178,13 @@ func _look_again() -> void:
 		done += hospital_step()
 	if next != _now:
 		_now = next
+		stuck_for = 0.0
 		_done_count = done
 		_time = 0.0
 		_show = SHOWS_FOR
 		_write(false)
 	elif done != _done_count:
+		stuck_for = 0.0
 		_done_count = done
 		_show = SHOWS_FOR
 		_write(false)
@@ -196,8 +201,6 @@ func _write(with_tip: bool) -> void:
 		var lines: PackedStringArray = []
 		for need: Array in ELEVATOR:
 			var words: String = need[1]
-			if need[0] == "BrakeSlot" and not _solved("BrakeSlot"):
-				words += " (%s)" % HOSPITAL[hospital_step()][1]
 			lines.append(("[x]  " if _solved(need[0]) else "[  ]  ") + words)
 		_tip.text = "\n".join(lines)
 	_tip.visible = not _tip.text.is_empty()
