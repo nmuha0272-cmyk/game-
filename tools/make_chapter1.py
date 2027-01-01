@@ -1894,6 +1894,7 @@ for k,(x,z) in enumerate([(-5.2,-6.8),(-3.2,-12.4),(5.6,-10.6),(-13.6,-4.8),(7.4
 WAREHOUSE={"wood_bench":((1.34,0.51,0.37),0),"tool_box":((0.43,0.30,0.30),0),"paint_cans":((0.80,0.26,0.61),90)}   # size along the wall, and how the model is turned to get that
 def warehouse(name,kind,pos,yaw=0):
     size,turn=WAREHOUSE[kind]
+    if pos[1]==-9: size=(size[0],max(size[1],0.56),size[2])   # low things: tall enough that the monsters' map goes around them
     sc.node(name,"StaticBody3D",U,groups=["chapter1_nav"] if pos[1]==-9 else None,transform=xform(pos,yaw),script=ER(SC("res://scripts/environment/model_prop.gd")),model=S(f"res://assets/models/warehouse/{kind}.glb"),turn=f"{turn:.1f}",only_model="true")
     sc.node("CollisionShape3D","CollisionShape3D",f"{U}/{name}",transform=xform((0,size[1]/2,0)),shape=SR(sc.sub("BoxShape3D",size=v3(*size))))
 for k,(kind,x,y,z,yaw) in enumerate([

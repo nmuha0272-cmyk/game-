@@ -2700,40 +2700,40 @@ emission_energy_multiplier = 4.0
 size = Vector3(1.34, 0.51, 0.37)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_740"]
-size = Vector3(1.34, 0.51, 0.37)
+size = Vector3(1.34, 0.56, 0.37)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_741"]
-size = Vector3(1.34, 0.51, 0.37)
+size = Vector3(1.34, 0.56, 0.37)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_742"]
-size = Vector3(1.34, 0.51, 0.37)
+size = Vector3(1.34, 0.56, 0.37)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_743"]
-size = Vector3(1.34, 0.51, 0.37)
+size = Vector3(1.34, 0.56, 0.37)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_744"]
 size = Vector3(0.43, 0.3, 0.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_745"]
-size = Vector3(0.43, 0.3, 0.3)
+size = Vector3(0.43, 0.56, 0.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_746"]
-size = Vector3(0.43, 0.3, 0.3)
+size = Vector3(0.43, 0.56, 0.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_747"]
-size = Vector3(0.43, 0.3, 0.3)
+size = Vector3(0.43, 0.56, 0.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_748"]
-size = Vector3(0.8, 0.26, 0.61)
+size = Vector3(0.8, 0.56, 0.61)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_749"]
-size = Vector3(0.8, 0.26, 0.61)
+size = Vector3(0.8, 0.56, 0.61)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_750"]
-size = Vector3(0.8, 0.26, 0.61)
+size = Vector3(0.8, 0.56, 0.61)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_751"]
-size = Vector3(0.8, 0.26, 0.61)
+size = Vector3(0.8, 0.56, 0.61)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_763"]
 size = Vector3(0.76, 1.9, 1)
@@ -18105,7 +18105,7 @@ turn = 0.0
 only_model = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Underground/Warehouse2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.255, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("BoxShape3D_740")
 
 [node name="Warehouse3" type="StaticBody3D" parent="Underground" groups=["chapter1_nav"]]
@@ -18116,7 +18116,7 @@ turn = 0.0
 only_model = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Underground/Warehouse3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.255, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("BoxShape3D_741")
 
 [node name="Warehouse4" type="StaticBody3D" parent="Underground" groups=["chapter1_nav"]]
@@ -18127,7 +18127,7 @@ turn = 0.0
 only_model = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Underground/Warehouse4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.255, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("BoxShape3D_742")
 
 [node name="Warehouse5" type="StaticBody3D" parent="Underground" groups=["chapter1_nav"]]
@@ -18138,7 +18138,7 @@ turn = 0.0
 only_model = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Underground/Warehouse5"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.255, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("BoxShape3D_743")
 
 [node name="Warehouse6" type="StaticBody3D" parent="Underground"]
@@ -18160,7 +18160,7 @@ turn = 0.0
 only_model = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Underground/Warehouse7"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("BoxShape3D_745")
 
 [node name="Warehouse8" type="StaticBody3D" parent="Underground" groups=["chapter1_nav"]]
@@ -18171,7 +18171,7 @@ turn = 0.0
 only_model = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Underground/Warehouse8"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("BoxShape3D_746")
 
 [node name="Warehouse9" type="StaticBody3D" parent="Underground" groups=["chapter1_nav"]]
@@ -18182,7 +18182,7 @@ turn = 0.0
 only_model = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Underground/Warehouse9"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("BoxShape3D_747")
 
 [node name="Warehouse10" type="StaticBody3D" parent="Underground" groups=["chapter1_nav"]]
@@ -18193,7 +18193,7 @@ turn = 90.0
 only_model = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Underground/Warehouse10"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("BoxShape3D_748")
 
 [node name="Warehouse11" type="StaticBody3D" parent="Underground" groups=["chapter1_nav"]]
@@ -18204,7 +18204,7 @@ turn = 90.0
 only_model = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Underground/Warehouse11"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("BoxShape3D_749")
 
 [node name="Warehouse12" type="StaticBody3D" parent="Underground" groups=["chapter1_nav"]]
@@ -18215,7 +18215,7 @@ turn = 90.0
 only_model = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Underground/Warehouse12"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("BoxShape3D_750")
 
 [node name="Warehouse13" type="StaticBody3D" parent="Underground" groups=["chapter1_nav"]]
@@ -18226,7 +18226,7 @@ turn = 90.0
 only_model = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Underground/Warehouse13"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("BoxShape3D_751")
 
 [node name="LighterEthan" parent="Underground" instance=ExtResource("752_x")]
