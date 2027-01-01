@@ -831,7 +831,7 @@ inst("door","BoltedDoor","Puzzles",(8,-9,-45),0,puzzle_controlled="true")
 inst("lever","DoorBolt","Puzzles",(10.6,-7.7,-45.55),180,one_way="true",prompt_text=S("Slide the door bolt open"))
 gate("BoltGate","Puzzles",["../DoorBolt"],["../BoltedDoor"],msg="The bolted door swings open.")
 label("JunctionHint","Underground",(9,-7.3,-44.4),0,"BOLTED FROM THE OTHER SIDE",size=0.003,font=32,color=(0.85,0.7,0.5))
-item("fuse",(9.2,-8.8,-55)); item("medkit",(12.8,-8.8,-59.5))
+item("fuse",(9.2,-8.8,-55)); item("bandage",(12.8,-8.8,-59.5))
 BX("CrateA1",Underground:="Underground",12.5,13.5,-9,-8.4,-61.8,-60.8,WOOD)
 inst("lpersonal","VolunteerID","Lore",(13,-8.4,-61.3),0,entry=ER(LORE("personal_son_volunteer_id")))
 BX("CrateA2","Underground",4.6,5.6,-9,-8.4,-64.5,-63.5,WOOD)
@@ -1213,7 +1213,7 @@ sc.node("Mesh","MeshInstance3D","Puzzles/MedDoor",transform=xform((0,0.95,0)),me
 sc.node("Sound","AudioStreamPlayer3D","Puzzles/MedDoor",stream=ER(CREAK),pitch_scale="1.7",unit_size="4.0")
 gate("MedGate","Puzzles",["../MedKeypad"],["../MedDoor"],msg="The medicine cabinet unlocks: gas masks!")
 label("MedLabel",St,(-17.36,2.05,-10.9),90,"MEDICINE - LOCKED\n(code: the bed tags, 1-2-3)",size=0.0028,font=32,color=(0.75,0.2,0.15))
-item("gas_mask",(-17.65,1.05,-11.1)); item("gas_mask",(-17.65,1.05,-10.6)); item("medkit",(-17.65,0.1,-10.9))
+item("gas_mask",(-17.65,1.05,-11.1)); item("gas_mask",(-17.65,1.05,-10.6)); item("bandage",(-17.65,0.1,-10.9)); item("antiseptic",(-17.25,0.15,-10.9))
 inst("lfile","InfirmaryLog","Lore",(-14.5,0.9,-2.6),0,entry=ER(LORE("file_infirmary_log")))
 desk("InfDesk",-15.3,-13.7,-2.98,-2.18)
 light("InfLight","Lights",(-14,3.0,-7),color=(0.85,0.95,1),energy=0.6,rng=8,flicker=0.5,fixture="tube")
@@ -1244,7 +1244,7 @@ inst("door","ComputerDoor","Puzzles",(56,-9,-64.5),0,puzzle_controlled="true")
 label("ComputerSign",U,(55.3,-7.2,-65.03),180,"COMPUTER ROOM\nALL MACHINES OFF BY ORDER",size=0.0028,font=32,color=(0.85,0.8,0.6))
 sc.node("ComputerRoom","Node3D",U,transform=xform((57,-9,-57.4),180),script=ER(SC("res://scripts/environment/computer_room.gd")))
 inst("lfile","MainframeLog","Lore",(57.9,-8.95,-61.2),25,entry=ER(LORE("file_mainframe_log")))
-item("battery",(55.6,-8.85,-53.2)); item("medkit",(58.6,-8.85,-52.9))
+item("battery",(55.6,-8.85,-53.2)); item("antiseptic",(58.6,-8.85,-52.9))
 label("GasSign",U,(51.0,-6.85,-66.99),0,"TOXIC GAS - DO NOT ENTER WITHOUT A MASK\nMasks: station INFIRMARY. Fan lever: far end.",size=0.0028,font=32,color=(1,0.85,0.2))
 
 # ============================================================ MORE PUZZLES, SCARES, DETAIL AND STORY
@@ -1526,7 +1526,7 @@ for side,z in [("N",-35.95),("S",-40.65)]:
 inst("lfile","VaultManifest","Lore",(62.4,-8.4,-38.3),-80,entry=ER(LORE("file_vault_manifest")))
 BX("VaultTable",NPROP,61.6,62.8,-9,-8.4,-39.0,-37.6,METAL)
 inst("lpersonal","InformantBadge","Lore",(62.0,-8.4,-37.9),20,entry=ER(LORE("personal_journalist_badge")))
-item("medkit",(59.0,-8.8,-38.3)); item("ammo_9mm",(59.8,-8.8,-37.3)); item("ammo_12ga",(60.6,-8.8,-39.3)); item("battery",(62.2,-8.35,-38.8))
+item("bandage",(59.0,-8.8,-38.3)); item("antiseptic",(59.0,-8.8,-37.9)); item("ammo_9mm",(59.8,-8.8,-37.3)); item("ammo_12ga",(60.6,-8.8,-39.3)); item("battery",(62.2,-8.35,-38.8))
 # the Long Man can wander up here too once he's loose
 for k,p in enumerate([(44,-9,-54),(50,-9,-48.9),(53.1,-9,-44)]):
     sc.node(f"ObsPoint{k+1}","Marker3D","Monsters/PatrolPoints",transform=xform(p))
@@ -1627,7 +1627,7 @@ sc.node("CollisionShape3D","CollisionShape3D","Puzzles/PressureCage",transform=x
 sc.node("Mesh","MeshInstance3D","Puzzles/PressureCage",transform=xform((0,1.35,0)),mesh=SR(cgm),**{"surface_material_override/0":FENCE})
 sc.node("Sound","AudioStreamPlayer3D","Puzzles/PressureCage",stream=ER(CREAK),pitch_scale="0.7",unit_size="10.0")
 gate("BoilerVent","Puzzles",["../ValveBoiler","../ValveGauge"],["../PressureCage"],msg="Both valves scream... the boilers vent with a roar, and the pressure cage unlocks.")
-item("medkit",(45.2,-8.9,-98.8)); item("ammo_12ga",(46.0,-8.9,-99.2)); item("ammo_9mm",(46.8,-8.9,-98.8)); item("battery",(46.4,-8.9,-98.0))
+item("antiseptic",(45.2,-8.9,-98.8)); item("ammo_12ga",(46.0,-8.9,-99.2)); item("ammo_9mm",(46.8,-8.9,-98.8)); item("battery",(46.4,-8.9,-98.0))
 inst("locker","BoilerLocker",U,(47.25,-9,-89),-90)
 area("BoilerScare","Triggers",(43,-7.65,-90),(6,2.7,4),S_SCARE,steps_from=v3(44,-5.2,-95),steps_to=v3(42,-5.2,-88),steps="4",
      sound=ER(CLANK),message=S("Four knocks inside the boiler. Then four more."))
@@ -1682,7 +1682,7 @@ BX("ColdShelf",NPROP,54.0,60.0,-9,-7.2,-94.9,-94.4,METAL)
 for k in range(5):
     mi(f"ColdBox{k}",U,(54.6+k*1.2,-7.9,-94.65),mesh("BoxMesh",size=v3(0.5,0.3,0.35)),WHITE,shadow=False)
 inst("lpersonal","Bracelet","Lore",(57,-8.9,-91.5),20,entry=ER(LORE("personal_son_bracelet")))
-item("medkit",(55,-8.9,-92.5)); item("battery",(59,-8.9,-92.5)); item("ammo_38",(56.2,-7.1,-94.65)); item("ammo_308",(58.0,-7.1,-94.65))
+item("bandage",(55,-8.9,-92.5)); item("bandage",(55.3,-8.9,-92.2)); item("battery",(59,-8.9,-92.5)); item("ammo_38",(56.2,-7.1,-94.65)); item("ammo_308",(58.0,-7.1,-94.65))
 sc.node("ColdMist","FogVolume","Lights",transform=xform((57,-8.4,-92)),size=v3(6.5,1.2,5.5),material=SR(sc.sub("FogMaterial", density="0.4", albedo=col(0.8,0.9,1))))
 area("MorgueScare","Triggers",(55,-7.65,-82),(8,2.7,3),S_SCARE,steps_from=v3(60.5,-7.4,-86.5),steps_to=v3(60.5,-7.4,-81.5),steps="3",
      sound=ER(CLANK),message=S("Somewhere behind you, a drawer slides open by itself."))
@@ -1835,7 +1835,7 @@ def safe_room(name,SX,SZ,order,note,yaw=0,loot=("medkit","battery","ammo_9mm")):
     light(name+"Spill","Lights",at(0,1.9,0.75),color=(1,0.62,0.3),energy=0.35,rng=2.2,shadow=False,fixture=None)
     for iid,pos in zip(loot,[(-0.95,0.15,-2.25),(0.72,0.82,-1.5),(1.2,0.82,-1.75)]): item(iid,at(*pos))
 safe_room("SafeRoom",61.54,-67.35,6,"REST HERE\nHE CAN'T SMELL YOU\nOVER THE CANDLES\n- E")
-safe_room("SafeRoomJunction",12.3,-35.15,2,"SHUT THE DOOR.\nTHEN BREATHE.\n- E",yaw=180,loot=("bandage","battery"))
+safe_room("SafeRoomJunction",12.3,-35.15,2,"SHUT THE DOOR.\nTHEN BREATHE.\n- E",yaw=180,loot=("bandage","antiseptic"))
 safe_room("SafeRoomElevator",38.5,-77.35,5,"I SLEPT HERE 2 NIGHTS\nHE WALKS PAST AND\nNEVER STOPS\n- E",loot=("medkit","flare"))
 sc.node("KeyCheckpoint","Node","Puzzles",node_paths=["puzzle","checkpoint"],script=ER(SC("res://scripts/puzzles/checkpoint_when_solved.gd")),puzzle=NP("../ConsolesEnabled"),checkpoint=NP("../../Checkpoints/SafeRoomElevator"))
 # Weapons for the ones who look around (the armory has most of them). They show on the map (M) by themselves.
@@ -1929,7 +1929,7 @@ sc.node("SodaMachine","StaticBody3D","Puzzles",transform=xform((84.5,-8.05,-68.6
 sc.node("CollisionShape3D","CollisionShape3D","Puzzles/SodaMachine",shape=SR(sc.sub("BoxShape3D",size=v3(0.76,1.9,1.0))))
 sc.node("Sound","AudioStreamPlayer3D","Puzzles/SodaMachine",unit_size="6.0")
 inst("lfile","WardLog","Lore",(85.1,-7.9,-65.75),-80,entry=ER(LORE("file_ward_zero")))
-item("medkit",(86.9,-8.85,-62.9)); item("battery",(87.0,-8.85,-83.6)); item("ammo_12ga",(89.0,-8.85,-83.7)); item("flare",(91.2,-8.85,-76.5)); item("battery",(83.0,-8.85,-83.3))
+item("antiseptic",(86.9,-8.85,-62.9)); item("bandage",(86.9,-8.85,-63.3)); item("battery",(87.0,-8.85,-83.6)); item("ammo_12ga",(89.0,-8.85,-83.7)); item("flare",(91.2,-8.85,-76.5)); item("battery",(83.0,-8.85,-83.3))
 hand(1,(82.1,-7.55,-72.9),"+x",12); hand(3,(82.1,-7.75,-74.9),"+x",-70); hand(2,(84.9,-7.5,-76.6),"-x",-8); hand(4,(85.35,-7.6,-79.5),"+x",20)
 label("WardScratch",U,(82.13,-7.2,-80.6),90,"IT IS NOT A CHAIR FOR SITTING",size=0.0034,font=40,color=(0.42,0.07,0.05),outline="0")
 # walls that every long room gets: rust running down from the pipes, damp, cracks

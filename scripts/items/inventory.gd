@@ -212,6 +212,43 @@ func server_move(from_quick: bool, from: int, to_quick: bool, to: int) -> void:
 	there[to] = thing
 	_send_to_everyone()
 
+## Do you have everything for this recipe (number in Items.RECIPES)?
+func can_make(recipe: int) -> bool:
+	if recipe < 0 or recipe >= Items.RECIPES.size():
+		return false
+	var left: Array = (quick_slots + storage_slots).map(func(item: Dictionary) -> String: return str(item.get("id", "")))
+	for need: String in Items.RECIPES[recipe].needs:
+		if not need in left:
+			return false
+		left.erase(need)
+	return true
+
+## Host only: use up the parts and make the thing (there's always room: the parts are gone).
+func server_make(recipe: int) -> void:
+	if not multiplayer.is_server() or player.is_downed or not can_make(recipe):
+		return
+	for need: String in Items.RECIPES[recipe].needs:
+		var at := find_item(need)
+		if at[0]:
+			quick_slots[at[1]] = {}
+		else:
+			storage_slots[at[1]] = {}
+	var made := Items.create(Items.RECIPES[recipe].makes)
+	server_add(made)
+	server_tell("You made a %s." % Items.display_name(made))
+
+## Owner makes something.
+func request_make(recipe: int) -> void:
+	if multiplayer.is_server():
+		server_make(recipe)
+	else:
+		_request_make.rpc_id(1, recipe)
+
+@rpc("any_peer", "reliable")
+func _request_make(recipe: int) -> void:
+	if multiplayer.is_server() and multiplayer.get_remote_sender_id() == player.get_multiplayer_authority():
+		server_make(recipe)
+
 ## Used by toxic gas to drain a gas mask's filter (checks both arrays).
 func server_drain_filter(is_quick: bool, slot: int, seconds: float) -> void:
 	var item := get_quick(slot) if is_quick else get_storage(slot)

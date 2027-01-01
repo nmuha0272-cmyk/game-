@@ -78,6 +78,8 @@ enum HidingCounter { NONE, DRAG, OVERLOAD }
 @export var give_up_on_door_time := 6.0
 ## Seconds after catching someone during which it ignores everyone.
 @export var catch_cooldown := 6.0
+## How long it stands still after wounding someone (the next hit kills, so they need a head start).
+@export var seconds_after_hit := 4.0
 ## The Long Man hates light: flash stuns last this many times longer.
 @export var light_sensitivity := 1.5
 ## How long it stares at you after spotting you, before it charges.
@@ -368,9 +370,7 @@ func _think_chase(delta: float) -> void:
 	if thinks_ahead and _unseen_time > 0.3 and global_position.distance_to(_last_known_position) < 6.0:
 		nav.target_position = _on_map(_last_known_position + _last_heading * 0.9)
 	if global_position.distance_to(target.global_position) <= catch_distance:
-		target.downed.server_set_downed(true)
-		_jump_scare.rpc_id(target.name.to_int())
-		_wander_off()
+		_hit(target, false)
 
 
 ## Host only: walk to a locker and, once there, force the player inside out.
@@ -389,12 +389,26 @@ func _flush_hider(spot: HidingSpot) -> void:
 	var caught: Player = spot.server_drag_out()
 	_hide_spot = null
 	if caught and not caught.is_downed:
-		caught.downed.server_set_downed(true)
-		if hiding_counter == HidingCounter.OVERLOAD:
-			_overload_scare.rpc_id(caught.name.to_int())
-		else:
-			_jump_scare.rpc_id(caught.name.to_int())
-	_wander_off()
+		_hit(caught, hiding_counter == HidingCounter.OVERLOAD)
+	else:
+		_wander_off()
+
+
+## Host only: it got somebody. The first time it only tears at them, and for a moment it stands
+## over the blood: that's when you run. The second time they're dead.
+func _hit(player: Player, overload: bool) -> void:
+	match player.downed.server_hit():
+		"down":
+			if overload:
+				_overload_scare.rpc_id(player.name.to_int())
+			else:
+				_jump_scare.rpc_id(player.name.to_int())
+			_wander_off()
+		"hurt":
+			_claw.rpc(player.name.to_int())
+			take_stun(seconds_after_hit)
+			_last_known_position = player.global_position
+			_ignore_players_time = seconds_after_hit
 
 
 ## Host only: is there somebody hiding in a locker near this point? How far
@@ -1013,6 +1027,17 @@ func get_aim_point() -> Vector3:
 @rpc("authority", "call_local", "reliable")
 func _jump_scare() -> void:
 	$Visuals.play_jump_scare()
+
+
+## Everyone hears it; the one who got hit sees the claws.
+@rpc("authority", "call_local", "reliable")
+func _claw(id: int) -> void:
+	if has_node("Screech"):
+		$Screech.play()
+	var player := Player.find(get_tree(), id)
+	if player and player.is_multiplayer_authority():
+		player.velocity += (player.global_position - global_position).normalized() * 7.0
+		$Visuals.play_claws()
 
 
 ## Sent by the host to a player it just flushed out of a hiding spot. The Wired

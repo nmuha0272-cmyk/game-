@@ -1,8 +1,9 @@
 extends Interactable
-## Chew a leaf: your hands stop shaking and you get your breath back.
+## Chew a leaf: your wounds close, your hands stop shaking and you get your breath back.
 
 
 func _on_interact(by: Player) -> void:
+	by.downed.server_set_hurt(false)
 	_chew.rpc(by.name.to_int())
 
 
@@ -18,4 +19,4 @@ func _chew(id: int) -> void:
 			part.changed.emit(part.current, part.max_stamina)
 		elif "fear" in part:
 			part.fear = 0.0
-	get_tree().call_group("player_hud", "show_message", "It tastes awful. But your hands stop shaking.")
+	get_tree().call_group("player_hud", "show_message", "It tastes awful. But the pain fades and your hands stop shaking.")

@@ -38,6 +38,8 @@ func _process(delta: float) -> void:
 		wake()
 	if not ready or charge < player.flashlight.low_battery:
 		wake(1.0)
+	if player.downed.is_hurt:
+		wake(1.0)
 	_last_on = on
 	_last_ready = ready
 	_last_charge = charge
@@ -55,6 +57,17 @@ func _draw() -> void:
 	var charge := player.flashlight.charge
 	var low := charge < player.flashlight.low_battery
 	var blink := low and fmod(Time.get_ticks_msec() / 1000.0, 1.0) > 0.6
+	if player.downed.is_hurt:
+		# A heart line that jumps, like on a monitor.
+		var line := PackedVector2Array()
+		var now := Time.get_ticks_msec() / 1000.0 * 1.15
+		for i in 37:
+			var beat := fposmod(i / 36.0 * 1.6 - now, 1.0)
+			var jump := 11.0 * exp(-pow((beat - 0.5) * 26.0, 2.0)) - 6.0 * exp(-pow((beat - 0.57) * 26.0, 2.0))
+			line.append(Vector2(i * 2.0, -18.0 - jump))
+		draw_polyline(line, Color(0, 0, 0, 0.5), 4.0)
+		draw_polyline(line, HudStyle.RED, 1.8, true)
+		_words(Vector2(86, -12), "HURT", HudStyle.RED)
 	# The battery.
 	var at := Vector2(0, 8)
 	var color := HudStyle.RED if low else HudStyle.BONE

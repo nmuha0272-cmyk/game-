@@ -19,7 +19,14 @@ static func server_use(item: Dictionary, player: Player, target_id: int) -> bool
 					and target.global_position.distance_to(player.global_position) <= 1.6:
 				target.downed.server_set_downed(false)
 				return true
-			player.inventory.server_tell("Get right next to a downed teammate to use the Med Kit.")
+			if target and target.downed.is_hurt and target.global_position.distance_to(player.global_position) <= 3.0:
+				target.downed.server_set_hurt(false)
+				player.inventory.server_tell("You patched up %s." % GameState.get_player_name(target.name.to_int()))
+				return true
+			if player.downed.is_hurt:
+				player.downed.server_set_hurt(false)
+				return true
+			player.inventory.server_tell("Nobody is hurt. Save it: you'll need it.")
 		"flare":
 			ItemSpawner.find(player.get_tree()).server_throw_flare(player)
 			return true

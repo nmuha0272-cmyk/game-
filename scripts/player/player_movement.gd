@@ -4,6 +4,9 @@ extends CharacterBody3D
 ## Only the computer that owns this player runs the movement. Everyone else
 ## receives the position through the MultiplayerSynchronizer.
 
+## How fast you still are when you are hurt.
+const HURT_SPEED := 0.88
+
 @export var walk_speed := 8.0
 @export var sprint_speed := 12.0
 @export var crouch_speed := 4.0
@@ -144,6 +147,8 @@ func _physics_process(delta: float) -> void:
 	speed *= Characters.get_value(character, "speed_multiplier", 1.0) * speed_multiplier
 	speed *= inventory.speed_multiplier()
 	speed *= _dragging_speed_multiplier()
+	if downed.is_hurt and downed.safe_left <= 0.0:  # (right after the hit you run on pure fear)
+		speed *= HURT_SPEED
 
 	var weight := clampf(acceleration * delta, 0.0, 1.0)
 	velocity.x = lerpf(velocity.x, direction.x * speed, weight)

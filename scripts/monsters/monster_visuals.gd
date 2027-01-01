@@ -199,6 +199,26 @@ func _update_crawl(delta: float) -> void:
 	_crawl.position.y = absf(sin(_crawl_phase)) * 0.05 * clampf(_speed / 2.0, 0.0, 1.0)
 
 
+## Only on the wounded player's computer: claws across your view, a red flash, your head snaps back.
+func play_claws() -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var layer := _scare_layer()
+	_claw_marks(layer)
+	var flash := _red_flash(layer, 0.7)
+	var sound := _scare_sound(camera, 1.25)
+	var tween := create_tween()
+	tween.tween_property(flash, "color:a", 0.0, 0.8)
+	tween.parallel().tween_property(camera, "rotation:z", 0.0, 0.7).from(randf_range(0.16, 0.24) * (1.0 if randf() > 0.5 else -1.0)) \
+			.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	await get_tree().create_timer(1.0).timeout
+	layer.queue_free()
+	await get_tree().create_timer(1.5).timeout
+	if is_instance_valid(sound):
+		sound.queue_free()
+
+
 ## Only on the caught player's computer: its face lunges at your screen,
 ## a screech, a red flash, the screen shakes.
 func play_jump_scare() -> void:

@@ -7,6 +7,10 @@ extends Node
 ## you). A teammate holds E for 3 seconds to help you up (a Med Kit does it
 ## instantly). If the timer runs out you "bleed out": you can't be helped up,
 ## (Not used any more: going down now kills the whole team, see team_monitor.gd.)
+##
+## Getting hurt comes first: the first hit only wounds you (server_hit). You bleed, you're slower
+## and the next hit kills you, until someone uses a Med Kit on you (or you chew a healing leaf in
+## a safe room).
 
 signal changed
 
@@ -17,6 +21,12 @@ const BOND_BLEED_OUT_TIME := 15.0
 ## Seconds a teammate must hold E to help someone up.
 const HELP_UP_TIME := 3.0
 
+## After a hit nothing can hit you again for this long: time to run.
+const SAFE_AFTER_HIT := 5.0
+
+var is_hurt := false
+## Seconds left in which nothing can hurt you (only the host counts).
+var safe_left := 0.0
 var is_downed := false
 ## True after bleeding out (still lying there, but out of the game for now).
 var is_out := false
@@ -76,6 +86,7 @@ func _update_bleed_time() -> void:
 
 
 func _process(delta: float) -> void:
+	safe_left = maxf(safe_left - delta, 0.0)
 	if not is_downed or is_out or carried_by != 0:
 		return
 	_update_bleed_time()
@@ -83,6 +94,24 @@ func _process(delta: float) -> void:
 	if time_left <= 0.0 and multiplayer.is_server():
 		server_set_carried_by(0)
 		_set_out.rpc(true)
+
+
+## Host only: something got you. The first time you're hurt, the second time you die.
+## Returns "hurt", "down", or "" if nothing happened (you were only just hit).
+func server_hit() -> String:
+	if not multiplayer.is_server() or is_downed or safe_left > 0.0:
+		return ""
+	if is_hurt:
+		server_set_downed(true)
+		return "down"
+	server_set_hurt(true)
+	return "hurt"
+
+
+## Host only: hurt, or all better.
+func server_set_hurt(value: bool) -> void:
+	if multiplayer.is_server():
+		_set_hurt.rpc(value)
 
 
 ## Host only: knock this player down, or help them up.
@@ -148,10 +177,25 @@ func _server_help_up() -> void:
 
 # Only the host (network ID 1) is allowed to send these.
 @rpc("any_peer", "call_local", "reliable")
+func _set_hurt(value: bool) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or is_hurt == value:
+		return
+	is_hurt = value
+	safe_left = SAFE_AFTER_HIT if value else 0.0
+	changed.emit()
+	if player.is_multiplayer_authority():
+		if value:
+			player.stamina.current = player.stamina.max_stamina  # fear gives you one good run
+		get_tree().call_group("player_hud", "show_message",
+				"YOU'RE HURT. The next hit kills you. Use a Med Kit!" if value else "You patch yourself up. Good as new.")
+
+
+@rpc("any_peer", "call_local", "reliable")
 func _set_downed(value: bool) -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
 	is_downed = value
+	is_hurt = false
 	is_out = false
 	_update_bleed_time()
 	time_left = _current_bleed_time if value else 0.0

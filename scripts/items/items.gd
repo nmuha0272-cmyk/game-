@@ -102,7 +102,7 @@ const INFO := {
 	"medkit": {
 		"name": "Med Kit", "shape": "box", "size": Vector3(0.2, 0.15, 0.08),
 		"color": Color(0.85, 0.85, 0.82), "model": "res://assets/models/item_pack/medkit.glb",
-		"hint": "Click while looking at a downed teammate up close to revive them.",
+		"hint": "Click when you're hurt to patch yourself up, or look at a hurt friend to help them.",
 	},
 	"gas_mask": {
 		"name": "Gas Mask", "shape": "box", "size": Vector3(0.18, 0.2, 0.2),
@@ -254,13 +254,13 @@ const INFO := {
 	"bandage": {
 		"name": "Bandage", "shape": "box", "size": Vector3(0.08, 0.04, 0.02),
 		"color": Color(0.9, 0.9, 0.85),
-		"hint": "Crafting ingredient. Combine with Antiseptic to make a Med Kit.",
+		"hint": "Clean cloth on a roll. With Antiseptic you can make a Med Kit.",
 		"extra": {"max_stack": 10},
 	},
 	"antiseptic": {
 		"name": "Antiseptic", "shape": "cylinder", "size": Vector3(0.025, 0.08, 0),
 		"color": Color(0.6, 0.8, 0.9),
-		"hint": "Crafting ingredient. Combine with Bandage to make a Med Kit.",
+		"hint": "It burns like hell, so it works. With a Bandage you can make a Med Kit.",
 		"extra": {"max_stack": 10},
 	},
 	"gunpowder": {
@@ -411,6 +411,11 @@ static func is_heavy(item: Dictionary) -> bool:
 static func is_weapon(item: Dictionary) -> bool:
 	return not item.is_empty() and item.has("weapon")
 
+
+## What you can make in the bag (Tab): what it takes, and what you get.
+const RECIPES := [
+	{"makes": "medkit", "needs": ["bandage", "antiseptic"], "seconds": 3.0},
+]
 
 const USABLE := ["battery", "medkit", "flare", "pouch", "backpack", "walkie", "eli_phone"]
 

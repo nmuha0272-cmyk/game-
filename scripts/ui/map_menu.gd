@@ -176,8 +176,8 @@ func _draw_page() -> void:
 			_page.draw_colored_polygon(PackedVector2Array([c + ahead * 13, c - ahead * 8 + side * 8, c - ahead * 3, c - ahead * 8 - side * 8]), Color.WHITE)
 			_middle(c + Vector2(0, 26), "YOU", 13, Color.WHITE)
 		else:
-			_page.draw_circle(c, 6.0, Color(0.45, 0.72, 1.0) if not player.is_downed else HudStyle.RED)
-			_middle(c + Vector2(0, 24), Characters.display_name(player.character) + (" (DOWN)" if player.is_downed else ""), 13, Color(0.7, 0.85, 1.0))
+			_page.draw_circle(c, 6.0, HudStyle.RED if player.is_downed or player.downed.is_hurt else Color(0.45, 0.72, 1.0))
+			_middle(c + Vector2(0, 24), Characters.display_name(player.character) + (" (HURT)" if player.downed.is_hurt else ""), 13, Color(0.7, 0.85, 1.0))
 	_draw_legend(Vector2(40, page.y - 40))
 
 

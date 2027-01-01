@@ -33,6 +33,8 @@ var _prompt: KeyPrompt
 var _gauges: HudGauges
 var _hotbar_awake := 5.0
 var _subtitle_left := 0.0
+var _important_until := 0
+var _waiting_message := ""
 
 
 func _ready() -> void:
@@ -96,6 +98,8 @@ func _dress_up() -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _waiting_message.is_empty() and Time.get_ticks_msec() >= _important_until:
+		show_message(_waiting_message)
 	var target := interactor.current_target
 	var teammate: Player = player.get_node("InventoryControls").get_teammate_in_reach()
 	var held := player.inventory.get_active_quick()
@@ -269,6 +273,14 @@ func show_subtitle_near(where: Vector3, hearing_range: float, speaker: String, t
 
 
 func show_message(text: String) -> void:
+	# What can kill you stays up; anything else waits until it's gone.
+	if Time.get_ticks_msec() < _important_until and not text.begins_with("You patch"):
+		_waiting_message = text
+		return
+	_waiting_message = ""
+	if text.begins_with("YOU'RE HURT"):
+		_important_until = Time.get_ticks_msec() + 3000
+	message_label.add_theme_color_override("font_color", Color(1.0, 0.36, 0.26) if text.begins_with("YOU'RE HURT") else HudStyle.BONE)
 	if text.begins_with("1 NEW MESSAGE"):
 		SoundPack.play(self, SoundPack.pick(["phone_long"]), -2.0)
 	message_label.text = text

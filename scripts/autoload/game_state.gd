@@ -470,6 +470,7 @@ func server_save_game() -> bool:
 		save.set_value(section, "quick", inv.quick_slots.duplicate(true))
 		save.set_value(section, "storage", inv.storage_slots.duplicate(true))
 		save.set_value(section, "position", player.global_position)
+		save.set_value(section, "hurt", player.downed.is_hurt)
 	return save.save(SAVE_PATH) == OK
 
 
@@ -498,7 +499,8 @@ func server_load_game() -> bool:
 			continue
 		checkpoint_inventories[id] = {
 			"quick": save.get_value(section, "quick", [{}, {}, {}, {}]),
-			"storage": save.get_value(section, "storage", [{}, {}])}
+			"storage": save.get_value(section, "storage", [{}, {}]),
+			"hurt": save.get_value(section, "hurt", false)}
 		pending_positions[id] = save.get_value(section, "position", null)
 	from_save = true
 	_receive_journal.rpc(journal)

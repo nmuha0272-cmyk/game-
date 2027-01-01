@@ -244,6 +244,19 @@ static func make_small_thing(id: String) -> Node3D:
 			_add(thing, [_up(r, h, Vector3(0, -0.02, 0), STEEL if not big else Color(0.25, 0.27, 0.22)), _up(r * 1.5, h * 0.2, Vector3(0, h * 0.5, 0), BLACK),
 				_up(r * 1.3, 0.004, Vector3(0, h * 0.6 + 0.001, 0), Color(0.95, 0.92, 0.75)), _up(r * 1.08, h * 0.3, Vector3(0, -h * 0.25, 0), BLACK),
 				_part(Vector3(r * 0.6, h * 0.1, r * 0.5), Vector3(0, h * 0.2, r), Color(0.6, 0.15, 0.08))])
+		"bandage":
+			var gauze := Color(0.86, 0.83, 0.74)
+			# A roll: rings inside rings, and the loose end lying on the floor.
+			for i in 6:
+				var ring := _tube(0.026 - 0.004 * i, 0.06 + 0.0008 * i, Vector3.ZERO, gauze.darkened(0.22 if i % 2 == 1 else 0.0))
+				(ring.mesh as CylinderMesh).radial_segments = 32
+				ring.rotation_degrees = Vector3(0, 90, 90)
+				thing.add_child(ring)
+			_add(thing, [_part(Vector3(0.059, 0.0025, 0.045), Vector3(0, -0.0245, 0.024), gauze.darkened(0.06))])
+		"antiseptic":
+			var glass := Color(0.33, 0.15, 0.05)
+			_add(thing, [_up(0.021, 0.062, Vector3(0, -0.01, 0), glass), _up(0.011, 0.014, Vector3(0, 0.027, 0), glass), _up(0.0135, 0.014, Vector3(0, 0.04, 0), Color(0.85, 0.83, 0.78)),
+				_up(0.0216, 0.032, Vector3(0, -0.013, 0), Color(0.83, 0.79, 0.66)), _up(0.0219, 0.006, Vector3(0, -0.004, 0), Color(0.15, 0.35, 0.3))])
 		_:
 			thing.free()
 			return null

@@ -1,6 +1,6 @@
 extends Area3D
 ## A cloud of toxic gas. Players without a working gas mask collapse (are
-## downed) after a few seconds inside. A gas mask protects you while its
+## hurt, then downed) after a few seconds inside. A gas mask protects you while its
 ## filter lasts. The filter only drains while you're in the gas.
 ## Monsters don't care about the gas.
 
@@ -43,7 +43,7 @@ func _physics_process(delta: float) -> void:
 			_exposure[id] = _exposure.get(id, 0.0) + delta
 			if _exposure[id] >= seconds_until_downed:
 				_exposure[id] = 0.0
-				body.downed.server_set_downed(true)
+				body.downed.server_hit()
 	# Fresh air clears your lungs.
 	for id in _exposure.keys():
 		if not inside.has(id):

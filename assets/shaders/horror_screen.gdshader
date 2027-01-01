@@ -47,7 +47,9 @@ void fragment() {
 	col *= 1.0 - 0.015 * strength * sin(TIME * 23.0) * sin(TIME * 3.7);
 
 	// Hurt: red, darker edges.
+	float edge = hurt * smoothstep(0.22, 0.72, dist);
 	col = mix(col, col * vec3(1.0, 0.35, 0.3), hurt * smoothstep(0.1, 0.6, dist));
+	col = mix(col, vec3(0.2, 0.004, 0.0), edge * 0.6);
 
 	COLOR = vec4(col, 1.0);
 }

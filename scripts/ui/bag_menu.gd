@@ -32,6 +32,10 @@ var _use: Button
 var _hold: Button
 var _give: Button
 var _drop: Button
+var _making := -1  # which recipe you are busy with
+var _made := 0.0  # how far along, 0 to 1
+var _makes: Array = []  # for every recipe: {needs, made, button, bar, words}
+var _health: Label
 var _picked: Array = [true, 0]  # [is it one of the 4 in your hands?, number]
 var _inventory: Inventory
 var _studio: SubViewport  # takes the little pictures
@@ -92,6 +96,13 @@ func _ready() -> void:
 	_cloth.material.set_shader_parameter("strap_y", 237.0)
 	_cloth.material.set_shader_parameter("strap_to", 752.0)
 
+	_health = _label(_cloth, HudStyle.HEAD, 16, HudStyle.BONE)
+	_health.position = Vector2(470, 224)
+	_health.size.x = 268
+	_health.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	for i in Items.RECIPES.size():
+		_build_recipe(i, 508.0 + i * 82.0)
+
 	# Right: the thing itself, turning in the light, and its paper label.
 	_stage = _build_studio(Vector2i(700, 460))
 	for lamp in _stage.find_children("*", "DirectionalLight3D", false, false):
@@ -149,6 +160,113 @@ func _ready() -> void:
 	hide()
 
 
+## "Bandage + Antiseptic = Med Kit  [Make it]", under the pockets.
+func _build_recipe(number: int, y: float) -> void:
+	var recipe: Dictionary = Items.RECIPES[number]
+	var x := 44.0
+	var head := _label(_cloth, HudStyle.TITLE, 20, Color(TAPE, 0.92))
+	head.text = "MAKE"
+	head.position = Vector2(x, y + 22)
+	x += 62.0
+	var parts := {"needs": [], "number": number}
+	var all: Array = recipe.needs + [recipe.makes]
+	for i in all.size():
+		if i > 0:
+			var sign := _label(_cloth, HudStyle.TITLE, 26, Color(TAPE, 0.8))
+			sign.text = "=" if i == all.size() - 1 else "+"
+			sign.position = Vector2(x + 2, y + 15)
+			x += 24.0
+		var spot := Control.new()
+		spot.position = Vector2(x, y)
+		spot.size = Vector2(108, 76)
+		spot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_cloth.add_child(spot)
+		var back := ColorRect.new()
+		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		back.material = _shader("res://assets/shaders/bag_pocket.gdshader")
+		back.material.set_shader_parameter("size", spot.size)
+		back.size = spot.size
+		spot.add_child(back)
+		var picture := TextureRect.new()
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.position = Vector2(12, 9)
+		picture.size = Vector2(84, 42)
+		spot.add_child(picture)
+		var words := _label(spot, HudStyle.HEAD, 13, Color(TAPE, 0.9))
+		words.position = Vector2(4, 51)
+		words.size.x = 100
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var part := {"id": all[i], "picture": picture, "words": words, "back": back}
+		if i == all.size() - 1:
+			parts.made = part
+		else:
+			parts.needs.append(part)
+		x += 112.0
+	var button := _button(_cloth, func() -> void: _start_making(number))
+	button.position = Vector2(x + 14, y + 12)
+	button.custom_minimum_size = Vector2(150, 38)
+	parts.button = button
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.max_value = 1.0
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	HudStyle.bar(bar, HudStyle.AMBER)
+	bar.position = Vector2(x + 14, y + 55)
+	bar.size = Vector2(150, 5)
+	_cloth.add_child(bar)
+	parts.bar = bar
+	_makes.append(parts)
+
+
+func _start_making(number: int) -> void:
+	if _making >= 0 or not _inventory.can_make(number):
+		return
+	_making = number
+	_made = 0.0
+	_play("open")
+	_show_recipes()
+
+
+func _keep_making(delta: float) -> void:
+	if _making < 0:
+		return
+	if not _inventory.can_make(_making):  # (you dropped something)
+		_making = -1
+		_show_recipes()
+		return
+	var before := _made
+	_made += delta / float(Items.RECIPES[_making].seconds)
+	_makes[_making].bar.value = _made
+	if floorf(before * 3.0) != floorf(_made * 3.0) and _made < 1.0:
+		_play("move")
+	if _made >= 1.0:
+		var done := _making
+		_making = -1
+		_play("close")
+		_inventory.request_make(done)
+		_show_recipes()
+
+
+func _show_recipes() -> void:
+	var have: Array = (_inventory.quick_slots + _inventory.storage_slots).map(func(item: Dictionary) -> String: return str(item.get("id", "")))
+	for parts: Dictionary in _makes:
+		var ready := _inventory.can_make(parts.number)
+		for part: Dictionary in parts.needs + [parts.made]:
+			var got: bool = ready if part == parts.made else part.id in have
+			part.picture.texture = _pictures.get(part.id)
+			part.picture.modulate = Color.WHITE if got else Color(0.35, 0.35, 0.35, 0.55)
+			part.words.text = str(Items.INFO[part.id].name) + ("" if got or part == parts.made else " (find it)")
+			part.words.add_theme_color_override("font_color", Color(TAPE, 1.0 if got else 0.5))
+			part.back.material.set_shader_parameter("picked", 1.0 if ready and part == parts.made else 0.0)
+		parts.button.disabled = not ready or _making >= 0
+		parts.button.text = "Making it..." if _making == parts.number else "Make it"
+		parts.button.modulate.a = 1.0 if ready else 0.45
+		parts.bar.visible = _making == parts.number
+		parts.bar.value = _made if _making == parts.number else 0.0
+
+
 func _exit_tree() -> void:
 	_pictures.clear()
 
@@ -175,7 +293,7 @@ func _button(parent: Control, action: Callable) -> Button:
 	button.add_theme_font_size_override("font_size", 17)
 	button.add_theme_color_override("font_color", Color(0.9, 0.85, 0.72))
 	button.add_theme_color_override("font_hover_color", Color(1, 0.8, 0.42))
-	for state: Array in [["normal", 0.55, Color(0.5, 0.43, 0.3, 0.55)], ["hover", 0.8, Color(0.95, 0.66, 0.25)], ["pressed", 0.95, Color(0.95, 0.66, 0.25)]]:
+	for state: Array in [["normal", 0.55, Color(0.5, 0.43, 0.3, 0.55)], ["hover", 0.8, Color(0.95, 0.66, 0.25)], ["pressed", 0.95, Color(0.95, 0.66, 0.25)], ["disabled", 0.4, Color(0.5, 0.43, 0.3, 0.35)]]:
 		var look := StyleBoxFlat.new()
 		look.bg_color = Color(0.03, 0.026, 0.018, state[1])
 		look.border_color = state[2]
@@ -194,6 +312,7 @@ func _play(what: String) -> void:
 func close() -> void:
 	if visible:
 		_play("close")
+	_making = -1
 	super()
 
 
@@ -218,6 +337,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if visible:
 		_clock += delta
+		_keep_making(delta)
 		var torch: Vector2 = Vector2(0.42, 0.42).lerp(_cloth.get_local_mouse_position() / SIZE, 0.45)
 		_cloth.material.set_shader_parameter("torch", torch.clamp(Vector2.ZERO, Vector2.ONE) + Vector2(sin(_clock * 1.3), cos(_clock * 1.7)) * 0.006)
 		if _shown:  # (it swings from side to side, so you never see a card from its thin edge)
@@ -235,6 +355,7 @@ func _open_bag() -> void:
 	if _inventory != me.inventory:
 		_inventory = me.inventory
 		_inventory.changed.connect(_refresh)
+		me.downed.changed.connect(_refresh)
 	_picked = [true, _inventory.active_quick]
 	_title.text = str({Characters.Id.SON: "ELI'S BAG", Characters.Id.GUARD: "COLE'S BAG", Characters.Id.JOURNALIST: "NORA'S BAG", Characters.Id.ENGINEER: "WALTER'S BAG"}.get(me.character, "YOUR BAG"))
 	open()
@@ -345,6 +466,10 @@ func _refresh() -> void:
 	if _inventory.storage_count() < Inventory.MAX_STORAGE:
 		_bag_title.text += "      find pouches and backpacks to open more pockets"
 	_show_picked()
+	_show_recipes()
+	var hurt := _inventory.player.downed.is_hurt
+	_health.text = "YOU'RE HURT: USE A MED KIT" if hurt else "HEALTH: FINE"
+	_health.add_theme_color_override("font_color", Color(1.0, 0.36, 0.26) if hurt else Color(0.62, 0.78, 0.5))
 
 
 func _show_picked() -> void:
@@ -361,7 +486,7 @@ func _show_picked() -> void:
 	_left_bar.value = left
 	var friend := _looking_at()
 	_use.visible = not empty and Items.can_use(item)
-	_use.text = "Put it on" if item.has("pack_slots") else ("Load your gun" if Items.is_ammo(item) else "Use")
+	_use.text = "Patch yourself up" if str(item.get("id", "")) == "medkit" and friend == null else "Put it on" if item.has("pack_slots") else ("Load your gun" if Items.is_ammo(item) else "Use")
 	_hold.visible = not empty and not (_picked[0] and _picked[1] == _inventory.active_quick)
 	_hold.text = "Take in hand"
 	_give.visible = not empty and friend != null
@@ -471,7 +596,11 @@ func _locked_card() -> Control:
 func _draw_next_picture() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	for item: Dictionary in _inventory.quick_slots + _inventory.storage_slots:
+	var wanted: Array = _inventory.quick_slots + _inventory.storage_slots
+	for recipe: Dictionary in Items.RECIPES:
+		for id: String in recipe.needs + [recipe.makes]:
+			wanted.append({"id": id})
+	for item: Dictionary in wanted:
 		if not item.is_empty() and not _pictures.has(item.id):
 			_drawing = true
 			await _take_picture(str(item.id))

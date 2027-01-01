@@ -52,6 +52,8 @@ func _add_player(id: int) -> void:
 	else:
 		var saved: Dictionary = GameState.checkpoint_inventories[id].duplicate(true)
 		player.inventory.server_set_slots(saved.get("quick", [{}, {}, {}, {}]), saved.get("storage", [{}, {}]))
+		if saved.get("hurt", false):
+			player.downed.server_set_hurt(true)
 
 
 func _current_checkpoint() -> Checkpoint:

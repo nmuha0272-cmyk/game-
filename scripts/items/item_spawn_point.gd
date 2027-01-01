@@ -4,7 +4,7 @@ extends Marker3D
 ## Inspector. The host's ItemSpawner creates the real item here.
 
 @export_enum("battery", "fuse", "keycard_green", "keycard_yellow", "keycard_red",
-		"crowbar", "flare", "medkit", "gas_mask", "walkie", "reel_tape",
+		"crowbar", "flare", "medkit", "bandage", "antiseptic", "gas_mask", "walkie", "reel_tape",
 		"pouch", "backpack",
 		"car_battery", "fuel_can", "ammo_38", "ammo_9mm", "ammo_12ga",
 		"ammo_308", "ammo_dart", "ammo_flare_shell",
