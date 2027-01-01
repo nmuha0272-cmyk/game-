@@ -16167,7 +16167,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -0.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -1.5, -0.9)
 
 [node name="Spawn4" type="Marker3D" parent="Checkpoints/SafeRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, -1.5, -1.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -1.5, -1.4)
 
 [node name="Book" type="StaticBody3D" parent="Puzzles/SafeRoom" node_paths=PackedStringArray("checkpoint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0.8, -2.22)
@@ -16241,19 +16241,19 @@ script = ExtResource("32_x")
 item_id = "ammo_9mm"
 
 [node name="SafeRoomJunctionCarve" type="CSGBox3D" parent="Underground/Rock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.36, -7.63, -33.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.36, -7.63, -33.54)
 size = Vector3(3.22, 2.74, 3.28)
 material = ExtResource("60_x")
 operation = 2
 
 [node name="SafeRoomJunctionSlot" type="CSGBox3D" parent="Underground/Rock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, -7.86, -34.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, -7.86, -35.35)
 size = Vector3(1.1, 2.28, 0.5)
 material = ExtResource("60_x")
 operation = 2
 
 [node name="SafeRoomJunction" type="Node3D" parent="Puzzles" node_paths=PackedStringArray("door")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.3, -9, -34.65)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.3, -9, -35.15)
 script = ExtResource("707_x")
 door = NodePath("Hinge/Door")
 
@@ -16263,7 +16263,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.506, 0, 0)
 [node name="Door" parent="Puzzles/SafeRoomJunction/Hinge" instance=ExtResource("708_x")]
 
 [node name="SafeRoomJunction" type="Area3D" parent="Checkpoints"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.3, -7.5, -33.15)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.3, -7.5, -33.65)
 script = ExtResource("38_x")
 order = 2
 
@@ -16277,7 +16277,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -0.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -1.5, -0.9)
 
 [node name="Spawn4" type="Marker3D" parent="Checkpoints/SafeRoomJunction"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, -1.5, -1.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -1.5, -1.4)
 
 [node name="Book" type="StaticBody3D" parent="Puzzles/SafeRoomJunction" node_paths=PackedStringArray("checkpoint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0.8, -2.22)
@@ -16317,7 +16317,7 @@ stream = ExtResource("714_x")
 volume_db = -4.0
 
 [node name="SafeRoomJunctionChalk" type="Label3D" parent="Underground"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.25, -7.25, -35.04)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.25, -7.25, -35.54)
 pixel_size = 0.0032
 text = "SHUT THE DOOR.
 THEN BREATHE.
@@ -16328,19 +16328,19 @@ outline_size = 0
 shaded = true
 
 [node name="SafeRoomJunctionSpill" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, -7.1, -35.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, -7.1, -35.9)
 light_color = Color(1, 0.62, 0.3, 1)
 light_energy = 0.35
 shadow_enabled = false
 omni_range = 2.2
 
 [node name="bandage_2488" type="Marker3D" parent="ItemSpawnPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.25, -8.85, -32.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.25, -8.85, -32.9)
 script = ExtResource("32_x")
 item_id = "bandage"
 
 [node name="battery_2489" type="Marker3D" parent="ItemSpawnPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.58, -8.18, -33.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.58, -8.18, -33.65)
 script = ExtResource("32_x")
 item_id = "battery"
 
@@ -16381,7 +16381,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -0.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -1.5, -0.9)
 
 [node name="Spawn4" type="Marker3D" parent="Checkpoints/SafeRoomElevator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, -1.5, -1.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -1.5, -1.4)
 
 [node name="Book" type="StaticBody3D" parent="Puzzles/SafeRoomElevator" node_paths=PackedStringArray("checkpoint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0.8, -2.22)
@@ -16453,6 +16453,46 @@ item_id = "flare"
 script = ExtResource("722_x")
 puzzle = NodePath("../ConsolesEnabled")
 checkpoint = NodePath("../../Checkpoints/SafeRoomElevator")
+
+[node name="weapon_machete_2514" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 0.95, 12.4)
+script = ExtResource("32_x")
+item_id = "weapon_machete"
+
+[node name="weapon_improvised_axe_2515" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.7, -8.85, -46.6)
+script = ExtResource("32_x")
+item_id = "weapon_improvised_axe"
+
+[node name="weapon_flare_gun_2516" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.2, -8.05, -78.9)
+script = ExtResource("32_x")
+item_id = "weapon_flare_gun"
+
+[node name="ammo_flare_shell_2517" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.9, -8.85, -79.6)
+script = ExtResource("32_x")
+item_id = "ammo_flare_shell"
+
+[node name="weapon_rifle_2518" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.9, -8.9, -98.3)
+script = ExtResource("32_x")
+item_id = "weapon_rifle"
+
+[node name="weapon_tranq_2519" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, -8.9, -92.3)
+script = ExtResource("32_x")
+item_id = "weapon_tranq"
+
+[node name="ammo_dart_2520" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.6, -8.9, -92.5)
+script = ExtResource("32_x")
+item_id = "ammo_dart"
+
+[node name="weapon_smg_2521" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.3, -8.8, -37.9)
+script = ExtResource("32_x")
+item_id = "weapon_smg"
 
 [node name="EnemySpots" type="Node3D" parent="Monsters"]
 
@@ -16533,22 +16573,22 @@ solved_message = "Four stones click into place. Something heavy slides open behi
 transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 71.35, -8.95, -82.6)
 entry = ExtResource("723_x")
 
-[node name="gem_red_2531" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="gem_red_2539" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, -8.85, -96.2)
 script = ExtResource("32_x")
 item_id = "gem_red"
 
-[node name="gem_blue_2532" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="gem_blue_2540" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.4, -8.85, -93.9)
 script = ExtResource("32_x")
 item_id = "gem_blue"
 
-[node name="gem_yellow_2533" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="gem_yellow_2541" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, -8.85, -37.6)
 script = ExtResource("32_x")
 item_id = "gem_yellow"
 
-[node name="gem_green_2534" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="gem_green_2542" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.2, -8.85, -58.9)
 script = ExtResource("32_x")
 item_id = "gem_green"
@@ -16591,22 +16631,22 @@ mesh = SubResource("CylinderMesh_133")
 surface_material_override/0 = SubResource("StandardMaterial3D_74")
 cast_shadow = 0
 
-[node name="backpack_2541" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="backpack_2549" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.4, -8.8, -81)
 script = ExtResource("32_x")
 item_id = "backpack"
 
-[node name="medkit_2542" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="medkit_2550" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.2, -8.85, -81.1)
 script = ExtResource("32_x")
 item_id = "medkit"
 
-[node name="ammo_12ga_2543" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_12ga_2551" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.4, -8.85, -78)
 script = ExtResource("32_x")
 item_id = "ammo_12ga"
 
-[node name="ammo_9mm_2544" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_9mm_2552" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, -8.85, -77.9)
 script = ExtResource("32_x")
 item_id = "ammo_9mm"
@@ -17806,27 +17846,27 @@ unit_size = 6.0
 transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, 85.1, -7.9, -65.75)
 entry = ExtResource("746_x")
 
-[node name="medkit_2812" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="medkit_2820" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.9, -8.85, -62.9)
 script = ExtResource("32_x")
 item_id = "medkit"
 
-[node name="battery_2813" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="battery_2821" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87, -8.85, -83.6)
 script = ExtResource("32_x")
 item_id = "battery"
 
-[node name="ammo_12ga_2814" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_12ga_2822" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89, -8.85, -83.7)
 script = ExtResource("32_x")
 item_id = "ammo_12ga"
 
-[node name="flare_2815" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="flare_2823" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.2, -8.85, -76.5)
 script = ExtResource("32_x")
 item_id = "flare"
 
-[node name="battery_2816" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="battery_2824" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, -8.85, -83.3)
 script = ExtResource("32_x")
 item_id = "battery"

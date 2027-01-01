@@ -111,104 +111,135 @@ const MODELS := {
 }
 
 
-## The gun's look: its real model if it has one (MODELS), or a simple gray box.
+const STEEL := Color(0.16, 0.165, 0.18)
+const WORN := Color(0.36, 0.36, 0.37)
+const WOOD := Color(0.27, 0.15, 0.075)
+const BLACK := Color(0.055, 0.055, 0.06)
+const TAPE := Color(0.52, 0.53, 0.55)
+
+
+## The weapon's look: its real model if it has one (MODELS), or built from simple shapes.
+## The muzzle (or the blade) points to -Z, the top is up.
 static func make_mesh(id: String) -> Node3D:
 	if MODELS.has(id) and ResourceLoader.exists(MODELS[id][0]):
 		var length: float = MODELS[id][1]
-		return Items.fit_model(MODELS[id][0], Vector3(0.05, 0.14, length))
-	var holder := Node3D.new()
-	var metal := Color(0.12, 0.12, 0.13)
-	var grip := Color(0.2, 0.13, 0.08)
+		var model := Items.fit_model(MODELS[id][0], Vector3(0.05, 0.14, length))
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			part.material_override = _material(BLACK)  # (the file comes without its colors: bright white)
+		return model
+	if INFO.get(id, {}).get("type", "") == "melee":
+		return make_melee_mesh(id)
+	var gun := Node3D.new()
+	match id:
+		"revolver":
+			_add(gun, [_part(Vector3(0.026, 0.05, 0.11), Vector3(0, 0.0, 0.0), STEEL), _tube(0.011, 0.15, Vector3(0, 0.02, -0.125), STEEL),
+				_part(Vector3(0.012, 0.018, 0.14), Vector3(0, 0.0, -0.12), STEEL), _tube(0.024, 0.05, Vector3(0, 0.0, 0.0), WORN),
+				_part(Vector3(0.006, 0.012, 0.012), Vector3(0, 0.037, -0.19), BLACK), _part(Vector3(0.01, 0.03, 0.014), Vector3(0, 0.035, 0.06), WORN, 30)])
+			_handle(gun, Vector3(0, -0.06, 0.075), Vector3(0.03, 0.11, 0.045), WOOD)
+		"shotgun":
+			_add(gun, [_part(Vector3(0.038, 0.06, 0.2), Vector3(0, 0, 0.02), STEEL), _tube(0.013, 0.52, Vector3(0, 0.017, -0.34), STEEL),
+				_tube(0.012, 0.42, Vector3(0, -0.014, -0.29), BLACK), _tube(0.022, 0.15, Vector3(0, -0.014, -0.28), WOOD),
+				_part(Vector3(0.036, 0.055, 0.13), Vector3(0, -0.018, 0.165), WOOD, 12), _part(Vector3(0.036, 0.1, 0.2), Vector3(0, -0.05, 0.315), WOOD, 5),
+				_part(Vector3(0.038, 0.11, 0.014), Vector3(0, -0.058, 0.42), BLACK, 5)])
+			_guard(gun, Vector3(0, -0.045, 0.08))
+		"rifle":
+			_add(gun, [_part(Vector3(0.034, 0.045, 0.22), Vector3(0, 0, 0.02), STEEL), _tube(0.0095, 0.56, Vector3(0, 0.012, -0.37), STEEL),
+				_part(Vector3(0.038, 0.036, 0.44), Vector3(0, -0.022, -0.22), WOOD), _part(Vector3(0.036, 0.055, 0.14), Vector3(0, -0.025, 0.175), WOOD, 12),
+				_part(Vector3(0.036, 0.105, 0.22), Vector3(0, -0.058, 0.335), WOOD, 5), _tube(0.015, 0.2, Vector3(0, 0.062, 0.0), BLACK),
+				_tube(0.02, 0.05, Vector3(0, 0.062, -0.11), BLACK), _part(Vector3(0.012, 0.03, 0.014), Vector3(0, 0.038, -0.05), BLACK),
+				_part(Vector3(0.012, 0.03, 0.014), Vector3(0, 0.038, 0.06), BLACK), _part(Vector3(0.055, 0.01, 0.01), Vector3(0.04, 0.01, 0.09), WORN),
+				_part(Vector3(0.018, 0.018, 0.018), Vector3(0.07, 0.01, 0.09), BLACK)])
+			_guard(gun, Vector3(0, -0.04, 0.07))
+		"smg":
+			_add(gun, [_part(Vector3(0.042, 0.06, 0.26), Vector3(0, 0, 0), STEEL), _tube(0.017, 0.13, Vector3(0, 0.008, -0.19), BLACK),
+				_tube(0.008, 0.06, Vector3(0, 0.008, -0.28), WORN), _part(Vector3(0.026, 0.19, 0.036), Vector3(0, -0.12, -0.075), BLACK, 6),
+				_part(Vector3(0.008, 0.01, 0.2), Vector3(0.015, 0.012, 0.22), STEEL), _part(Vector3(0.008, 0.01, 0.2), Vector3(-0.015, 0.012, 0.22), STEEL),
+				_part(Vector3(0.042, 0.09, 0.012), Vector3(0, -0.02, 0.32), BLACK), _part(Vector3(0.01, 0.018, 0.02), Vector3(0, 0.038, -0.11), BLACK)])
+			_handle(gun, Vector3(0, -0.075, 0.07), Vector3(0.032, 0.11, 0.045), BLACK)
+			_guard(gun, Vector3(0, -0.042, 0.02))
+		"suppressed_9mm":
+			_add(gun, [_part(Vector3(0.028, 0.034, 0.19), Vector3(0, 0.014, 0), STEEL), _part(Vector3(0.026, 0.024, 0.16), Vector3(0, -0.012, 0.005), BLACK),
+				_tube(0.016, 0.16, Vector3(0, 0.016, -0.175), BLACK), _part(Vector3(0.006, 0.01, 0.01), Vector3(0, 0.036, 0.08), WORN)])
+			_handle(gun, Vector3(0, -0.07, 0.06), Vector3(0.03, 0.11, 0.045), BLACK)
+			_guard(gun, Vector3(0, -0.035, 0.015))
+		"tranq":
+			_add(gun, [_part(Vector3(0.032, 0.05, 0.2), Vector3(0, 0, 0.02), Color(0.2, 0.25, 0.2)), _tube(0.012, 0.3, Vector3(0, 0.012, -0.22), STEEL),
+				_tube(0.014, 0.16, Vector3(0, -0.022, -0.14), Color(0.55, 0.5, 0.2)), _tube(0.007, 0.03, Vector3(0, 0.012, -0.38), Color(0.75, 0.15, 0.1))])
+			_handle(gun, Vector3(0, -0.07, 0.085), Vector3(0.032, 0.11, 0.045), BLACK)
+			_guard(gun, Vector3(0, -0.035, 0.03))
+		_:  # the flare gun (and anything new)
+			_add(gun, [_part(Vector3(0.036, 0.055, 0.1), Vector3(0, 0, 0.02), Color(0.72, 0.2, 0.07)), _tube(0.021, 0.15, Vector3(0, 0.008, -0.1), Color(0.72, 0.2, 0.07)),
+				_tube(0.024, 0.014, Vector3(0, 0.008, -0.17), BLACK), _part(Vector3(0.01, 0.025, 0.014), Vector3(0, 0.035, 0.065), WORN, 30)])
+			_handle(gun, Vector3(0, -0.065, 0.055), Vector3(0.032, 0.1, 0.042), BLACK)
+			_guard(gun, Vector3(0, -0.035, 0.01))
+	return gun
 
-	holder.add_child(_part(Vector3(0.07, 0.12, 0.28), Vector3(0, 0, -0.02), metal))
 
-	var barrel := float({
-		"shotgun": 0.5, "rifle": 0.55, "smg": 0.24,
-		"suppressed_9mm": 0.32, "tranq": 0.24, "flare_gun": 0.2,
-	}.get(id, 0.22))
-	holder.add_child(_part(Vector3(0.03, 0.03, barrel),
-			Vector3(0, 0.03, -0.14 - barrel * 0.5), metal))
-
-	var handle := _part(Vector3(0.05, 0.16, 0.07), Vector3(0, -0.12, 0.09), grip)
-	handle.rotation_degrees.x = -18.0
-	holder.add_child(handle)
-
-	if id == "revolver":
-		var cylinder := MeshInstance3D.new()
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = 0.035
-		mesh.bottom_radius = 0.035
-		mesh.height = 0.06
-		cylinder.mesh = mesh
-		cylinder.rotation_degrees.z = 90.0
-		cylinder.position = Vector3(0, 0, 0.04)
-		cylinder.material_override = _material(metal)
-		holder.add_child(cylinder)
-	elif id == "shotgun":
-		holder.add_child(_part(Vector3(0.025, 0.025, 0.34),
-				Vector3(0, -0.02, -0.2), grip))
-
-	return holder
-
-
-## Gray-box melee weapon models.
 static func make_melee_mesh(id: String) -> Node3D:
 	var holder := Node3D.new()
-	var metal := Color(0.3, 0.25, 0.2)
-	var grip := Color(0.18, 0.12, 0.08)
-
 	match id:
-		"reinforced_pipe", "improvised_axe":
-			# Pipe shaft
-			holder.add_child(_part(Vector3(0.04, 0.04, 0.55), Vector3(0, 0, -0.15), metal))
-			# Grip tape
-			holder.add_child(_part(Vector3(0.05, 0.12, 0.06), Vector3(0, -0.1, 0.22), grip))
-			if id == "improvised_axe":
-				# Axe head (taped on)
-				var head := MeshInstance3D.new()
-				var mesh := BoxMesh.new()
-				mesh.size = Vector3(0.18, 0.06, 0.03)
-				head.mesh = mesh
-				head.position = Vector3(0, 0.15, -0.3)
-				head.material_override = _material(Color(0.4, 0.4, 0.42))
-				holder.add_child(head)
-				# Tape strips
-				for i in 3:
-					var tape := _part(Vector3(0.05, 0.01, 0.02), Vector3(0, 0.15 - i * 0.05, -0.15), Color(0.7, 0.6, 0.2))
-					holder.add_child(tape)
-
 		"machete":
-			# Blade
-			holder.add_child(_part(Vector3(0.03, 0.01, 0.45), Vector3(0, 0, -0.1), metal))
-			# Handle
-			holder.add_child(_part(Vector3(0.04, 0.1, 0.05), Vector3(0, -0.12, 0.2), grip))
-
+			_add(holder, [_part(Vector3(0.004, 0.05, 0.3), Vector3(0, 0, -0.17), WORN), _part(Vector3(0.0045, 0.062, 0.12), Vector3(0, -0.004, -0.36), WORN, -5),
+				_part(Vector3(0.002, 0.008, 0.4), Vector3(0, -0.028, -0.21), Color(0.62, 0.62, 0.62)), _part(Vector3(0.026, 0.036, 0.13), Vector3(0, 0, 0.045), WOOD),
+				_part(Vector3(0.03, 0.05, 0.012), Vector3(0, 0, -0.022), BLACK)])
+			for z: float in [0.01, 0.045, 0.08]:
+				holder.add_child(_part(Vector3(0.029, 0.008, 0.008), Vector3(0, 0, z), WORN))
 		"gear_axe":
-			# Heavy shaft
-			holder.add_child(_part(Vector3(0.06, 0.06, 0.6), Vector3(0, 0, -0.1), metal))
-			# Gear axe head
-			var head := MeshInstance3D.new()
-			var mesh := CylinderMesh.new()
-			mesh.top_radius = 0.12
-			mesh.bottom_radius = 0.12
-			mesh.height = 0.08
-			head.mesh = mesh
-			head.rotation_degrees.x = 90
-			head.position = Vector3(0, 0.18, -0.3)
-			head.material_override = _material(Color(0.35, 0.35, 0.38))
-			holder.add_child(head)
-			# Grip
-			holder.add_child(_part(Vector3(0.06, 0.14, 0.07), Vector3(0, -0.14, 0.25), grip))
-
+			_add(holder, [_tube(0.017, 0.68, Vector3(0, 0, -0.08), STEEL), _tube(0.021, 0.16, Vector3(0, 0, 0.17), BLACK)])
+			var gear := _tube(0.085, 0.028, Vector3(0, 0.05, -0.36), WORN)
+			gear.rotation_degrees = Vector3(0, 0, 90)
+			holder.add_child(gear)
+			for i in 10:
+				var a := TAU * i / 10.0
+				holder.add_child(_part(Vector3(0.026, 0.024, 0.03), Vector3(0, 0.05 + sin(a) * 0.092, -0.36 + cos(a) * 0.092), WORN, rad_to_deg(-a)))
+		_:  # a pipe, with or without an axe head taped on
+			_add(holder, [_tube(0.015, 0.62, Vector3(0, 0, -0.1), WORN), _tube(0.019, 0.13, Vector3(0, 0, 0.14), TAPE)])
+			if id == "improvised_axe":
+				_add(holder, [_part(Vector3(0.026, 0.05, 0.06), Vector3(0, 0.005, -0.36), Color(0.45, 0.12, 0.08)), _part(Vector3(0.018, 0.07, 0.085), Vector3(0, -0.055, -0.36), Color(0.45, 0.12, 0.08)),
+					_part(Vector3(0.008, 0.03, 0.125), Vector3(0, -0.102, -0.36), Color(0.6, 0.6, 0.6)), _tube(0.02, 0.03, Vector3(0, 0, -0.31), TAPE), _tube(0.02, 0.02, Vector3(0, 0, -0.405), TAPE)])
+			else:
+				_add(holder, [_tube(0.023, 0.05, Vector3(0, 0, -0.39), STEEL), _tube(0.019, 0.06, Vector3(0, 0, -0.3), TAPE)])
 	return holder
 
 
-static func _part(size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
+static func _add(to: Node3D, parts: Array) -> void:
+	for part: Node3D in parts:
+		to.add_child(part)
+
+
+static func _handle(to: Node3D, at: Vector3, size: Vector3, color: Color) -> void:
+	to.add_child(_part(size, at, color, -16))
+
+
+## The trigger and the loop around it.
+static func _guard(to: Node3D, at: Vector3) -> void:
+	_add(to, [_part(Vector3(0.008, 0.004, 0.055), at + Vector3(0, -0.018, 0), BLACK), _part(Vector3(0.008, 0.03, 0.004), at + Vector3(0, -0.004, -0.027), BLACK),
+		_part(Vector3(0.005, 0.02, 0.005), at + Vector3(0, -0.002, 0.005), WORN, 12)])
+
+
+## A round bar along Z.
+static func _tube(radius: float, length: float, pos: Vector3, color: Color) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = length
+	mesh.radial_segments = 14
+	mesh.rings = 1
+	instance.mesh = mesh
+	instance.rotation_degrees.x = 90.0
+	instance.position = pos
+	instance.material_override = _material(color)
+	return instance
+
+
+static func _part(size: Vector3, pos: Vector3, color: Color, tilt := 0.0) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	instance.mesh = mesh
 	instance.position = pos
+	instance.rotation_degrees.x = tilt
 	instance.material_override = _material(color)
 	return instance
 
@@ -216,5 +247,7 @@ static func _part(size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
 static func _material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 0.55
+	var metal := color == STEEL or color == WORN
+	material.metallic = 0.75 if metal else 0.0
+	material.roughness = 0.42 if metal else 0.62
 	return material

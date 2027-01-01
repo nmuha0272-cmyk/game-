@@ -51,6 +51,7 @@ const REMAP_ACTIONS := [
 	["ability", "Character ability"],
 	["drop_item", "Drop item"],
 	["journal", "Journal"],
+	["map", "Map"],
 	["ping", "Ping (mark a spot)"],
 	["weapon_toggle", "Draw / holster weapon"],
 	["reload", "Reload weapon"],

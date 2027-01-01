@@ -212,7 +212,7 @@ func _teach(me: Player, delta: float) -> void:
 		_say([["sprint", "Run (loud)"], ["crouch", "Sneak (quiet)"]])
 	elif _played > 30.0 and not _taught.has("things"):
 		_taught["things"] = true
-		_say([["open_storage", "Your things"], ["journal", "Notes and tapes"]])
+		_say([["open_storage", "Your things"], ["journal", "Notes and tapes"], ["map", "Map"]])
 
 
 func _say(buttons: Array) -> void:

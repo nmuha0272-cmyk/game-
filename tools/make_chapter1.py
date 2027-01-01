@@ -67,12 +67,14 @@ for g in ["Exterior","Station","Underground","Puzzles","Lore","Lights","Sound","
 # The rooms where people were treated and watched get hospital walls (scripts/environment/station_dress.gd).
 CLINIC={"DoorSlotD4","AirlockInnerSlot","TunnelLab","SpecimenLab","ArchiveSlot","MorgueHall","MorgueHallS","Morgue","ColdDoorSlot","ColdRoom","DormSlot","DormBunks",
         "DormLink","DormUtility","ShowerRoom","ObsDoorSlot","ObsHallA","ObsHallB","ObsHallC","BoothDoorSlot","Booth"}
+CARVED=[]  # every room and corridor, for the in-game map (see the end of this file)
 def B(name,parent,c,s,mt=CONC,collide=True,yaw=0,pitch=0,op=None):
     if name in CLINIC and mt==ROCK: mt=CLINIC_WALL
     props=dict(transform=xform(c,yaw,pitch),size=v3(*s),material=mt)
     if collide: props["use_collision"]="true"
     if op is not None: props["operation"]=str(op)
     sc.node(name,"CSGBox3D",parent,**props)
+    if op==2 and parent=="Underground/Rock": CARVED.append((name,c,s))
 def BX(name,parent,x1,x2,y1,y2,z1,z2,mt=CONC,collide=True):
     B(name,parent,((x1+x2)/2,(y1+y2)/2,(z1+z2)/2),(abs(x2-x1),abs(y2-y1),abs(z2-z1)),mt,collide)
 def inst(key,name,parent,pos,yaw=0,np=None,**props):
@@ -1820,7 +1822,7 @@ def safe_room(name,SX,SZ,order,note,yaw=0,loot=("medkit","battery","ammo_9mm")):
     sc.node("Hinge","Node3D",me,transform=xform((0.506,0,0),180))
     sc.node("Door",None,me+"/Hinge",instance=sc.ext("PackedScene","res://scenes/interactables/safe_room_door.tscn"))
     sc.node(name,"Area3D","Checkpoints",transform=xform(at(0,1.5,-1.5),yaw),script=ER(S_CP),order=str(order))
-    for k,(dx,dz) in enumerate([(0.1,0.6),(0,-0.2),(-0.1,-0.9),(0.9,-1.35)]):
+    for k,(dx,dz) in enumerate([(0.1,0.6),(0,-0.2),(-0.1,-0.9),(0.05,-1.4)]):
         sc.node(f"Spawn{k+1}","Marker3D",f"Checkpoints/{name}",transform=xform((dx,-1.5,dz)))
     def touch(n,script,pos,size,prompt,sound,np=None,**props):
         sc.node(n,"StaticBody3D",me,node_paths=np,transform=xform(pos),script=ER(SC(script)),prompt_text=S(prompt),**props)
@@ -1833,9 +1835,16 @@ def safe_room(name,SX,SZ,order,note,yaw=0,loot=("medkit","battery","ammo_9mm")):
     light(name+"Spill","Lights",at(0,1.9,0.75),color=(1,0.62,0.3),energy=0.35,rng=2.2,shadow=False,fixture=None)
     for iid,pos in zip(loot,[(-0.95,0.15,-2.25),(0.72,0.82,-1.5),(1.2,0.82,-1.75)]): item(iid,at(*pos))
 safe_room("SafeRoom",61.54,-67.35,6,"REST HERE\nHE CAN'T SMELL YOU\nOVER THE CANDLES\n- E")
-safe_room("SafeRoomJunction",12.3,-34.65,2,"SHUT THE DOOR.\nTHEN BREATHE.\n- E",yaw=180,loot=("bandage","battery"))
+safe_room("SafeRoomJunction",12.3,-35.15,2,"SHUT THE DOOR.\nTHEN BREATHE.\n- E",yaw=180,loot=("bandage","battery"))
 safe_room("SafeRoomElevator",38.5,-77.35,5,"I SLEPT HERE 2 NIGHTS\nHE WALKS PAST AND\nNEVER STOPS\n- E",loot=("medkit","flare"))
 sc.node("KeyCheckpoint","Node","Puzzles",node_paths=["puzzle","checkpoint"],script=ER(SC("res://scripts/puzzles/checkpoint_when_solved.gd")),puzzle=NP("../ConsolesEnabled"),checkpoint=NP("../../Checkpoints/SafeRoomElevator"))
+# Weapons for the ones who look around (the armory has most of them). They show on the map (M) by themselves.
+item("weapon_machete",(10.8,0.95,12.4))                                             # the shed
+item("weapon_improvised_axe",(27.7,-8.85,-46.6))                                     # Ethan's hideout
+item("weapon_flare_gun",(39.2,-8.05,-78.9)); item("ammo_flare_shell",(37.9,-8.85,-79.6))  # the safe room by the elevator
+item("weapon_rifle",(45.9,-8.9,-98.3))                                              # behind the boilers
+item("weapon_tranq",(57.0,-8.9,-92.3)); item("ammo_dart",(57.6,-8.9,-92.5))          # the cold room
+item("weapon_smg",(61.3,-8.8,-37.9))                                                # the vault
 # Good places for more enemies: open floor, a hiding spot or a safe room not too far away.
 sc.node("EnemySpots","Node3D","Monsters")
 for n,p_ in [("Archive",(72,-9,-88)),("Boiler",(39,-9,-90)),("Morgue",(54,-9,-85)),("Computers",(57,-9,-58)),("Lab",(75,-9,-62)),("Antenna",(76,-9,-40)),("WardZero",(83.5,-9,-75))]:
@@ -1995,5 +2004,21 @@ for k,x in enumerate([14.4,18.4,23.2,27.2]):
 for k,z in enumerate([-62,-66,-70,-74]):
     mi(f"BeamRoom{k}",U,(38,-5.15,z),mesh("BoxMesh",size=v3(16,0.28,0.24)),METAL,shadow=False)
 
+# ============================================================ THE MAP (M): the real rooms, written for scripts/ui/map_menu.gd
+NAMES={"Junction":"Junction","PowerRoom":"Power room","Darkroom":"Darkroom","DormBunks":"Dorm","TunnelT":"Tunnel","Cell":"Cell","SupplyRoom":"Supplies",
+ "ShowerRoom":"Showers","Armory":"Armory","PumpRoom":"Pumps","ElevatorRoom":"Elevator room","Shaft":"Elevator","GaugeRoom":"Gauges","BoilerRoom":"Boilers","Booth":"Booth",
+ "Vault":"Vault","ComputerRoom":"Computers","SpecimenLab":"Lab","Morgue":"Morgue","ColdRoom":"Cold room","Archive":"Archive","RadioRoom":"Radio","AntennaRoom":"Antenna","WardBeds":"Ward Zero"}
+ROOMS=[]
+for n,c,s in CARVED:
+    if not(-10<c[1]<-4.5 or n=="Shaft") or n.startswith("SafeRoom") and not n.endswith("Carve") or max(s[0],s[2])>40 or n in("Hideout",): continue
+    z1,z2=(-59.2,-52.8) if n=="Shaft" else (c[2]-s[2]/2,c[2]+s[2]/2)
+    ROOMS.append((n,c[0]-s[0]/2,z1,c[0]+s[0]/2,z2,True,NAMES.get(n,"")))
+for n,x1,z1,x2,z2,t in [("Yard",-15,0,15,22,"Yard"),("Road",-3.2,22,3.2,42,"Road"),("Office",-10,-16,-1,0,"Office"),("Hall",-1,-16,2,0,"Hall"),("Break",2,-6.15,10,0,"Break room"),
+ ("Director",2,-16,10,-6.15,"Director"),("Infirmary",-18,-12,-10,-2,"Infirmary"),("Stairs",7.85,-22.5,10.1,-16,"Stairs"),("Shed",8.5,10.5,11.5,13.5,"Shed")]:
+    ROOMS.append((n,x1,z1,x2,z2,False,t))
+with open("scripts/ui/map_data.gd","w") as f_:
+    f_.write("class_name MapData\n## Written by tools/make_chapter1.py: don't change it by hand.\n## name, x1, z1, x2, z2, is it underground?, what the map calls it\n\nconst ROOMS: Array = [\n")
+    for r in ROOMS: f_.write('\t["%s", %.2f, %.2f, %.2f, %.2f, %s, "%s"],\n'%(r[0],*r[1:5],"true" if r[5] else "false",r[6]))
+    f_.write("]\n")
 sc.write("scenes/chapters/chapter_1/chapter_1.tscn")
 print("chapter 1 written,", len(sc.nodes), "nodes")

@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/main_menu/main_menu.tscn" id="2_menu"]
 [ext_resource type="PackedScene" path="res://scenes/lobby/lobby.tscn" id="3_lobby"]
 [ext_resource type="Script" path="res://scripts/ui/journal_menu.gd" id="4_journal"]
+[ext_resource type="Script" path="res://scripts/ui/map_menu.gd" id="4_map"]
 [ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="5_settings"]
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="6_pause"]
 [ext_resource type="Script" path="res://scripts/ui/screen_fader.gd" id="7_fader"]
@@ -38,6 +39,9 @@ layer = 20
 
 [node name="Journal" type="Control" parent="Menus"]
 script = ExtResource("4_journal")
+
+[node name="Map" type="Control" parent="Menus"]
+script = ExtResource("4_map")
 
 [node name="Settings" type="Control" parent="Menus"]
 script = ExtResource("5_settings")

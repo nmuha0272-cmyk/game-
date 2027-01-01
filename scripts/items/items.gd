@@ -434,8 +434,9 @@ static func is_melee(item: Dictionary) -> bool:
 ## fit, or else a simple shape. layers: which render layers it's drawn on.
 static func make_mesh(id: String, layers := 1) -> Node3D:
 	var info: Dictionary = INFO[id]
-	if info.has("weapon"):
-		return Weapons.make_mesh(str(info.weapon))
+	var weapon := str(info.get("weapon", info.get("extra", {}).get("weapon", "")))
+	if not weapon.is_empty():
+		return Weapons.make_mesh(weapon)
 	if info.has("model") and ResourceLoader.exists(info.model):
 		var model := fit_model(info.model, get_bounds(id), info.get("model_turn", Vector3.ZERO), info.get("tint", Color.WHITE))
 		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
