@@ -665,11 +665,25 @@ plane("RoofPuddle",(hx+0.4,0.025,hz-0.2),2.6,2.0,PUDDLE,yaw=20)
 plane("DrippingPuddle",(-1.5,0.024,-12.5),1.1,0.8,PUDDLE,yaw=-15)
 for k in range(5):
     tuft(f"HoleWeed{k}",hx+random.uniform(-1.5,1.5),0.02,hz+random.uniform(-1.3,1.3),random.uniform(0.25,0.5))
-# A small tree has grown up under the hole.
-mi("SaplingTrunk",DEC,(hx+1.2,0.6,hz-0.9),mesh("CylinderMesh",top_radius="0.025",bottom_radius="0.045",height="1.2",radial_segments="6",rings="1"),BARK,roll=6)
-for k in range(5):
-    mi(f"SaplingLeaves{k}",DEC,(hx+1.2+random.uniform(-0.3,0.3),1.1+k*0.15,hz-0.9+random.uniform(-0.3,0.3)),
-       mesh("SphereMesh",radius="0.3",height="0.4",radial_segments="8",rings="4"),IVY2,shadow=False)
+# A small tree grew up under the hole, and died there: bare crooked branches and a few brown leaves.
+for k in range(10): random.random()  # (keeps every other random thing in the level where it was)
+_tree=random.Random(21); _twigs=[0]
+def branch(at,way,length,thick,deep):
+    """One crooked piece of wood from `at` along `way`, and the smaller ones growing out of it."""
+    n=math.sqrt(sum(v*v for v in way)); way=[v/n for v in way]
+    for part in range(2):  # two pieces with a kink, so nothing is straight
+        half=length/2; to=[a+w*half for a,w in zip(at,way)]; r2=thick*(0.82 if part==0 else 0.66)
+        mi(f"DeadTree{_twigs[0]}",DEC,[(a+b)/2 for a,b in zip(at,to)],mesh("CylinderMesh",top_radius=f"{r2:.4f}",bottom_radius=f"{thick:.4f}",height=f"{half*1.06:.3f}",radial_segments="6",rings="1"),
+           BARK,yaw=math.degrees(math.atan2(way[0],way[2])),pitch=math.degrees(math.acos(max(-1,min(1,way[1])))),shadow=deep>1)
+        _twigs[0]+=1; at,thick=to,r2; way=[w+_tree.uniform(-0.2,0.2) for w in way]; n=math.sqrt(sum(v*v for v in way)); way=[v/n for v in way]
+    if deep==0:
+        if _tree.random()<0.45: batch("leaf" if _tree.random()<0.5 else "leaf2",(at[0],at[1]-0.03,at[2]),(0.028,0.05),yaw=_tree.uniform(0,360),pitch=_tree.uniform(-40,40),roll=_tree.uniform(-40,40))
+        return
+    turn=_tree.uniform(0,6.28)
+    for k in range(3 if deep>1 else 2):
+        a=turn+k*2.1+_tree.uniform(-0.4,0.4); out=_tree.uniform(0.55,0.95)
+        branch(at,[way[0]+math.cos(a)*out,way[1]*0.75+_tree.uniform(-0.1,0.25),way[2]+math.sin(a)*out],length*_tree.uniform(0.55,0.75),thick*0.8,deep-1)
+branch([hx+1.2,0.0,hz-0.9],[0.1,1,0.06],0.85,0.045,3)
 # Moonlight falling through the hole.
 sc.node("HoleMoonlight","SpotLight3D",DEC,transform=xform((hx,H+2.5,hz),0,-90),light_color=col(0.55,0.65,0.9),light_energy="2.2",
         spot_range="7.0",spot_angle="28.0",shadow_enabled="true")
