@@ -26,6 +26,7 @@ const CHECK_NOISE := 18.0   # how far away monsters hear a miss
 var check_needle := -1.0
 var check_from := 0.0
 var _check_wait := 0.0
+var _rest := 0.0  # a moment after a long job: Space still doesn't jump
 
 ## 0 to 1 while holding E on something; -1 when not holding.
 var hold_progress := -1.0
@@ -54,6 +55,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	_rest = 0.5 if hold_progress >= 0.0 else _rest - _delta
 	var found: Node = null
 	var hit := get_collider()
 	if hit and hit.has_method("can_interact") and hit.can_interact(player):
@@ -101,6 +103,11 @@ func _update_hold(delta: float) -> void:
 		var target := _hold_target
 		_cancel_hold()
 		target.interact(player)
+
+
+## Busy with a long job (or only just done): Space belongs to the timing bar.
+func is_busy() -> bool:
+	return hold_progress >= 0.0 or _rest > 0.0
 
 
 ## Long jobs: every few seconds a timing check.

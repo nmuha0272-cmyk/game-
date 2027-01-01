@@ -866,7 +866,7 @@ pipe("PipeT3",(10.78,-6.6,-74.5),(10.78,-6.6,-46),0.05,BLACK)
 pipe("PipeE1",(14.5,-6.75,-67.25),(28,-6.75,-67.25)); pipe("PipeE2",(14.5,-7.05,-67.2),(28,-7.05,-67.2),0.05,BLACK)
 pipe("PipeJ1",(4.25,-6.7,-44.3),(13.8,-6.7,-44.3))
 pipe("PipeRoom1",(30.3,-5.6,-76.6),(45.7,-5.6,-76.6),0.14); pipe("PipeRoom2",(30.3,-5.3,-59.4),(45.7,-5.3,-59.4),0.1)
-for k,(x,z) in enumerate([(13.1,-43.6),(13.3,-36.6),(12.6,-36.3),(39.7,-76.4),(40.4,-76.5),(30.7,-64.5)]):
+for k,(x,z) in enumerate([(13.1,-43.6),(13.4,-37.6),(13.3,-38.3),(39.7,-76.4),(40.4,-76.5),(30.7,-64.5)]):
     barrel(f"Barrel{k}",NPROP,x,-9,z)
 for k,(x,z,sz,yaw) in enumerate([(4.8,-36.3,0.9,10),(31.0,-72.0,1.0,0),(31.1,-73.3,0.7,25),(36,-76.3,0.8,0)]):
     crate(f"Crate{k}",NPROP,x,-9,z,sz,yaw)
@@ -1807,28 +1807,39 @@ light("HideoutLantern","Lights",(26.6,-8.6,-45.5),color=(1,0.62,0.28),energy=0.7
 mi("HideoutLanternBody",U,(26.6,-8.85,-45.4),mesh("CylinderMesh",top_radius="0.06",bottom_radius="0.08",height="0.26",radial_segments="8",rings="1"),flat((1,0.6,0.25),glow=(1,0.55,0.2),glow_e=2.5),shadow=False)
 item("medkit",(26.8,-8.85,-46.4)); item("battery",(27.1,-8.85,-46.7)); item("flare",(26.8,-8.85,-47.0))
 
-# ============================================================ THE SAFE ROOM (halfway down the lab corridor)
+# ============================================================ THE SAFE ROOMS (three: junction, elevator room, lab corridor)
 # Nothing can get you in here. The book saves the game, the plants calm you down.
-SX,SZ=61.54,-67.35  # the doorway
-for n,c,sz in [("SafeRoomCarve",(SX-0.06,-7.63,SZ-1.61),(3.22,2.74,3.28)),("SafeRoomSlot",(SX,-7.86,SZ+0.2),(1.10,2.28,0.5))]:
-    B(n,R,c,sz,ROCK,collide=False,op=2)
-sc.node("SafeRoom","Node3D","Puzzles",node_paths=["door"],transform=xform((SX,-9,SZ)),script=ER(SC("res://scripts/environment/safe_room.gd")),door=NP("Hinge/Door"))
-sc.node("Hinge","Node3D","Puzzles/SafeRoom",transform=xform((0.506,0,0),180))
-sc.node("Door",None,"Puzzles/SafeRoom/Hinge",instance=sc.ext("PackedScene","res://scenes/interactables/safe_room_door.tscn"))
-sc.node("SafeRoom","Area3D","Checkpoints",transform=xform((SX,-7.5,SZ-1.5)),script=ER(S_CP),order="6")
-for k,(dx,dz) in enumerate([(0.1,0.6),(0,-0.2),(-0.1,-0.9),(0.9,-1.35)]):
-    sc.node(f"Spawn{k+1}","Marker3D","Checkpoints/SafeRoom",transform=xform((dx,-1.5,dz)))
-def touch(name,script,pos,size,prompt,sound,np=None,**props):
-    me=f"Puzzles/SafeRoom/{name}"
-    sc.node(name,"StaticBody3D","Puzzles/SafeRoom",node_paths=np,transform=xform(pos),script=ER(SC(script)),prompt_text=S(prompt),**props)
-    sc.node("CollisionShape3D","CollisionShape3D",me,shape=SR(sc.sub("BoxShape3D",size=v3(*size))))
-    sc.node("Sound","AudioStreamPlayer3D",me,stream=ER(sc.ext("AudioStream",sound)),volume_db="-4.0")
-touch("Book","res://scripts/interactables/safe_book.gd",(0.86,0.80,-2.22),(0.40,0.14,0.40),"Write in the book (saves the game)","res://assets/audio/pencil.wav",np=["checkpoint"],checkpoint=NP("../../../Checkpoints/SafeRoom"))
-touch("Plant1","res://scripts/interactables/healing_plant.gd",(0.79,0.95,-0.83),(0.28,0.46,0.28),"Chew a healing leaf","res://assets/audio/neck_crack.wav")
-touch("Plant2","res://scripts/interactables/healing_plant.gd",(-0.88,0.22,-1.51),(0.28,0.46,0.28),"Chew a healing leaf","res://assets/audio/neck_crack.wav")
-label("SafeRoomChalk",U,(SX+1.05,-7.25,-66.96),0,"REST HERE\nHE CAN'T SMELL YOU\nOVER THE CANDLES\n- E",size=0.0032,font=36,color=CHALK,outline="0")
-light("SafeRoomSpill","Lights",(SX,-7.1,-66.6),color=(1,0.62,0.3),energy=0.35,rng=2.2,shadow=False,fixture=None)
-item("medkit",(SX-0.95,-8.85,SZ-2.25)); item("battery",(SX+0.72,-8.18,SZ-1.5)); item("ammo_9mm",(SX+1.2,-8.18,SZ-1.75))
+# The room goes to -Z from its doorway; with yaw=180 it goes to +Z.
+def safe_room(name,SX,SZ,order,note,yaw=0,loot=("medkit","battery","ammo_9mm")):
+    f=-1 if yaw==180 else 1
+    at=lambda x,y,z:(SX+f*x,-9+y,SZ+f*z)   # from the room's own directions to the level's
+    for n,c,sz in [(name+"Carve",at(-0.06,1.37,-1.61),(3.22,2.74,3.28)),(name+"Slot",at(0,1.14,0.2),(1.10,2.28,0.5))]:
+        B(n,R,c,sz,ROCK,collide=False,op=2)
+    me=f"Puzzles/{name}"
+    sc.node(name,"Node3D","Puzzles",node_paths=["door"],transform=xform((SX,-9,SZ),yaw),script=ER(SC("res://scripts/environment/safe_room.gd")),door=NP("Hinge/Door"))
+    sc.node("Hinge","Node3D",me,transform=xform((0.506,0,0),180))
+    sc.node("Door",None,me+"/Hinge",instance=sc.ext("PackedScene","res://scenes/interactables/safe_room_door.tscn"))
+    sc.node(name,"Area3D","Checkpoints",transform=xform(at(0,1.5,-1.5),yaw),script=ER(S_CP),order=str(order))
+    for k,(dx,dz) in enumerate([(0.1,0.6),(0,-0.2),(-0.1,-0.9),(0.9,-1.35)]):
+        sc.node(f"Spawn{k+1}","Marker3D",f"Checkpoints/{name}",transform=xform((dx,-1.5,dz)))
+    def touch(n,script,pos,size,prompt,sound,np=None,**props):
+        sc.node(n,"StaticBody3D",me,node_paths=np,transform=xform(pos),script=ER(SC(script)),prompt_text=S(prompt),**props)
+        sc.node("CollisionShape3D","CollisionShape3D",f"{me}/{n}",shape=SR(sc.sub("BoxShape3D",size=v3(*size))))
+        sc.node("Sound","AudioStreamPlayer3D",f"{me}/{n}",stream=ER(sc.ext("AudioStream",sound)),volume_db="-4.0")
+    touch("Book","res://scripts/interactables/safe_book.gd",(0.86,0.80,-2.22),(0.40,0.14,0.40),"Write in the book (saves the game)","res://assets/audio/pencil.wav",np=["checkpoint"],checkpoint=NP(f"../../../Checkpoints/{name}"))
+    touch("Plant1","res://scripts/interactables/healing_plant.gd",(0.79,0.95,-0.83),(0.28,0.46,0.28),"Chew a healing leaf","res://assets/audio/neck_crack.wav")
+    touch("Plant2","res://scripts/interactables/healing_plant.gd",(-0.88,0.22,-1.51),(0.28,0.46,0.28),"Chew a healing leaf","res://assets/audio/neck_crack.wav")
+    label(name+"Chalk",U,at(1.05,1.75,0.39),yaw,note,size=0.0032,font=36,color=CHALK,outline="0")
+    light(name+"Spill","Lights",at(0,1.9,0.75),color=(1,0.62,0.3),energy=0.35,rng=2.2,shadow=False,fixture=None)
+    for iid,pos in zip(loot,[(-0.95,0.15,-2.25),(0.72,0.82,-1.5),(1.2,0.82,-1.75)]): item(iid,at(*pos))
+safe_room("SafeRoom",61.54,-67.35,6,"REST HERE\nHE CAN'T SMELL YOU\nOVER THE CANDLES\n- E")
+safe_room("SafeRoomJunction",12.3,-34.65,2,"SHUT THE DOOR.\nTHEN BREATHE.\n- E",yaw=180,loot=("bandage","battery"))
+safe_room("SafeRoomElevator",38.5,-77.35,5,"I SLEPT HERE 2 NIGHTS\nHE WALKS PAST AND\nNEVER STOPS\n- E",loot=("medkit","flare"))
+sc.node("KeyCheckpoint","Node","Puzzles",node_paths=["puzzle","checkpoint"],script=ER(SC("res://scripts/puzzles/checkpoint_when_solved.gd")),puzzle=NP("../ConsolesEnabled"),checkpoint=NP("../../Checkpoints/SafeRoomElevator"))
+# Good places for more enemies: open floor, a hiding spot or a safe room not too far away.
+sc.node("EnemySpots","Node3D","Monsters")
+for n,p_ in [("Archive",(72,-9,-88)),("Boiler",(39,-9,-90)),("Morgue",(54,-9,-85)),("Computers",(57,-9,-58)),("Lab",(75,-9,-62)),("Antenna",(76,-9,-40)),("WardZero",(83.5,-9,-75))]:
+    sc.node(n,"Marker3D","Monsters/EnemySpots",transform=xform(p_))
 
 # ============================================================ THE DIRECTOR'S FOUR STONES (optional puzzle + secret room)
 # Four settings in the Archive hall, four stones hidden in far-apart rooms.
