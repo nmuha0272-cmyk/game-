@@ -1,11 +1,11 @@
 """Builds Deepwell's own weapon models in Blender. Made from nothing: no downloaded parts.
-Run:  python tools/blender/make_weapons.py <machete|improvised_axe|revolver|shotgun|rifle|smg|tranq|suppressed_9mm|gear_axe|reinforced_pipe> <out folder>   (needs the `bpy` module)
+Run:  python tools/blender/make_weapons.py <machete|improvised_axe|revolver|shotgun|rifle|smg|tranq|suppressed_9mm|gear_axe|reinforced_pipe|steel_door> <out folder>   (needs the `bpy` module)
 In here +Y is forward (the muzzle or the blade), +Z is up. In the game that becomes -Z and +Y.
 Everything is in metres, and (0, 0, 0) is where the game holds it."""
 import bpy, bmesh, sys, math, os, random
 from mathutils import Vector, Matrix
 NAME, OUT = sys.argv[1], sys.argv[2]
-SIZE = 1024
+SIZE = 2048 if NAME == 'steel_door' else 1024
 random.seed(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -469,6 +469,49 @@ def reinforced_pipe():
     tape(.262, .290, .0178, duct, 3, .03); tape(.110, .196, .0176, duct, 6, .03)
     wrap = tape(-.0200, .0190, .0216, duct, 3, .015); wrap.rotation_euler = (math.pi / 2, 0, 0); wrap.location = (0, .342, 0)
     tape(-.176, -.03, .0186, grip, 9, .012)
+
+def steel_door():
+    """The station's big iron door. Made ten times too small (the looks above are made for small things): the game shows it at 10x.
+    It stands on z 0 and its hinges are at y 0."""
+    W, H = .2, .3
+    paint = material('paint', (.120, .135, .118), (.165, .178, .150), .05, (.42, .66), (.16, .12, .09), 1.0, scale=60, bump=.10, scratches=.35, rust=.50)
+    frame = material('frame', (.085, .096, .086), (.115, .124, .108), .05, (.45, .68), (.17, .125, .09), 1.0, scale=60, bump=.10, scratches=.35, rust=.60)
+    kick = material('kick', (.15, .145, .135), (.23, .22, .20), .65, (.36, .6), (.4, .38, .35), .7, scale=60, scratches=1.0, rust=.9); iron = STEEL(); bare = BARE()
+    glass = material('glass', (.012, .016, .015), (.03, .035, .03), .1, (.10, .32)); red = material('red', (.20, .022, .014), (.13, .015, .011), .1, (.4, .6), (.35, .33, .3), 1.0, rust=.5)
+    window = (.072, .128, .186, .212)
+    def rect(y0, y1, z0, z1): return [(y0, z0), (y1, z0), (y1, z1), (y0, z1)]
+    sheet = plate(rect(.001, W - .001, .001, H - .001), .0040, paint, .0004)
+    cut(sheet, box((.03, window[1] - window[0], window[3] - window[2]), (0, (window[0] + window[1]) / 2, (window[2] + window[3]) / 2), paint, 0))
+    plate(rect(window[0] - .002, window[1] + .002, window[2] - .002, window[3] + .002), .0009, glass, 0)
+    for side in (-1, 1):
+        x = side * .0045
+        # the frame round the edge, a bar across, and two slanted bars below it, like a ship's door
+        for r in (rect(0, .016, 0, H), rect(W - .016, W, 0, H), rect(.0158, W - .0158, H - .016, H), rect(.0158, W - .0158, .150, .166), rect(.0158, W - .0158, .041, .050)): plate(r, .0015, frame, .0006, 2, x)
+        for a, b in (((.016, .052), (.092, .149)), ((W - .016, .052), (.108, .149))):
+            d = Vector(b) - Vector(a); n = Vector((-d.y, d.x)).normalized() * .0045; plate([tuple(Vector(a) - n), tuple(Vector(b) - n), tuple(Vector(b) + n), tuple(Vector(a) + n)], .0011, frame, .0005, 2, side * .0042)
+        plate(rect(.0165, W - .0165, .003, .040), .0008, kick, .0004, 1, side * .0046)
+        # the little window: its own frame, and bars over the glass
+        y0, y1, z0, z1 = window
+        for r in (rect(y0 - .006, y1 + .006, z1, z1 + .006), rect(y0 - .006, y1 + .006, z0 - .006, z0), rect(y0 - .006, y0, z0, z1), rect(y1, y1 + .006, z0, z1)): plate(r, .0013, iron, .0005, 2, side * .0046)
+        for i in range(4):
+            y = y0 + (y1 - y0) * (i + .5) / 4; bar = turned([(z0 - .002, .0012), (z1 + .002, .0012)], bare, (0, 0, 0), 8); bar.rotation_euler = (math.pi / 2, 0, 0); bar.location = (side * .0030, y, 0)
+        # rivets all the way round
+        spots = [(y, z) for y in (.008, W - .008) for z in [.010 + i * .0187 for i in range(16)]] + [(y, z) for z in (H - .008, .158) for y in [.0265 + i * .0184 for i in range(9)]]
+        spots += [(y, z) for z in (.007, .036) for y in (.021, .060, .100, .140, .179)]
+        for y, z in spots:
+            a, b = side * .0052, side * .0068; prof = [(min(a, b), .0021 if a < b else .0009), (side * .0063, .0017), (max(a, b), .0009 if a < b else .0021)]; turned(prof, frame, (0, y, z), 8, axis='X')
+        # a turning wheel, and a pull handle under it
+        cy, cz = .1755, .118
+        plate([(cy + .0125 * math.cos(a), cz + .0125 * math.sin(a)) for a in [math.tau * i / 20 for i in range(20)]], .0016, iron, .0005, 2, side * .0062)
+        x0, x1 = sorted((side * .006, side * .0155)); turned([(x0, .0030), (x1, .0030)], bare, (0, cy, cz), 14, axis='X')
+        rings = [[(side * .0140 + .0015 * math.cos(b), cy + (.0165 + .0015 * math.sin(b)) * math.cos(a), cz + (.0165 + .0015 * math.sin(b)) * math.sin(a)) for b in [math.tau * j / 8 for j in range(8)]] for a in [math.tau * i / 32 for i in range(33)]]
+        loft(rings, red)
+        for i in range(3):
+            a = math.pi * i / 3 + .3; c, s_ = math.cos(a), math.sin(a); plate([(cy + c * .0165 - s_ * .0013, cz + s_ * .0165 + c * .0013), (cy - c * .0165 - s_ * .0013, cz - s_ * .0165 + c * .0013), (cy - c * .0165 + s_ * .0013, cz - s_ * .0165 - c * .0013), (cy + c * .0165 + s_ * .0013, cz + s_ * .0165 - c * .0013)], .0009, red, .0004, 1, side * .0140)
+    # hinges on the edge it turns on
+    for z in (.045, .150, .255):
+        for side in (-1, 1): plate([(.000, z - .006), (.040, z - .0035), (.044, z), (.040, z + .0035), (.000, z + .006)], .0009, iron, .0004, 1, side * .0068)
+        knuckle = turned([(z - .009, .0034), (z + .009, .0034)], bare, (0, 0, 0), 14); knuckle.rotation_euler = (math.pi / 2, 0, 0); knuckle.location = (0, -.0005, 0)
 
 globals()[NAME]()
 # ---------------------------------------------------------------- one mesh, one picture set

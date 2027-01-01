@@ -56,5 +56,7 @@ __pycache__/
 assets/models/enemies/
 
 # Props from the "Free Prop Warehouse" Unreal pack (not ours to hand out): bench, paint cans, tool box
+/assets/models/pipes/
 /assets/models/warehouse/
 /assets/models/weapons/fire_axe*
+/assets/models/weapons/zombie_weapon*

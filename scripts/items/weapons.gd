@@ -120,6 +120,7 @@ const OWN := {
 	"revolver": "res://assets/models/weapons/own_revolver.glb",
 	"shotgun": "res://assets/models/weapons/own_shotgun.glb",
 	"gear_axe": "res://assets/models/weapons/own_gear_axe.glb",
+	"zombie_weapon": "res://assets/models/weapons/zombie_weapon.glb",  # the gear weapon the team sent; if it is missing, our own gear axe is used
 	"reinforced_pipe": "res://assets/models/weapons/own_reinforced_pipe.glb",
 	"rifle": "res://assets/models/weapons/own_rifle.glb",
 	"smg": "res://assets/models/weapons/own_smg.glb",
@@ -144,6 +145,8 @@ static func make_mesh(id: String) -> Node3D:
 		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 			part.material_override = _material(BLACK)  # (the file comes without its colors: bright white)
 		return model
+	if id == "gear_axe" and ResourceLoader.exists(OWN["zombie_weapon"]):
+		id = "zombie_weapon"
 	if id == "improvised_axe" and ResourceLoader.exists(OWN["fire_axe"]):
 		id = "fire_axe"
 	if OWN.has(id) and ResourceLoader.exists(OWN[id]):

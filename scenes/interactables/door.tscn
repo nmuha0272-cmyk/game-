@@ -1,23 +1,12 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource type="Material" path="res://assets/materials/rusty_metal.tres" id="rusty_metal"]
+[ext_resource type="PackedScene" path="res://assets/models/station/steel_door.glb" id="4_model"]
 [ext_resource type="Script" path="res://scripts/interactables/door.gd" id="1_door"]
 [ext_resource type="AudioStream" path="res://assets/audio/door_creak.wav" id="2_creak"]
 [ext_resource type="AudioStream" path="res://assets/audio/door_pound.wav" id="3_pound"]
 
 [sub_resource type="BoxShape3D" id="Shape_panel"]
 size = Vector3(2, 3, 0.12)
-
-[sub_resource type="BoxMesh" id="Mesh_panel"]
-size = Vector3(2, 3, 0.12)
-
-[sub_resource type="StandardMaterial3D" id="Mat_panel"]
-albedo_color = Color(0.28, 0.3, 0.27, 1)
-metallic = 0.6
-roughness = 0.7
-
-[sub_resource type="BoxMesh" id="Mesh_handle"]
-size = Vector3(0.06, 0.25, 0.24)
 
 [node name="Door" type="AnimatableBody3D"]
 script = ExtResource("1_door")
@@ -26,15 +15,8 @@ script = ExtResource("1_door")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.5, 0)
 shape = SubResource("Shape_panel")
 
-[node name="Panel" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.5, 0)
-mesh = SubResource("Mesh_panel")
-surface_material_override/0 = ExtResource("rusty_metal")
-
-[node name="Handle" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.1, 0)
-mesh = SubResource("Mesh_handle")
-surface_material_override/0 = ExtResource("rusty_metal")
+[node name="Model" parent="." instance=ExtResource("4_model")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
 
 [node name="Sound" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.5, 0)

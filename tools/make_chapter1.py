@@ -868,6 +868,8 @@ def pipe(name,a,b,r=0.09,mat=None):
     c=((x1+x2)/2,(y1+y2)/2,(z1+z2)/2)
     yaw,pitch,roll=(0,90,0) if abs(z2-z1)>0 else ((0,0,90) if abs(x2-x1)>0 else (0,0,0))
     mi(name,U,c,mesh("CylinderMesh",top_radius=f"{r}",bottom_radius=f"{r}",height=f"{length:.2f}",radial_segments="10",rings="1"),mat or METAL,yaw,pitch,roll)
+    # with the pipe pack there, real pieces take the plain tube's place
+    sc.nodes[-1][6].update(script=ER(sc.ext("Script","res://scripts/environment/pipe_run.gd")),shade="0.5" if mat==BLACK else "1.0")
 pipe("PipeT1",(7.25,-6.75,-74.5),(7.25,-6.75,-46)); pipe("PipeT2",(7.3,-7.1,-74.5),(7.3,-7.1,-46),0.06)
 pipe("PipeT3",(10.78,-6.6,-74.5),(10.78,-6.6,-46),0.05,BLACK)
 pipe("PipeE1",(14.5,-6.75,-67.25),(28,-6.75,-67.25)); pipe("PipeE2",(14.5,-7.05,-67.2),(28,-7.05,-67.2),0.05,BLACK)
@@ -1719,7 +1721,7 @@ def stairs(name,z_hi,y_hi,z_lo,y_lo,steps=16,width=1.9,thick=0.6):
         z0=z_hi+(z_lo-z_hi)*t0; z1=z_hi+(z_lo-z_hi)*t1
         top=y_hi+(y_lo-y_hi)*t0
         mi(f"{name}Step{i}","Underground",(9,top-thick/2,(z0+z1)/2),
-           mesh("BoxMesh",size=v3(width,thick,abs(z1-z0)+0.02)),ROCK)
+           mesh("BoxMesh",size=v3(width,thick,abs(z1-z0)+0.02)),CONC)
 stairs("StairA",-15.55,0.22,-24.44,-4.22)
 stairs("StairB",-26.59,-3.74,-35.41,-9.26)
 
@@ -2119,7 +2121,10 @@ for h in [(1,(7.6,-7.7,-75),"+z",0),(4,(11,-7.55,-73.6),"-x",-8),(2,(11,-7.95,-7
           (2,(7,-7.75,-68.6),"+x",-12),(3,(7,-7.95,-67.3),"+x",35,0.4),(4,(7,-7.6,-72.3),"+x",6),
           (1,(4,-7.8,-42.6),"+x",-6),(2,(16.6,-7.8,-69),"+z",10),(1,(17.4,-7.85,-69),"+z",-9),(3,(18.3,-8.1,-69),"+z",25,0.5)]: hand(*h)
 # A worn band of paint along the walls, in the room's color.
+# (Old, dull paint: a clean bright color looks like plastic tape.)
+RUBBLE=[]
 def paint_band(side,fixed,a,b,tint):
+    gray=sum(tint)/3; tint=tuple(round((c*0.62+gray*0.38)*0.55,3) for c in tint)
     n=max(1,round((b-a)/4.0)); step=(b-a)/n
     for k in range(n):
         t=a+step*(k+0.5)
@@ -2131,7 +2136,9 @@ for rooms,tint_at in [([(4,14,-44.5,-35.5)],(9,-40)),([(16.5,25.5,-47,-37)],(21,
                       ([(7,11,-75,-45.5),(11,31,-69,-67)],(9,-60))]:
     band=next(c[5] for c in ROOM_COLORS if c[0]<=tint_at[0]<=c[1] and c[2]<=tint_at[1]<=c[3])
     for x1,x2,z1,z2 in rooms:
+        RUBBLE+=[x1,x2,z1,z2]
         paint_band("+x",x1,z1,z2,band); paint_band("-x",x2,z1,z2,band); paint_band("+z",z1,x1,x2,band); paint_band("-z",z2,x1,x2,band)
+sc.node("Rubble","Node3D",U,script=ER(SC("res://scripts/environment/rubble.gd")),rooms="PackedFloat32Array("+", ".join(map(str,RUBBLE))+")")
 # Colored lamps in the big rooms that only had one or two pale ones.
 for name,pos,rng in [("ColorCell",(6.5,-5.6,-84),7),("ColorElevator",(33,-5.5,-74),9),("ColorLab",(77,-5.6,-60.5),8),("ColorArchive",(71,-5.6,-91),9),
                      ("ColorMorgue",(55,-6.7,-84),8),("ColorComms",(68,-6.7,-48),6),("ColorDorm",(15,-6.7,-54),5),("ColorPump",(18,-5.7,-80),6)]:

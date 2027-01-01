@@ -6,8 +6,9 @@ shader_type canvas_item;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform float strength : hint_range(0.0, 1.0) = 1.0;
 uniform float vignette = 0.55;
-uniform float grain = 0.035;
-uniform float fringe = 0.0003;
+uniform float grain = 0.026;
+uniform float fringe = 0.00008;
+uniform float sharp = 0.35;
 // Extra darkness and redness when hurt (set from the HUD when downed).
 uniform float hurt : hint_range(0.0, 1.0) = 0.0;
 
@@ -26,6 +27,12 @@ void fragment() {
 	col.r = texture(screen_tex, uv + shift).r;
 	col.g = texture(screen_tex, uv).g;
 	col.b = texture(screen_tex, uv - shift).b;
+
+	// Crisper: what stands out from its neighbors stands out a little more.
+	vec2 px = SCREEN_PIXEL_SIZE;
+	vec3 around = (texture(screen_tex, uv + vec2(px.x, 0.0)).rgb + texture(screen_tex, uv - vec2(px.x, 0.0)).rgb
+			+ texture(screen_tex, uv + vec2(0.0, px.y)).rgb + texture(screen_tex, uv - vec2(0.0, px.y)).rgb) * 0.25;
+	col = max(col + clamp(texture(screen_tex, uv).rgb - around, -0.12, 0.12) * sharp * 2.0 * strength, 0.0);
 
 	// Bright lamps bleed a little warm light into the dark around them, like on film.
 	vec3 soft = textureLod(screen_tex, uv, 4.0).rgb;

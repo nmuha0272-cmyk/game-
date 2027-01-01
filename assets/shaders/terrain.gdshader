@@ -131,17 +131,40 @@ void fragment() {
 			rough = mix(rough, mix(0.88, 0.50 + 0.25 * g2.r, painted) - 0.22 * streak, wall);
 		}
 		if (wn.y > 0.5) {
-			// Dirt worn into the floor, and water standing in the low spots.
-			vec4 g = texture(grime, world_pos.xz * 0.083);
-			vec4 g2 = texture(grime, world_pos.xz * 0.37);
-			albedo = mix(albedo, vec3(dot(albedo, vec3(0.33))), 0.35);
-			albedo *= 0.52 + 0.55 * g2.r;
-			float level = g.r * 0.8 + g2.r * 0.2;
+			// Old poured concrete: big slabs with open joints, cracks, worn paths and rust stains,
+			// and water standing in the low spots.
+			vec2 at = world_pos.xz;
+			vec4 g = texture(grime, at * 0.083);
+			vec4 g2 = texture(grime, at * 0.37);
+			vec4 g3 = texture(grime, at * 1.7 + 0.21);
+			vec2 slab = at / vec2(2.0, 2.4) + 0.5;
+			vec2 id = floor(slab);
+			float luck = fract(sin(dot(id, vec2(41.3, 289.1))) * 45758.5);
+			vec2 gap = (0.5 - abs(fract(slab) - 0.5)) * vec2(2.0, 2.4) + (g3.a - 0.5) * 0.02;
+			float near = min(gap.x, gap.y);
+			float joint = smoothstep(0.016, 0.005, near);
+			float crumbled = smoothstep(0.02 + 0.13 * smoothstep(0.52, 0.75, g2.g), 0.0, near) * (1.0 - joint);
+			float line = abs(texture(grime, at * 0.16 + luck * 3.0).g - 0.5) + (g3.g - 0.5) * 0.02;
+			float crack = smoothstep(0.011, 0.002, line) * step(0.35, luck);
+			albedo = mix(albedo, vec3(dot(albedo, vec3(0.33))), 0.45);
+			albedo *= (0.50 + 0.55 * g2.r) * (0.80 + 0.34 * luck);
+			albedo = mix(albedo, vec3(0.215, 0.205, 0.185) * (0.7 + 0.6 * g3.r), crumbled * 0.55);
+			float oil = smoothstep(0.60, 0.80, g.g * 0.6 + g2.b * 0.4);
+			albedo *= 1.0 - 0.55 * oil;
+			float stain = smoothstep(0.58, 0.82, texture(grime, at * 0.21 + 0.6).b);
+			albedo = mix(albedo, albedo * vec3(1.05, 0.68, 0.42), stain * 0.75);
+			float speck = smoothstep(0.70, 0.82, g3.b * 0.6 + texture(grime, at * 5.3).g * 0.4);
+			albedo = mix(albedo, vec3(0.20, 0.19, 0.165), speck * 0.5);
+			albedo *= 1.0 - 0.88 * joint - 0.72 * crack * (1.0 - joint);
+			rough = mix(rough, 0.95, max(speck, max(joint, crumbled)));
+			tn_y.xy += vec2(dFdx(line), -dFdy(line)) * crack * 2.0;
+			tn_y.xy *= 1.0 + 0.8 * crumbled;
+			float level = g.r * 0.8 + g2.r * 0.2 + 0.03 * crack + 0.05 * joint;
 			float damp = smoothstep(1.0 - wetness - 0.12, 1.0 - wetness + 0.05, level);
-			float puddle = smoothstep(1.0 - wetness * 0.62, 1.0 - wetness * 0.62 + 0.03, level);
-			albedo *= 1.0 - 0.45 * damp - 0.2 * puddle;
+			float puddle = smoothstep(1.0 - wetness * 0.62, 1.0 - wetness * 0.62 + 0.05, level);
+			albedo *= 1.0 - 0.45 * damp - 0.25 * puddle;
 			rough = mix(rough, 0.34 + 0.2 * g2.a, damp * 0.85);
-			rough = mix(rough, 0.04, puddle);
+			rough = mix(rough, 0.03, puddle);
 			flat_floor = max(damp * 0.35, puddle * 0.97);
 		}
 	}
