@@ -58,3 +58,11 @@ func _refresh() -> void:
 	if id.is_empty() or not Weapons.INFO.has(id):
 		return
 	add_child(Weapons.make_mesh(id))
+	# A faint shine, so it's never just a black shape (the flashlight is away while it's out).
+	var glint := OmniLight3D.new()
+	glint.light_color = Color(0.8, 0.88, 1.0)
+	glint.light_energy = 0.35
+	glint.light_volumetric_fog_energy = 0.0
+	glint.omni_range = 0.8
+	glint.position = Vector3(-0.15, 0.3, 0.2)
+	add_child(glint)

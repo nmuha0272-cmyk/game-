@@ -1,6 +1,8 @@
 extends Node
 ## Weapon/melee controls for the active quick slot item.
-## Picking a weapon (1-4) takes it out. C = put it away / take it out, R = reload (guns), left-click = fire/swing.
+## C = take it out / put it away, R = reload (guns), left-click = fire/swing. 1-4 picks which one.
+## You only have hands for one thing: taking a weapon out puts the flashlight away, and the
+## flashlight button (F) puts the weapon away.
 ## Only does anything on your own player.
 
 @export var inventory: Inventory
@@ -8,6 +10,9 @@ extends Node
 var _cooldown := 0.0
 var _drawn := false
 var _held := ""  # the weapon that is out (or put away) now
+var _was_out := false
+var _light_before := false  # was the flashlight on when the weapon came out?
+var _told := 0  # how many times the game said which button takes it out
 
 
 func _ready() -> void:
@@ -20,6 +25,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 
+	if event.is_action_pressed("flashlight") and _drawn:
+		_light_before = true
+		_toggle_drawn()
+		return
+	if event.is_action_pressed("weapon_toggle") and not _pick_a_weapon():
+		_say("You have no weapon.")
+		return
+
 	var item := inventory.get_active_quick()
 	if item.is_empty() or not item.has("weapon"):
 		return
@@ -28,6 +41,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("weapon_toggle"):
 		_toggle_drawn()
+	elif event.is_action_pressed("use_item") and not _drawn:
+		_say_button(item)
 	elif event.is_action_pressed("reload") and not is_melee:
 		_request_reload()
 	elif event.is_action_pressed("drop_weapon"):
@@ -40,6 +55,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	if inventory.player.is_multiplayer_authority() and _drawn != _was_out:
+		_was_out = _drawn
+		_swap_light()
 	if not inventory.player.is_multiplayer_authority() or inventory.player.is_downed:
 		return
 
@@ -58,19 +76,59 @@ func _process(_delta: float) -> void:
 
 
 func _on_inventory_changed() -> void:
-	# If active quick slot changed or item removed, holster
+	# Picking another weapon while one is out swaps them. Anything else puts it away.
 	var item := inventory.get_active_quick()
 	var now := "" if item.is_empty() or not item.has("weapon") else "%d %s" % [inventory.active_quick, item.weapon]
 	if now == _held:
 		return
 	_held = now
-	_drawn = not now.is_empty()
+	_drawn = _drawn and not now.is_empty()
 	if inventory.player.is_multiplayer_authority():
-		_request_set_drawn.call_deferred(_drawn)
+		_send_drawn.call_deferred()
+		if not now.is_empty() and not _drawn and _told < 3:
+			_told += 1
+			_say_button(item)
+
+
+## True if the chosen slot has a weapon. If not, it picks the first one you carry.
+func _pick_a_weapon() -> bool:
+	if Items.is_weapon(inventory.get_active_quick()):
+		return true
+	for i in Inventory.QUICK_SLOTS:
+		if Items.is_weapon(inventory.get_quick(i)):
+			inventory.select_quick(i)
+			return true
+	return false
+
+
+## One thing in your hands at a time. The light comes back when the weapon is put away.
+func _swap_light() -> void:
+	var light := inventory.player.flashlight
+	if light == null:
+		return
+	if _drawn:
+		_light_before = light.visible
+		light.set_on(false)
+	elif _light_before and not inventory.player.is_downed:
+		light.set_on(true)
+	light.weapon_out = _drawn
+
+
+func _say_button(item: Dictionary) -> void:
+	_say("[%s] Take out: %s" % [Settings.action_key_text("weapon_toggle"), Items.display_name(item)])
+
+
+func _say(words: String) -> void:
+	get_tree().call_group("player_hud", "show_message", words)
 
 
 func _toggle_drawn() -> void:
 	_drawn = not _drawn
+	_request_set_drawn(_drawn)
+
+
+## (A moment later, so it must send what's true by then, not what was true before.)
+func _send_drawn() -> void:
 	_request_set_drawn(_drawn)
 
 

@@ -26,7 +26,6 @@ extends CanvasLayer
 var _quick_panels: Array[PanelContainer] = []
 var _quick_labels: Array[Label] = []
 var _durability_bar: ProgressBar = null
-var _durability_bg: PanelContainer = null
 
 var _message_tween: Tween
 var _prompt: KeyPrompt
@@ -193,22 +192,14 @@ func _build_quick_hotbar() -> void:
 
 
 func _build_durability_bar() -> void:
-	# Created dynamically when melee is equipped
-	_durability_bg = PanelContainer.new()
-	_durability_bg.custom_minimum_size = Vector2(160, 6)
-	_durability_bg.add_theme_constant_override("margin_left", 2)
-	_durability_bg.add_theme_constant_override("margin_right", 2)
-	_durability_bg.add_theme_constant_override("margin_top", 2)
-	_durability_bg.add_theme_constant_override("margin_bottom", 2)
-	_durability_bg.visible = false
-
+	# A thin line under the name of the blade in your hand: how much it has left.
 	_durability_bar = ProgressBar.new()
-	_durability_bar.min_value = 0
-	_durability_bar.max_value = 100
-	_durability_bar.value = 100
-	_durability_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_durability_bar.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_durability_bg.add_child(_durability_bar)
+	_durability_bar.show_percentage = false
+	_durability_bar.custom_minimum_size = Vector2(110, 2)
+	_durability_bar.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_durability_bar.size_flags_vertical = Control.SIZE_SHRINK_END
+	_durability_bar.visible = false
+	HudStyle.bar(_durability_bar, Color.WHITE)
 
 
 func _refresh_all() -> void:
@@ -235,29 +226,30 @@ func _update_durability_bar() -> void:
 	var inventory: Inventory = player.get_node("Inventory")
 	var item := inventory.get_active_quick()
 	if item.is_empty() or not item.has("weapon") or not Items.is_melee(item):
-		if _durability_bg:
-			_durability_bg.visible = false
+		if _durability_bar:
+			_durability_bar.visible = false
 		return
 
 	var max_dur := float(item.get("max_durability", 100))
 	var cur_dur := float(item.get("durability", max_dur))
 
-	# Find the active quick panel and show durability under it
 	var active_panel := _quick_panels[inventory.active_quick]
-	if not _durability_bg.get_parent():
-		active_panel.add_child(_durability_bg)
+	if _durability_bar.get_parent() != active_panel:
+		if _durability_bar.get_parent():
+			_durability_bar.get_parent().remove_child(_durability_bar)
+		active_panel.add_child(_durability_bar)
 
-	_durability_bg.visible = true
+	_durability_bar.visible = true
 	_durability_bar.max_value = max_dur
 	_durability_bar.value = cur_dur
 
 	var ratio := cur_dur / maxf(max_dur, 1.0)
 	if ratio > 0.5:
-		_durability_bar.modulate = Color(0.2, 0.8, 0.2)
+		_durability_bar.modulate = HudStyle.BONE
 	elif ratio > 0.25:
-		_durability_bar.modulate = Color(0.9, 0.8, 0.1)
+		_durability_bar.modulate = Color(0.85, 0.6, 0.25)
 	else:
-		_durability_bar.modulate = Color(0.9, 0.2, 0.2)
+		_durability_bar.modulate = Color(0.75, 0.15, 0.12)
 
 
 func show_subtitle_near(where: Vector3, hearing_range: float, speaker: String, text: String,

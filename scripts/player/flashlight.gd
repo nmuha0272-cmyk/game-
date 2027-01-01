@@ -21,6 +21,7 @@ const FOLLOW := 15.0
 @export var low_battery := 0.15
 ## An empty battery never leaves you in pitch black: this much of the light is left.
 const EMBER := 0.2
+const EYES := 1.7
 
 ## 0 = empty, 1 = full.
 var charge := 1.0
@@ -33,6 +34,11 @@ var _aim := Quaternion.IDENTITY
 var _dust: GPUParticles3D
 var _click: AudioStreamPlayer3D
 var _was_on := false
+## True while you hold a weapon: then there's no hand left for the light (see weapon_controls.gd).
+var weapon_out := false
+## Your eyes get used to the dark a little while the light is put away, so you can see
+## what's right in front of you. Only on your own screen.
+var _eyes: OmniLight3D
 
 
 func _ready() -> void:
@@ -58,10 +64,19 @@ func _ready() -> void:
 	_spill.spot_range = 9.0
 	_spill.light_volumetric_fog_energy = 0.0
 	add_child(_spill)
+	_eyes = OmniLight3D.new()
+	_eyes.light_color = Color(0.55, 0.68, 0.85)
+	_eyes.light_energy = 0.0
+	_eyes.light_specular = 0.1
+	_eyes.light_volumetric_fog_energy = 0.0
+	_eyes.light_cull_mask = light_cull_mask
+	_eyes.omni_range = 11.0
+	_eyes.omni_attenuation = 0.7
+	get_parent().add_child.call_deferred(_eyes)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("flashlight") and not GameState.menu_open:
+	if event.is_action_pressed("flashlight") and not GameState.menu_open and not weapon_out:
 		set_on(not visible)
 
 
@@ -148,6 +163,7 @@ func _make_dust() -> void:
 
 
 func _process(delta: float) -> void:
+	_eyes.light_energy = move_toward(_eyes.light_energy, EYES if weapon_out and is_multiplayer_authority() else 0.0, delta * EYES)
 	if _dust:
 		_dust.emitting = visible and Settings.graphics >= 1
 		_dust.visible = visible
