@@ -5,6 +5,13 @@ extends PanelContainer
 var menu: BagMenu
 var place: Array
 var full := false
+var picture: TextureRect
+var back: ColorRect
+
+
+func _ready() -> void:
+	mouse_entered.connect(func() -> void: back.material.set_shader_parameter("hover", 1.0))
+	mouse_exited.connect(func() -> void: back.material.set_shader_parameter("hover", 0.0))
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -26,7 +33,7 @@ func _get_drag_data(_at: Vector2) -> Variant:
 	if not full:
 		return null
 	var ghost := TextureRect.new()
-	ghost.texture = (get_child(0).get_node("Picture") as TextureRect).texture
+	ghost.texture = picture.texture
 	ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ghost.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ghost.size = Vector2(120, 86)

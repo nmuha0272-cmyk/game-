@@ -443,6 +443,26 @@ static func numbers(item: Dictionary) -> String:
 	return "Heavy: it slows you down" if is_heavy(item) else ""
 
 
+## How much is left in it, 0 to 1 (-1 if it doesn't wear out).
+static func how_full(item: Dictionary) -> float:
+	if is_melee(item):
+		return float(item.get("durability", 0)) / maxf(float(item.get("max_durability", 1)), 1.0)
+	if item.has("filter"):
+		return item.filter / float(INFO[item.id].extra.filter)
+	return -1.0
+
+
+## The little number on its pocket in the bag.
+static func short_number(item: Dictionary) -> String:
+	if is_melee(item):
+		return "%d%%" % roundi(how_full(item) * 100.0)
+	if is_weapon(item):
+		return str(int(item.get("loaded", 0)))
+	if is_ammo(item):
+		return "x%d" % int(item.get("rounds", 0))
+	return "%ds" % ceili(item.filter) if item.has("filter") else ""
+
+
 ## True if the item is an ammo box (ammo_38, ammo_9mm, etc.).
 static func is_ammo(item: Dictionary) -> bool:
 	return not item.is_empty() and item.id.begins_with("ammo_")

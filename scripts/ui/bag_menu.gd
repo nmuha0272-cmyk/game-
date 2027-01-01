@@ -6,85 +6,163 @@ extends MenuBase
 ## Click a thing to read about it. Drag it to another place to move it, or press 1-4 to put it
 ## on that key. Double click (or the button) uses it. It all really happens on the host.
 
-const CARD := Vector2(132, 104)
-const LOCKED := Color(1, 1, 1, 0.16)
+const CARD := Vector2(136, 112)
+const SIZE := Vector2(1140, 610)
+const TAPE := Color(0.76, 0.71, 0.58)
+const INK := Color(0.11, 0.095, 0.075)
+const SOUNDS := {
+	"open": preload("res://assets/audio/bag_open.wav"), "close": preload("res://assets/audio/bag_close.wav"),
+	"move": preload("res://assets/audio/bag_move.wav"), "click": preload("res://assets/audio/repair_click.wav"),
+}
 
 static var _pictures := {}  # item id -> ImageTexture, drawn once
 
+var _behind: ColorRect
+var _cloth: ColorRect
 var _hands: HBoxContainer
 var _bag: GridContainer
 var _bag_title: Label
+var _title: Label
+var _kind: Label
 var _name: Label
 var _about: Label
 var _numbers: Label
-var _picture: TextureRect
+var _left_bar: ProgressBar
 var _use: Button
 var _hold: Button
 var _give: Button
 var _drop: Button
 var _picked: Array = [true, 0]  # [is it one of the 4 in your hands?, number]
 var _inventory: Inventory
-var _studio: SubViewport
+var _studio: SubViewport  # takes the little pictures
+var _stage: SubViewport  # the big one that turns
+var _shown: Node3D
+var _shown_id := ""
+var _facing := Basis.IDENTITY
+var _clock := 0.0
 var _drawing := false
+var _sound: AudioStreamPlayer
 
 
 func _ready() -> void:
 	add_to_group("bag")
-	var box := make_panel(Vector2(980, 560))
-	(box.get_parent().get_parent() as PanelContainer).add_theme_stylebox_override("panel", HudStyle.card(0.96))
-	var head := HBoxContainer.new()
-	box.add_child(head)
-	var title := _label(head, HudStyle.TITLE, 34, HudStyle.BONE)
-	title.text = "YOUR THINGS"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var tip := _label(head, HudStyle.HEAD, 16, HudStyle.DIM)
-	tip.text = "Drag to move    Double click to use    1-4 to put it on that key"
-	tip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	add_to_group("menus")
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sound = AudioStreamPlayer.new()
+	_sound.volume_db = -5.0
+	add_child(_sound)
+	_behind = ColorRect.new()
+	_behind.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_behind.material = _shader("res://assets/shaders/bag_behind.gdshader")
+	_behind.material.set_shader_parameter("amount", 1.0)
+	add_child(_behind)
+	var middle := CenterContainer.new()
+	middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(middle)
+	_cloth = ColorRect.new()
+	_cloth.custom_minimum_size = SIZE
+	_cloth.pivot_offset = SIZE / 2.0
+	_cloth.material = _shader("res://assets/shaders/bag_cloth.gdshader")
+	_cloth.material.set_shader_parameter("cloth", load("res://assets/textures/eli_canvas_albedo.jpg"))
+	_cloth.material.set_shader_parameter("leather", load("res://assets/models/item_pack/backpack_leather.jpg"))
+	_cloth.material.set_shader_parameter("size", SIZE)
+	middle.add_child(_cloth)
 
-	var halves := HBoxContainer.new()
-	halves.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	halves.add_theme_constant_override("separation", 26)
-	box.add_child(halves)
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 8)
-	left.custom_minimum_size.x = CARD.x * 5 + 32
-	halves.add_child(left)
-	_label(left, HudStyle.HEAD, 18, HudStyle.AMBER).text = "READY TO USE"
+	# Left: the pockets.
+	_title = _label(_cloth, HudStyle.TITLE, 32, Color(TAPE, 0.92))
+	_title.position = Vector2(38, 26)
+	var tip := _label(_cloth, HudStyle.HEAD, 15, Color(TAPE, 0.6))
+	tip.text = "Drag to move   ·   Double click to use   ·   1-4 to put it on that key"
+	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	tip.position = Vector2(300, 42)
+	tip.size.x = 442
 	_hands = HBoxContainer.new()
-	_hands.add_theme_constant_override("separation", 8)
-	left.add_child(_hands)
-	_bag_title = _label(left, HudStyle.HEAD, 18, HudStyle.AMBER)
+	_hands.add_theme_constant_override("separation", 6)
+	_hands.position = Vector2(36, 88)
+	_cloth.add_child(_hands)
+	_bag_title = _label(_cloth, HudStyle.HEAD, 16, Color(0.9, 0.82, 0.64))
+	_bag_title.position = Vector2(44, 224)
 	_bag = GridContainer.new()
 	_bag.columns = 5
-	_bag.add_theme_constant_override("h_separation", 8)
+	_bag.add_theme_constant_override("h_separation", 6)
 	_bag.add_theme_constant_override("v_separation", 8)
-	left.add_child(_bag)
+	_bag.position = Vector2(36, 268)
+	_cloth.add_child(_bag)
+	_cloth.material.set_shader_parameter("strap_y", 237.0)
+	_cloth.material.set_shader_parameter("strap_to", 752.0)
 
-	var right := VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_theme_constant_override("separation", 8)
-	halves.add_child(right)
-	_picture = TextureRect.new()
-	_picture.custom_minimum_size = Vector2(210, 150)
-	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	right.add_child(_picture)
-	_name = _label(right, HudStyle.TITLE, 24, HudStyle.BONE)
-	_numbers = _label(right, HudStyle.HEAD, 17, HudStyle.AMBER)
-	_about = _label(right, HudStyle.HEAD, 17, HudStyle.DIM)
-	_about.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# Right: the thing itself, turning in the light, and its paper label.
+	_stage = _build_studio(Vector2i(700, 460))
+	for lamp in _stage.find_children("*", "DirectionalLight3D", false, false):
+		lamp.light_energy *= 1.5
+	var view := TextureRect.new()
+	view.texture = _stage.get_texture()
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	view.position = Vector2(772, 30)
+	view.size = Vector2(336, 220)
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cloth.add_child(view)
+	var paper := PanelContainer.new()
+	var sheet := StyleBoxFlat.new()
+	sheet.bg_color = TAPE
+	sheet.set_corner_radius_all(2)
+	sheet.shadow_color = Color(0, 0, 0, 0.55)
+	sheet.shadow_size = 9
+	sheet.shadow_offset = Vector2(2, 4)
+	sheet.set_content_margin_all(14)
+	sheet.content_margin_top = 10
+	paper.add_theme_stylebox_override("panel", sheet)
+	paper.position = Vector2(780, 258)
+	paper.custom_minimum_size = Vector2(320, 158)
+	paper.rotation_degrees = -0.7
+	_cloth.add_child(paper)
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 1)
+	paper.add_child(lines)
+	_kind = _label(lines, HudStyle.MONO, 12, Color(0.55, 0.13, 0.09))
+	_name = _label(lines, HudStyle.TITLE, 25, INK)
+	_numbers = _label(lines, HudStyle.MONO, 14, INK)
+	_left_bar = ProgressBar.new()
+	_left_bar.show_percentage = false
+	_left_bar.max_value = 1.0
+	_left_bar.custom_minimum_size.y = 5
+	HudStyle.bar(_left_bar, Color(0.55, 0.13, 0.09))
+	(_left_bar.get_theme_stylebox("background") as StyleBoxFlat).bg_color = Color(INK, 0.25)
+	lines.add_child(_left_bar)
+	_about = _label(lines, HudStyle.HEAD, 16, Color(INK, 0.85))
 	for label: Label in [_name, _numbers, _about]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_use = _button(right, _use_it)
-	_hold = _button(right, _hold_it)
-	_give = _button(right, _give_it)
-	_drop = _button(right, _drop_it)
-	_button(right, close).text = "Close (Tab)"
+
+	var row := GridContainer.new()
+	row.columns = 2
+	row.position = Vector2(780, 446)
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
+	_cloth.add_child(row)
+	_use = _button(row, _use_it)
+	_hold = _button(row, _hold_it)
+	_give = _button(row, _give_it)
+	_drop = _button(row, _drop_it)
+	_button(row, close).text = "Close  [Tab]"
+	hide()
+
+
+func _exit_tree() -> void:
+	_pictures.clear()
+
+
+func _shader(path: String) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = load(path)
+	return material
 
 
 func _label(parent: Control, font: Font, size_: int, color: Color) -> Label:
 	var label := Label.new()
 	HudStyle.text(label, font, size_, color, false)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(label)
 	return label
 
@@ -92,7 +170,31 @@ func _label(parent: Control, font: Font, size_: int, color: Color) -> Label:
 func _button(parent: Control, action: Callable) -> Button:
 	var button := make_button(parent, "", action)
 	button.focus_mode = Control.FOCUS_NONE  # (so Tab always closes the bag)
+	button.custom_minimum_size = Vector2(156, 38)
+	button.add_theme_font_override("font", HudStyle.HEAD)
+	button.add_theme_font_size_override("font_size", 17)
+	button.add_theme_color_override("font_color", Color(0.9, 0.85, 0.72))
+	button.add_theme_color_override("font_hover_color", Color(1, 0.8, 0.42))
+	for state: Array in [["normal", 0.55, Color(0.5, 0.43, 0.3, 0.55)], ["hover", 0.8, Color(0.95, 0.66, 0.25)], ["pressed", 0.95, Color(0.95, 0.66, 0.25)]]:
+		var look := StyleBoxFlat.new()
+		look.bg_color = Color(0.03, 0.026, 0.018, state[1])
+		look.border_color = state[2]
+		look.set_border_width_all(1)
+		look.set_corner_radius_all(3)
+		button.add_theme_stylebox_override(state[0], look)
 	return button
+
+
+func _play(what: String) -> void:
+	_sound.stream = SOUNDS[what]
+	_sound.pitch_scale = randf_range(0.94, 1.06)
+	_sound.play()
+
+
+func close() -> void:
+	if visible:
+		_play("close")
+	super()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -113,7 +215,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if visible:
+		_clock += delta
+		var torch: Vector2 = Vector2(0.42, 0.42).lerp(_cloth.get_local_mouse_position() / SIZE, 0.45)
+		_cloth.material.set_shader_parameter("torch", torch.clamp(Vector2.ZERO, Vector2.ONE) + Vector2(sin(_clock * 1.3), cos(_clock * 1.7)) * 0.006)
+		if _shown:  # (it swings from side to side, so you never see a card from its thin edge)
+			_shown.basis = Basis(Vector3.UP, sin(_clock * 0.8) * 0.75) * _facing
 	if visible and (_inventory == null or not is_instance_valid(_inventory) or _inventory.player.is_downed):
 		close()
 	if visible and not _drawing:
@@ -128,8 +236,14 @@ func _open_bag() -> void:
 		_inventory = me.inventory
 		_inventory.changed.connect(_refresh)
 	_picked = [true, _inventory.active_quick]
+	_title.text = str({Characters.Id.SON: "ELI'S BAG", Characters.Id.GUARD: "COLE'S BAG", Characters.Id.JOURNALIST: "NORA'S BAG", Characters.Id.ENGINEER: "WALTER'S BAG"}.get(me.character, "YOUR BAG"))
 	open()
+	_play("open")
 	_refresh()
+	var show_up := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	show_up.tween_property(_cloth, "scale", Vector2.ONE, 0.22).from(Vector2(0.95, 0.95))
+	show_up.tween_property(_cloth, "modulate:a", 1.0, 0.16).from(0.0)
+	show_up.tween_property(_behind.material, "shader_parameter/amount", 1.0, 0.22).from(0.0)
 
 
 func _me() -> Player:
@@ -144,6 +258,8 @@ func _item(place: Array) -> Dictionary:
 
 
 func pick(place: Array) -> void:
+	if place != _picked:
+		_play("click")
 	_picked = place
 	_refresh()
 
@@ -153,6 +269,7 @@ func move(from: Array, to: Array) -> void:
 	if from == to:
 		return
 	_picked = to
+	_play("move")
 	_inventory.request_move(from[0], from[1], to[0], to[1])
 	_refresh()
 
@@ -224,29 +341,48 @@ func _refresh() -> void:
 			full += 0 if _inventory.get_storage(i).is_empty() else 1
 		else:
 			_bag.add_child(_locked_card())
-	_bag_title.text = "IN YOUR BAG   %d / %d" % [full, _inventory.storage_count()]
+	_bag_title.text = "IN THE BAG   %d / %d" % [full, _inventory.storage_count()]
 	if _inventory.storage_count() < Inventory.MAX_STORAGE:
-		_bag_title.text += "     find pouches and backpacks for more room"
+		_bag_title.text += "      find pouches and backpacks to open more pockets"
 	_show_picked()
 
 
 func _show_picked() -> void:
 	var item := _item(_picked)
 	var empty := item.is_empty()
-	_picture.texture = null if empty else _pictures.get(item.id)
-	_name.text = "Nothing here" if empty else str(Items.INFO[item.id].name)
-	_about.text = "" if empty else str(Items.INFO[item.id].hint)
+	_show_big("" if empty else str(item.id))
+	_kind.text = "" if empty else _kind_of(item)
+	_name.text = "Empty pocket" if empty else str(Items.INFO[item.id].name)
+	_about.text = "Nothing in here." if empty else str(Items.INFO[item.id].hint)
 	_numbers.text = Items.numbers(item)
 	_numbers.visible = not _numbers.text.is_empty()
+	var left := Items.how_full(item)
+	_left_bar.visible = left >= 0.0
+	_left_bar.value = left
 	var friend := _looking_at()
 	_use.visible = not empty and Items.can_use(item)
-	_use.text = "Put it on" if item.has("pack_slots") else ("Load into your gun" if Items.is_ammo(item) else "Use")
+	_use.text = "Put it on" if item.has("pack_slots") else ("Load your gun" if Items.is_ammo(item) else "Use")
 	_hold.visible = not empty and not (_picked[0] and _picked[1] == _inventory.active_quick)
-	_hold.text = "Take it in your hand"
+	_hold.text = "Take in hand"
 	_give.visible = not empty and friend != null
 	_give.text = "Give to %s" % (GameState.get_player_name(friend.name.to_int()) if friend else "")
+	_give.clip_text = true
 	_drop.visible = not empty
 	_drop.text = "Drop"
+
+
+func _kind_of(item: Dictionary) -> String:
+	if Items.is_weapon(item):
+		return "WEAPON"
+	if Items.is_ammo(item):
+		return "AMMO"
+	if item.has("pack_slots"):
+		return "MORE ROOM"
+	if str(item.id) in ["medkit", "gas_mask", "bandage", "antiseptic"]:
+		return "STAY ALIVE"
+	if str(item.id).begins_with("keycard") or str(item.id).begins_with("gem") or str(item.id) in ["brass_key", "fuse", "floppy_disk", "reel_tape", "fuel_can", "car_battery"]:
+		return "IT OPENS SOMETHING"
+	return "TOOL"
 
 
 func _card(place: Array) -> Control:
@@ -256,49 +392,76 @@ func _card(place: Array) -> Control:
 	card.place = place
 	card.custom_minimum_size = CARD
 	card.full = not item.is_empty()
-	var look := HudStyle.card(0.9)
-	look.set_content_margin_all(5)
-	look.bg_color = Color(0.1, 0.11, 0.115) if card.full else Color(0.04, 0.045, 0.05)
-	if place == _picked:
-		look.border_color = HudStyle.AMBER
-		look.set_border_width_all(2)
-	elif place[0] and place[1] == _inventory.active_quick:
-		look.border_color = HudStyle.BONE
-	card.add_theme_stylebox_override("panel", look)
-	var box := VBoxContainer.new()
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", 0)
-	card.add_child(box)
-	if place[0]:  # (room for the number)
-		var gap := Control.new()
-		gap.custom_minimum_size.y = 15
-		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_child(gap)
-	var picture := TextureRect.new()
-	picture.name = "Picture"
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	box.add_child(picture)
+	var in_hand: bool = place[0] and place[1] == _inventory.active_quick
+	card.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	card.back = _pocket(card)
+	card.back.material.set_shader_parameter("full", 1.0 if card.full else 0.0)
+	card.back.material.set_shader_parameter("picked", 1.0 if place == _picked else 0.0)
+	card.back.material.set_shader_parameter("held", 1.0 if in_hand else 0.0)
+	var space := Control.new()
+	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(space)
 	if card.full:
-		picture.texture = _pictures.get(item.id)
-		var words := _label(box, HudStyle.HEAD, 14, HudStyle.BONE)
+		for shadow: bool in [true, false]:
+			var picture := TextureRect.new()
+			picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			picture.texture = _pictures.get(item.id)
+			picture.position = Vector2(12, 12) + (Vector2(3, 6) if shadow else Vector2.ZERO)
+			picture.size = CARD - Vector2(24, 44)
+			picture.modulate = Color(0, 0, 0, 0.55) if shadow else Color.WHITE
+			space.add_child(picture)
+			card.picture = picture
+		# Its name, on a piece of tape.
+		var tape := Panel.new()
+		var strip := StyleBoxFlat.new()  # (not a ColorRect: this one has smooth edges when it's crooked)
+		strip.bg_color = TAPE.lightened(0.12) if place == _picked else TAPE.darkened(0.1)
+		strip.set_corner_radius_all(1)
+		tape.add_theme_stylebox_override("panel", strip)
+		tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tape.position = Vector2(13, CARD.y - 32)
+		tape.size = Vector2(CARD.x - 26, 19)
+		tape.rotation_degrees = [-0.9, 0.6, -0.4, 1.0, 0.3][(place[1] + int(place[0]) * 2) % 5]
+		space.add_child(tape)
+		var words := _label(tape, HudStyle.HEAD, 13, INK)
 		words.text = str(Items.INFO[item.id].name)
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		words.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var count := Items.short_number(item)
+		if not count.is_empty():
+			var corner := _label(space, HudStyle.MONO, 13, Color(0.93, 0.86, 0.68))
+			corner.text = count
+			corner.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			corner.position = Vector2(CARD.x - 74, 11)
+			corner.size.x = 60
 	if place[0]:
-		var corner := _label(card, HudStyle.MONO, 15, HudStyle.AMBER)
-		corner.text = "%d%s" % [place[1] + 1, "  in hand" if place[1] == _inventory.active_quick else ""]
-		corner.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var key := _label(space, HudStyle.TITLE, 19, HudStyle.AMBER if in_hand else Color(TAPE, 0.65))
+		key.text = str(place[1] + 1)
+		key.position = Vector2(15, 7)
+		if in_hand:
+			var hand := _label(space, HudStyle.HEAD, 12, HudStyle.AMBER)
+			hand.text = "IN HAND"
+			hand.position = Vector2(29, 13)
 	return card
 
 
+func _pocket(parent: Control) -> ColorRect:
+	var back := ColorRect.new()
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.material = _shader("res://assets/shaders/bag_pocket.gdshader")
+	back.material.set_shader_parameter("size", CARD)
+	parent.add_child(back)
+	return back
+
+
 func _locked_card() -> Control:
-	var card := Panel.new()
+	var card := PanelContainer.new()
 	card.custom_minimum_size = CARD
-	card.add_theme_stylebox_override("panel", HudStyle.card(0.4))
-	card.modulate = LOCKED
+	card.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	_pocket(card).material.set_shader_parameter("closed", 1.0)
 	return card
 
 
@@ -319,25 +482,15 @@ func _draw_next_picture() -> void:
 
 func _take_picture(id: String) -> void:
 	if _studio == null:
-		_build_studio()
-	var thing := Items.make_mesh(id)
+		_studio = _build_studio(Vector2i(308, 220))
 	var turn := Node3D.new()
+	var thing := Items.make_mesh(id)
 	turn.add_child(thing)
 	_studio.add_child(turn)
-	var box := _bounds(thing)
-	# Long things lie across the picture; flat things show their biggest side.
-	var facing := Basis(Vector3.UP, PI / 2.0) if box.size.z > box.size.x else Basis.IDENTITY
-	if box.size.y < 0.35 * minf(box.size.x, box.size.z):
-		facing = Basis(Vector3.RIGHT, deg_to_rad(62.0)) * facing
-	elif box.size.y > 2.6 * maxf(box.size.x, box.size.z):
-		facing = Basis(Vector3.BACK, deg_to_rad(-38.0)) * Basis(Vector3.UP, deg_to_rad(24.0)) * facing
-	else:
-		facing = Basis(Vector3.UP, deg_to_rad(24.0)) * facing
-	turn.basis = facing
+	turn.basis = _best_side(_bounds(thing))
 	var seen := _bounds(turn)
 	turn.position = -seen.get_center()
-	var camera: Camera3D = _studio.get_node("Camera")
-	camera.size = maxf(seen.size.y, seen.size.x / 1.4) * 1.12
+	(_studio.get_node("Camera") as Camera3D).size = maxf(seen.size.y, seen.size.x / 1.4) * 1.12
 	_studio.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	for i in 3:
 		await RenderingServer.frame_post_draw
@@ -347,32 +500,66 @@ func _take_picture(id: String) -> void:
 	turn.queue_free()
 
 
-func _build_studio() -> void:
-	_studio = SubViewport.new()
-	_studio.size = Vector2i(308, 220)
-	_studio.own_world_3d = true
-	_studio.transparent_bg = true
-	_studio.msaa_3d = Viewport.MSAA_4X
-	add_child(_studio)
+## Long things lie across the picture; flat things show their biggest side.
+func _best_side(box: AABB) -> Basis:
+	var facing := Basis(Vector3.UP, PI / 2.0) if box.size.z > box.size.x else Basis.IDENTITY
+	if box.size.y < 0.35 * minf(box.size.x, box.size.z):
+		return Basis(Vector3.RIGHT, deg_to_rad(62.0)) * facing
+	if box.size.y > 2.6 * maxf(box.size.x, box.size.z):
+		return Basis(Vector3.BACK, deg_to_rad(-38.0)) * Basis(Vector3.UP, deg_to_rad(24.0)) * facing
+	return Basis(Vector3.UP, deg_to_rad(24.0)) * facing
+
+
+## The big one on the right.
+func _show_big(id: String) -> void:
+	if id == _shown_id:
+		return
+	_shown_id = id
+	if _shown:
+		_shown.queue_free()
+		_shown = null
+	if id.is_empty():
+		return
+	_shown = Node3D.new()
+	var thing := Items.make_mesh(id)
+	_shown.add_child(thing)
+	_stage.add_child(_shown)
+	var box := _bounds(thing)
+	thing.position -= box.get_center()
+	_facing = _best_side(box)
+	_shown.basis = _facing
+	var seen := _bounds(_shown)
+	(_stage.get_node("Camera") as Camera3D).size = maxf(seen.size.y * 1.1, Vector2(seen.size.x, seen.size.z).length() / 1.52) * 1.06
+	_clock = 0.0
+
+
+func _build_studio(pixels: Vector2i) -> SubViewport:
+	var studio := SubViewport.new()
+	studio.size = pixels
+	studio.own_world_3d = true
+	studio.transparent_bg = true
+	studio.msaa_3d = Viewport.MSAA_4X
+	add_child(studio)
 	var world := WorldEnvironment.new()
 	world.environment = Environment.new()
 	world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	world.environment.ambient_light_color = Color(0.72, 0.78, 0.86)
-	world.environment.ambient_light_energy = 0.75
-	_studio.add_child(world)
-	for light: Array in [[Vector3(-42, 38, 0), 1.7, Color(1, 0.94, 0.84)], [Vector3(-12, -130, 0), 1.1, Color(0.6, 0.78, 1)]]:
+	world.environment.ambient_light_color = Color(0.7, 0.72, 0.7)
+	world.environment.ambient_light_energy = 0.5
+	studio.add_child(world)
+	for light: Array in [[Vector3(-42, 38, 0), 2.1, Color(1, 0.9, 0.74)], [Vector3(-12, -140, 0), 0.9, Color(0.6, 0.72, 0.85)]]:
 		var lamp := DirectionalLight3D.new()
 		lamp.rotation_degrees = light[0]
 		lamp.light_energy = light[1]
 		lamp.light_color = light[2]
-		_studio.add_child(lamp)
+		studio.add_child(lamp)
 	var camera := Camera3D.new()
 	camera.name = "Camera"
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.position.z = 4.0
 	camera.near = 0.01
-	_studio.add_child(camera)
+	studio.add_child(camera)
 	camera.current = true
+	return studio
 
 
 func _bounds(thing: Node3D) -> AABB:
