@@ -31,7 +31,7 @@ var _message_tween: Tween
 var _prompt: KeyPrompt
 var _gauges: HudGauges
 var _hotbar_awake := 5.0
-var _ammo_row: HBoxContainer
+var _ammo_box: VBoxContainer
 var _ammo_count: Label
 var _ammo_note: Label
 var _subtitle_left := 0.0
@@ -116,13 +116,8 @@ func _process(_delta: float) -> void:
 
 	# The item list shows when something changes, then gets out of the way.
 	_hotbar_awake -= _delta
-	# (The weapon that is out stays, with its bullets under it.)
-	var weapon_out: bool = player.get_node("WeaponControls").is_out()
-	var stay := _hotbar_awake > 0.0 or weapon_out
-	hotbar.modulate.a = move_toward(hotbar.modulate.a, 1.0 if stay else 0.0, _delta * (6.0 if stay else 0.8))
-	for i in _quick_panels.size():
-		var show_it := _hotbar_awake > 0.0 or i == player.inventory.active_quick
-		_quick_panels[i].modulate.a = move_toward(_quick_panels[i].modulate.a, 1.0 if show_it else 0.0, _delta * (6.0 if show_it else 0.8))
+	hotbar.modulate.a = move_toward(hotbar.modulate.a, 1.0 if _hotbar_awake > 0.0 else 0.0,
+			_delta * (6.0 if _hotbar_awake > 0.0 else 0.8))
 	_update_ammo()
 
 	var ability: Ability = ability_holder.ability
@@ -200,40 +195,41 @@ func _build_quick_hotbar() -> void:
 		_quick_labels.append(item_label)
 
 
-## The bullets, on the right under the gun's name: "15 / 30" (in the gun / spare).
-func _build_ammo_row() -> void:
-	_ammo_row = HBoxContainer.new()
-	_ammo_row.alignment = BoxContainer.ALIGNMENT_END
-	_ammo_row.add_theme_constant_override("separation", 12)
-	_ammo_row.visible = false
+## The bullets of the gun that is out, in the bottom right corner: "15 / 30" (in the gun / spare).
+func _build_ammo_box() -> void:
+	_ammo_box = VBoxContainer.new()
+	_ammo_box.alignment = BoxContainer.ALIGNMENT_END
+	_ammo_box.add_theme_constant_override("separation", -4)
+	_ammo_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ammo_note = Label.new()
-	HudStyle.text(_ammo_note, HudStyle.spaced(HudStyle.HEAD, 1), 17)
-	_ammo_row.add_child(_ammo_note)
 	_ammo_count = Label.new()
-	HudStyle.text(_ammo_count, HudStyle.spaced(HudStyle.HEAD, 1), 30)
-	_ammo_row.add_child(_ammo_count)
-	hotbar.add_child(_ammo_row)
+	HudStyle.text(_ammo_note, HudStyle.spaced(HudStyle.HEAD, 1), 17)
+	HudStyle.text(_ammo_count, HudStyle.spaced(HudStyle.HEAD, 1), 36)
+	for label: Label in [_ammo_note, _ammo_count]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_ammo_box.add_child(label)
+	add_child(_ammo_box)
+	_ammo_box.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_ammo_box.offset_left = -346.0
+	_ammo_box.offset_right = -46.0
+	_ammo_box.offset_top = -130.0
+	_ammo_box.offset_bottom = -34.0
 
 
 func _update_ammo() -> void:
-	if _ammo_row == null:
-		_build_ammo_row()
+	if _ammo_box == null:
+		_build_ammo_box()
 	var ammo: Array = player.get_node("WeaponControls").ammo_now()
-	_ammo_row.visible = not ammo.is_empty()
+	_ammo_box.visible = not ammo.is_empty()
 	if ammo.is_empty():
 		return
-	var place := _quick_panels[player.inventory.active_quick].get_index() + 1
-	if _ammo_row.get_index() < place:
-		place -= 1
-	if _ammo_row.get_index() != place:
-		hotbar.move_child(_ammo_row, place)
 	_ammo_count.text = "%d / %d" % ammo
-	_ammo_note.text = ""
+	_ammo_note.text = Items.display_name(player.inventory.get_active_quick()).to_upper()
 	if ammo[0] == 0:
 		_ammo_note.text = "NO AMMO" if ammo[1] == 0 else "EMPTY  [%s] RELOAD" % Settings.action_key_text("reload")
 	var color := Color(0.9, 0.25, 0.18) if ammo[0] == 0 else HudStyle.BONE
 	_ammo_count.add_theme_color_override("font_color", color)
-	_ammo_note.add_theme_color_override("font_color", color)
+	_ammo_note.add_theme_color_override("font_color", color if ammo[0] == 0 else HudStyle.DIM)
 
 
 func _build_durability_bar() -> void:
@@ -264,6 +260,7 @@ func _refresh_quick_hotbar() -> void:
 			_quick_labels[i].text = "—"
 		_quick_labels[i].add_theme_color_override("font_color", HudStyle.BONE if selected else HudStyle.DIM)
 		_quick_labels[i].add_theme_font_size_override("font_size", 22 if selected else 17)
+		_quick_panels[i].modulate = Color.WHITE
 
 
 func _update_durability_bar() -> void:

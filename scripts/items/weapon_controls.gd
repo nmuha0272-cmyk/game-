@@ -223,7 +223,7 @@ func _server_fire() -> void:
 	var capacity: int = int(data.get("capacity", 0))
 	var loaded := int(item.get("loaded", capacity))
 	if loaded <= 0:
-		return  # (the right side of the screen says EMPTY)
+		return  # (the bottom right corner says EMPTY)
 
 	_cooldown = float(data.get("fire_delay", 0.2))
 	loaded -= 1
@@ -271,7 +271,7 @@ func _server_reload() -> void:
 	var reserve: Dictionary = item.get("reserve", {})
 	var have := int(reserve.get(ammo_type, 0))
 	if have <= 0:
-		return  # (the right side of the screen says NO AMMO)
+		return  # (the bottom right corner says NO AMMO)
 
 	var take := mini(capacity - loaded, have)
 	loaded += take
@@ -376,7 +376,7 @@ func _swing_melee(data: Dictionary, weapon_id: String, item: Dictionary) -> void
 		_sync_drawn(false)
 
 
-## The bullets in the gun that is out, for the right side of the screen:
+## The bullets in the gun that is out, for the bottom right corner of the screen:
 ## [in the gun, spare], or [] when no gun is out.
 func ammo_now() -> Array:
 	var item := inventory.get_active_quick()
@@ -385,10 +385,6 @@ func ammo_now() -> Array:
 	var data := Weapons.get_info(Items.weapon_id(item))
 	var reserve: Dictionary = item.get("reserve", {})
 	return [int(item.get("loaded", data.get("capacity", 0))), int(reserve.get(str(data.get("ammo", "")), 0))]
-
-
-func is_out() -> bool:
-	return _drawn
 
 
 # ------------------------------------------------------------- Sync
