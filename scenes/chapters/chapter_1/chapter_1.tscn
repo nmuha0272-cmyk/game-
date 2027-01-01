@@ -16802,15 +16802,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.7, -8.85, -46.6)
 script = ExtResource("33_x")
 item_id = "weapon_improvised_axe"
 
-[node name="weapon_flare_gun_2530" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_9mm_2530" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.2, -8.05, -78.9)
 script = ExtResource("33_x")
-item_id = "weapon_flare_gun"
+item_id = "ammo_9mm"
 
-[node name="ammo_flare_shell_2531" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_12ga_2531" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.9, -8.85, -79.6)
 script = ExtResource("33_x")
-item_id = "ammo_flare_shell"
+item_id = "ammo_12ga"
 
 [node name="weapon_rifle_2532" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.9, -8.9, -98.3)

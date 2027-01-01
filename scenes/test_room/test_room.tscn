@@ -549,7 +549,7 @@ item_id = "ammo_dart"
 [node name="AmmoFlare19" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0.2, -8.1)
 script = ExtResource("19_item_point")
-item_id = "ammo_flare_shell"
+item_id = "ammo_9mm"
 
 [node name="TeamMonitor" type="Node" parent="."]
 script = ExtResource("22_team")

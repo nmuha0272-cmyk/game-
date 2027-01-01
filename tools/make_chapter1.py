@@ -1847,7 +1847,7 @@ sc.node("KeyCheckpoint","Node","Puzzles",node_paths=["puzzle","checkpoint"],scri
 # Weapons for the ones who look around (the armory has most of them). They show on the map (M) by themselves.
 item("weapon_machete",(10.8,0.95,12.4))                                             # the shed
 item("weapon_improvised_axe",(27.7,-8.85,-46.6))                                     # Ethan's hideout
-item("weapon_flare_gun",(39.2,-8.05,-78.9)); item("ammo_flare_shell",(37.9,-8.85,-79.6))  # the safe room by the elevator
+item("ammo_9mm",(39.2,-8.05,-78.9)); item("ammo_12ga",(37.9,-8.85,-79.6))           # the safe room by the elevator
 item("weapon_rifle",(45.9,-8.9,-98.3))                                              # behind the boilers
 item("weapon_tranq",(57.0,-8.9,-92.3)); item("ammo_dart",(57.6,-8.9,-92.5))          # the cold room
 item("weapon_smg",(61.3,-8.8,-37.9))                                                # the vault

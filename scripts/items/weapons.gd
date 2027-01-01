@@ -119,6 +119,10 @@ const OWN := {
 	"improvised_axe": "res://assets/models/weapons/own_improvised_axe.glb",
 	"revolver": "res://assets/models/weapons/own_revolver.glb",
 	"shotgun": "res://assets/models/weapons/own_shotgun.glb",
+	"rifle": "res://assets/models/weapons/own_rifle.glb",
+	"smg": "res://assets/models/weapons/own_smg.glb",
+	"tranq": "res://assets/models/weapons/own_tranq.glb",
+	"suppressed_9mm": "res://assets/models/weapons/own_suppressed_9mm.glb",
 }
 
 

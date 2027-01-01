@@ -230,6 +230,7 @@ const INFO := {
 		"hint": "Stuns a monster. C takes it out (your light goes away).",
 		"extra": {"weapon": "tranq", "loaded": 1, "reserve": {"dart": 1}},
 	},
+	# (The flare gun is not in the game any more. It stays listed so old saves still load.)
 	"weapon_flare_gun": {
 		"name": "Flare Gun", "shape": "box", "size": Vector3(0.24, 0.16, 0.05),
 		"color": Color(0.5, 0.2, 0.12),
