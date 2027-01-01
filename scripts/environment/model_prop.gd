@@ -5,10 +5,14 @@ extends Node3D
 @export var model := ""
 ## Degrees to turn the model.
 @export var turn := 0.0
+## True: without the model there is nothing here at all (no simple shapes, nothing to bump into).
+@export var only_model := false
 
 
 func _ready() -> void:
 	if not ResourceLoader.exists(model):
+		if only_model:
+			queue_free()
 		return
 	for child in get_children():
 		if child is MeshInstance3D:

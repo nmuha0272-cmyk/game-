@@ -54,3 +54,6 @@ __pycache__/
 
 # The enemy models (sent by the team, not ours to share)
 assets/models/enemies/
+
+# Props from the "Free Prop Warehouse" Unreal pack (not ours to hand out): bench, paint cans, tool box
+/assets/models/warehouse/

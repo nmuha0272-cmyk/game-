@@ -1890,6 +1890,18 @@ for k,(x,y,z,yaw) in enumerate([(18,-9,-48.12,0),(-5,0,-15.75,0),(5.5,0,-0.35,0)
 for k,(x,z,yaw) in enumerate([(77.1,-62.5,0),(78.6,-62.4,20),(77.6,-69.5,180),(65.6,-65.9,90),(67.2,-66.1,75)]): setp(f"LabGlass{k}",[("lab_glass",GLASS if k%2 else GOO),("test_rack",WOOD)],(x,-8.1,z),yaw,shadow=False)
 for k,(x,z) in enumerate([(-5.2,-6.8),(-3.2,-12.4),(5.6,-10.6),(-13.6,-4.8),(7.4,-3.4)]): setp(f"StationPapers{k}",[("papers",SHEETS)],(x,0.03,z),random.uniform(0,360),scale=0.9,parent=St,shadow=False)
 
+# Props from the Free Prop Warehouse pack (private files: without them these places are just empty).
+WAREHOUSE={"wood_bench":((1.34,0.51,0.37),0),"tool_box":((0.43,0.30,0.30),0),"paint_cans":((0.80,0.26,0.61),90)}   # size along the wall, and how the model is turned to get that
+def warehouse(name,kind,pos,yaw=0):
+    size,turn=WAREHOUSE[kind]
+    sc.node(name,"StaticBody3D",U,groups=["chapter1_nav"] if pos[1]==-9 else None,transform=xform(pos,yaw),script=ER(SC("res://scripts/environment/model_prop.gd")),model=S(f"res://assets/models/warehouse/{kind}.glb"),turn=f"{turn:.1f}",only_model="true")
+    sc.node("CollisionShape3D","CollisionShape3D",f"{U}/{name}",transform=xform((0,size[1]/2,0)),shape=SR(sc.sub("BoxShape3D",size=v3(*size))))
+for k,(kind,x,y,z,yaw) in enumerate([
+        ("wood_bench",-0.52,0,-11.25,90),("wood_bench",6.5,-9,-76.24,180),("wood_bench",59.0,-9,-36.44,180),("wood_bench",74.0,-9,-90.04,180),("wood_bench",57.3,-9,-4.64,180),
+        ("tool_box",59.3,-8.49,-36.44,172),("tool_box",47.78,-9,-93.4,-98),("tool_box",5.3,-9,-76.2,168),("tool_box",49.78,-9,-52.7,-84),
+        ("paint_cans",45.64,-9,-67.6,-90),("paint_cans",59.0,-9,-4.78,180),("paint_cans",47.62,-9,-95.2,-90),("paint_cans",25.14,-9,-43.9,-90)]):
+    warehouse(f"Warehouse{k+1}",kind,(x,y,z),yaw)
+
 # ============================================================ LITTLE THINGS (Retro Horror - Puzzle Item Pack by josuecandela, CC-BY-4.0)
 def pack(name,model,pos,yaw=0,pitch=0,roll=0,size=1.0):
     vals=xform(pos,yaw,pitch,roll)
