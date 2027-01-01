@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreEntry" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_entry"]
+
+[resource]
+script = ExtResource("1_entry")
+id = "personal_son_ethan_chapel"
+title = "Page From Ethan's Notebook"
+type = 3
+text = "Eli,\n\nI sat in here for a whole night. It's the only room where he stops at the door. I don't think it's because of God. I think it's the candles. He can't smell anything over the candles.\n\nI counted the beds in this place. There are more beds than there are names in the book.\n\nRemember when we got lost at the lake and you said as long as one of us keeps talking, we aren't lost? I keep talking. I've been talking the whole time.\n- E"
+owner_character = 0
+voice_line = "I can hear him say it. ...Keep talking, Ethan. I'm coming."

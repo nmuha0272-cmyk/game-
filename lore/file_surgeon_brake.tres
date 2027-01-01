@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreEntry" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_entry"]
+
+[resource]
+script = ExtResource("1_entry")
+id = "file_surgeon_brake"
+title = "The Surgeon's Last Page"
+type = 0
+text = "I have taken the brake handle out of the elevator and locked it in my cabinet. Nothing goes up now. Nothing comes up either.\n\nWe gave him three more inches every month and he thanked us every time. Last night he stood up off my table with the straps still on. He looked through the gallery window at the men who pay for this. He is as tall as the window now.\n\nIf you are reading this, you opened the cabinet. Then he has heard it.\n\nDon't put out the candles in the chapel. Don't run in the long hall. There is a bolted door at the west end: pull the lever and DON'T look back."
+owner_character = -1
+voice_line = ""

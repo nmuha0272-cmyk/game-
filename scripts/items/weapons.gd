@@ -253,6 +253,10 @@ static func make_small_thing(id: String) -> Node3D:
 				ring.rotation_degrees = Vector3(0, 90, 90)
 				thing.add_child(ring)
 			_add(thing, [_part(Vector3(0.059, 0.0025, 0.045), Vector3(0, -0.0245, 0.024), gauze.darkened(0.06))])
+		"brake_handle":
+			var iron := Color(0.30, 0.30, 0.31)
+			_add(thing, [_up(0.016, 0.24, Vector3(0, 0.0, 0), iron), _up(0.026, 0.10, Vector3(0, 0.12, 0), Color(0.5, 0.06, 0.04)), _up(0.030, 0.014, Vector3(0, 0.065, 0), iron),
+				_part(Vector3(0.075, 0.05, 0.05), Vector3(0.012, -0.135, 0), iron), _part(Vector3(0.03, 0.03, 0.056), Vector3(0.04, -0.135, 0), BLACK)])
 		"antiseptic":
 			var glass := Color(0.33, 0.15, 0.05)
 			_add(thing, [_up(0.021, 0.062, Vector3(0, -0.01, 0), glass), _up(0.011, 0.014, Vector3(0, 0.027, 0), glass), _up(0.0135, 0.014, Vector3(0, 0.04, 0), Color(0.85, 0.83, 0.78)),

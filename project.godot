@@ -198,6 +198,11 @@ sync_walk={
 ]
 }
 
+[navigation]
+
+world/map_use_async_iterations=false
+world/region_use_async_iterations=false
+
 [rendering]
 
 textures/default_filters/anisotropic_filtering_level=4

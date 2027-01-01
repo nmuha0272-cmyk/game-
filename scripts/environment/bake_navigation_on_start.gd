@@ -36,7 +36,8 @@ func _ready() -> void:
 			break
 	if not _reaches_everything(made):
 		push_warning("The monsters' floor map has holes: they may not find their way everywhere.")
-	# (No background work: after a level restart the game never finished it.)
+	# (No background work: the game sometimes never finished it, and then the monsters had no map at
+	# all. project.godot switches it off for the whole game; this is only to be sure.)
 	NavigationServer3D.map_set_use_async_iterations(get_world_3d().navigation_map, false)
 	NavigationServer3D.region_set_use_async_iterations(get_rid(), false)
 	for i in 5:
@@ -50,6 +51,7 @@ func _ready() -> void:
 		navigation_mesh = null
 		await get_tree().physics_frame
 	if not _in_use():
+		navigation_mesh = made  # (better late than never)
 		push_warning("The game did not take the monsters' floor map.")
 	_done()
 

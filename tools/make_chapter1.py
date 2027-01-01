@@ -53,7 +53,7 @@ sky=sc.sub("Sky", sky_material=SR(night_sky))
 env=sc.sub("Environment", background_mode="2", sky=SR(sky), ambient_light_source="2", ambient_light_color=col(0.18,0.22,0.28), ambient_light_energy="0.22",
            tonemap_mode="2", tonemap_exposure="1.25", ssao_enabled="true", glow_enabled="true", glow_intensity="1.0", glow_bloom="0.08", glow_hdr_threshold="0.9", volumetric_fog_enabled="true", volumetric_fog_density="0.022",
            volumetric_fog_albedo=col(0.7,0.75,0.8), volumetric_fog_length="45.0", adjustment_enabled="true", adjustment_contrast="1.08", adjustment_saturation="0.94")
-navmesh=sc.sub("NavigationMesh", geometry_parsed_geometry_type="1", geometry_source_geometry_mode="1", geometry_source_group_name='&"chapter1_nav"', agent_height="2.0", agent_radius="0.5", agent_max_climb="0.25", filter_baking_aabb="AABB(0, -10, -100, 90, 6, 66)")
+navmesh=sc.sub("NavigationMesh", geometry_parsed_geometry_type="1", geometry_source_geometry_mode="1", geometry_source_group_name='&"chapter1_nav"', agent_height="2.0", agent_radius="0.5", agent_max_climb="0.25", filter_baking_aabb="AABB(0, -10, -100, 95, 6, 99)")
 
 sc.node("Chapter1","Node3D",script=ER(S_CHAPTER))
 sc.node("WorldEnvironment","WorldEnvironment",".",environment=SR(env))
@@ -66,7 +66,7 @@ for g in ["Exterior","Station","Underground","Puzzles","Lore","Lights","Sound","
 
 # The rooms where people were treated and watched get hospital walls (scripts/environment/station_dress.gd).
 CLINIC={"DoorSlotD4","AirlockInnerSlot","TunnelLab","SpecimenLab","ArchiveSlot","MorgueHall","MorgueHallS","Morgue","ColdDoorSlot","ColdRoom","DormSlot","DormBunks",
-        "DormLink","DormUtility","ShowerRoom","ObsDoorSlot","ObsHallA","ObsHallB","ObsHallC","BoothDoorSlot","Booth"}
+        "DormLink","DormUtility","ShowerRoom","OldDoorSlot","Admissions","PatientHall","PatientDoor1","PatientDoor2","PatientDoor3","PatientDoor4","Patient1","Patient2","Patient3","Patient4","SurgeryDoorSlot","SurgeryHall","WestHall","ShortcutSlot","ChapelSlot","Chapel","BathsSlot","Baths","XraySlot","XrayRoom","TheatreSlot","Theatre","TheatreGallery","LaundrySlot","Laundry","ObsDoorSlot","ObsHallA","ObsHallB","ObsHallC","BoothDoorSlot","Booth"}
 CARVED=[]  # every room and corridor, for the in-game map (see the end of this file)
 def B(name,parent,c,s,mt=CONC,collide=True,yaw=0,pitch=0,op=None):
     if name in CLINIC and mt==ROCK: mt=CLINIC_WALL
@@ -161,6 +161,10 @@ ROOM_COLORS=[
  (64.3,80.1,-57.9,-36.9,(0.30,0.50,1.0),(0.10,0.20,0.65)), # comms: radio blue
  (26.4,48.1,-100,-77.1,(1.0,0.62,0.20),(0.90,0.40,0.04)), # boilers: furnace orange
  (48.9,61.1,-95.1,-77,(0.50,0.82,1.0),(0.45,0.65,0.75)), # morgue: ice
+ (79,91.5,-57,-47.9,(0.75,1.0,0.70),(0.24,0.42,0.26)), # admissions: sick green
+ (77,94,-47.9,-19.95,(0.70,0.95,1.0),(0.20,0.38,0.42)), # the patient hall and its rooms: cold
+ (63,73.5,-31.1,-19.95,(1.0,0.62,0.25),(0.45,0.28,0.10)), # the chapel: candles
+ (51,91,-36,-15.9,(1.0,0.50,0.36),(0.55,0.14,0.10)),   # the surgery hall: raw red
  (7,31,-75.1,-45.4,(0.80,1.0,0.38),(0.50,0.45,0.06)),  # the tunnels: sour yellow-green
 ]
 def room_color(x,y,z):
@@ -931,8 +935,8 @@ inst("fuse","FuseBoxEast","Puzzles",(45.95,-7.6,-70),-90); inst("fuse","FuseBoxW
 inst("lamp","PowerLamp","Puzzles",(38,-5.4,-59.2),0)
 gate("PowerGate","Puzzles",["../Generator","../FuseBoxEast","../FuseBoxWest"],["../RoomLights","../PowerLamp"],msg="Power restored. The elevator panel flickers on.")
 sc.node("OverrideRead","Node","Puzzles",script=ER(S_LORECHK),lore_id=S("file_containment_order"))
-gate("ConsolesEnabled","Puzzles",["../PowerGate","../OverrideRead","../ElevatorKeySlot","../DormBreakers","../CommsGate"],[])
-CONSOLE_NEEDS=S("Dead. It needs power, the override procedure (the Containment Order), the elevator key (in the Archive), the DORM WING's aux power, and the SURFACE RELAY (Comms, north of the Lab).")
+gate("ConsolesEnabled","Puzzles",["../PowerGate","../OverrideRead","../ElevatorKeySlot","../DormBreakers","../CommsGate","../BrakeSlot"],[])
+CONSOLE_NEEDS=S("Dead. It needs power, the override procedure (the Containment Order), the elevator key (in the Archive), the DORM WING's aux power, the SURFACE RELAY (Comms, north of the Lab), and its BRAKE HANDLE (the old hospital, past Ward Zero).")
 inst("console","ConsoleWest","Puzzles",(31.5,-9,-61),90,np=["requires"],requires=NP("../ConsolesEnabled"),requires_message=CONSOLE_NEEDS)
 inst("console","ConsoleEast","Puzzles",(44.5,-9,-75.5),-90,np=["requires"],requires=NP("../ConsolesEnabled"),requires_message=CONSOLE_NEEDS)
 gate("DualKey","Puzzles",["../ConsoleWest","../ConsoleEast"],[],msg="Override accepted. Everyone into the elevator!")
@@ -1933,6 +1937,111 @@ inst("lfile","WardLog","Lore",(85.1,-7.9,-65.75),-80,entry=ER(LORE("file_ward_ze
 item("antiseptic",(86.9,-8.85,-62.9)); item("bandage",(86.9,-8.85,-63.3)); item("battery",(87.0,-8.85,-83.6)); item("ammo_12ga",(89.0,-8.85,-83.7)); item("flare",(91.2,-8.85,-76.5)); item("battery",(83.0,-8.85,-83.3))
 hand(1,(82.1,-7.55,-72.9),"+x",12); hand(3,(82.1,-7.75,-74.9),"+x",-70); hand(2,(84.9,-7.5,-76.6),"-x",-8); hand(4,(85.35,-7.6,-79.5),"+x",20)
 label("WardScratch",U,(82.13,-7.2,-80.6),90,"IT IS NOT A CHAIR FOR SITTING",size=0.0034,font=40,color=(0.42,0.07,0.05),outline="0")
+# ============================================================ THE OLD HOSPITAL (past Ward Zero: required, makes the chapter longer)
+# The elevator's brake handle is in here. Admissions: answer the call board's bells in the four patient
+# rooms, and the surgery doors open. Then find four X-rays (X-ray room, laundry, chapel, baths), hang them on
+# the light box, and the numbers in them open the surgeon's cabinet in the theatre. Taking what's in it
+# wakes him up: run west, past the safe room, and pull the lever. That door comes out by the Specimen
+# Vault, so the way back to the elevator is short. What you see in it: old_hospital.gd.
+for n,c,sz in [("OldDoorSlot",(83.5,-7.475,-57.5),(2,3.05,1.8)),("Admissions",(85.25,-7.475,-52.4),(11.5,3.05,8.8)),("PatientHall",(85.5,-7.475,-34.0),(3,3.05,28.2)),
+               ("PatientDoor1",(87.3,-7.85,-44),(0.9,2.3,1.4)),("Patient1",(90.5,-7.65,-44),(5.8,2.7,5)),("PatientDoor2",(87.3,-7.85,-37),(0.9,2.3,1.4)),("Patient2",(90.5,-7.65,-37),(5.8,2.7,5)),
+               ("PatientDoor3",(83.7,-7.85,-32.5),(0.9,2.3,1.4)),("Patient3",(80.5,-7.65,-32.5),(5.8,2.7,5)),("PatientDoor4",(87.3,-7.85,-29.5),(0.9,2.3,1.4)),("Patient4",(90.5,-7.65,-29.5),(5.8,2.7,5)),
+               ("SurgeryDoorSlot",(85.5,-7.475,-19.5),(2,3.05,1.4)),("SurgeryHall",(70.6,-7.475,-17.5),(38.8,3.05,3)),("WestHall",(52.6,-7.65,-26.95),(2.8,2.7,16.1)),
+               ("ShortcutSlot",(52.6,-7.475,-35.5),(2,3.05,1.4)),("ChapelSlot",(68.5,-7.85,-19.5),(2,2.3,1.4)),("Chapel",(68.5,-7,-25.5),(10,4,11)),
+               ("BathsSlot",(78.8,-7.85,-19.5),(1.6,2.3,1.4)),("Baths",(79,-7.65,-24.1),(7,2.7,8.2)),("XraySlot",(83.8,-7.85,-15.5),(1.6,2.3,1.4)),("XrayRoom",(83.75,-7.65,-11.5),(8.5,2.7,7)),
+               ("TheatreSlot",(71,-7.85,-15.5),(2,2.3,1.4)),("Theatre",(71.25,-7,-10),(10.5,4,10)),("TheatreGallery",(77.5,-6.1,-10),(2.2,1.8,5.8)),("TheatreNiche",(71,-7.5,-4.75),(1.4,0.8,0.9)),
+               ("LaundrySlot",(58.8,-7.85,-15.5),(1.6,2.3,1.4)),("Laundry",(59.25,-7.65,-9.25),(9.5,2.7,11.5))]:
+    B(n,R,c,sz,ROCK,collide=False,op=2)
+sc.node("OldHospital","Node3D",U,transform=xform((0,-9,0)),script=ER(SC("res://scripts/environment/old_hospital.gd")))
+inst("door","OldHospitalDoor","Puzzles",(82.5,-9,-57.5),0)
+label("OldHospitalSign",U,(83.5,-6.45,-58.06),180,"OLD HOSPITAL\nCLOSED. THERE IS NO HOSPITAL HERE.",size=0.0030,font=32,color=(0.8,0.75,0.6))
+label("OldHospitalScratch",U,(82.13,-7.5,-61.8),90,"DON'T LET THEM RING\n- E",size=0.0032,font=40,color=CHALK,outline="0")
+OHLAMPS=[("Adm1",(82.5,-6.1,-52.5),0.7,0.35),("Adm2",(88.6,-6.1,-51.5),0.5,0.8),("Hall1",(85.5,-6.1,-45.5),0.45,0.6),("Hall2",(85.5,-6.1,-35.8),0.35,0.95),("Hall3",(85.5,-6.1,-25.5),0.5,0.5),
+         ("Room1",(90.0,-6.5,-44),0.4,0.45),("Room2",(90.0,-6.5,-37),0.3,0.9),("Room3",(80.8,-6.5,-32.5),0.35,0.7),("Room4",(89.4,-6.5,-29.5),0.35,0.85),
+         ("Surg1",(85.5,-6.1,-17.5),0.5,0.4),("Surg2",(76.0,-6.1,-17.5),0.35,0.9),("Surg3",(65.5,-6.1,-17.5),0.4,0.6),("Surg4",(56.0,-6.1,-17.5),0.4,0.75),("West1",(52.6,-6.5,-27.0),0.4,0.8),("Baths1",(79.0,-6.5,-24.5),0.45,0.55)]
+for k,(n,pos,e,f) in enumerate(OHLAMPS): light("OH"+n,"Lights",pos,energy=round(e*1.9,2),rng=7.5,flicker=f,shadow=k%2==0,fixture="tube")
+light("OHXray","Lights",(85.8,-6.5,-12.5),color=(1,0.16,0.08),energy=1.5,rng=7,flicker=0.1)
+light("OHTheatreLamp","Lights",(71,-6.75,-9.9),color=(1,0.9,0.72),energy=3.0,rng=8,flicker=0.25,fixture=None)
+light("OHGallery","Lights",(78.3,-5.5,-10),color=(0.75,0.85,1),energy=0.5,rng=3.2,shadow=False,fixture=None)
+light("OHLaundry","Lights",(60.2,-6.5,-6.4),color=(1,0.8,0.5),energy=2.2,rng=8,flicker=0.35)
+light("OHCandles","Lights",(68.5,-7.9,-28.4),color=(1,0.55,0.2),energy=2.6,rng=9,flicker=0.15,fixture=None)
+light("OHWindow","Lights",(68.5,-6.6,-30.2),color=(0.6,0.5,1),energy=0.9,rng=7,shadow=False,fixture=None)
+sc.node("OldHospitalDrone","AudioStreamPlayer3D","Sound",transform=xform((80,-7,-34)),stream=ER(DRONE),volume_db="-11.0",pitch_scale="0.8",unit_size="18.0",autoplay="true")
+sc.node("OldHospitalNoises","AudioStreamPlayer3D","Sound",transform=xform((70,-7,-18)),unit_size="8.0",script=ER(S_RAND),
+        sounds=f'Array[AudioStream]([{ER(CLANK)}, {ER(CREAK)}, {ER(DRIP)}, {ER(A("wheel_squeak.wav"))}])',area_size=v3(34,2,20),min_delay="7.0",max_delay="18.0")
+checkpoint("OldHospital",8,(83.6,-7.5,-54.6),(4,3,2),[(-1,0),(0.2,0),(1.2,0),(0,1.0)])
+# --- admissions: the counter and the call board
+def touchy(name,parent,pos,yaw,script,size,middle=(0,0,0),np=None,**props):
+    sc.node(name,"StaticBody3D",parent,node_paths=np,transform=xform(pos,yaw),script=ER(SC(script)),**props)
+    sc.node("CollisionShape3D","CollisionShape3D",f"{parent}/{name}",transform=xform(middle),shape=SR(sc.sub("BoxShape3D",size=v3(*size))))
+BX("AdmissionsCounter",NPROP,87.55,88.2,-9,-7.97,-54.5,-50.5,DWOOD)
+inst("lfile","AdmissionsRules","Lore",(87.95,-7.92,-51.8),-85,entry=ER(LORE("file_admissions_rules")))
+for k,(x,y,z,yaw) in enumerate([(93.36,-7.75,-43.2,-90),(93.36,-7.75,-36.2,-90),(77.64,-7.75,-31.7,90),(93.36,-7.75,-28.7,-90)]):
+    touchy(f"CallCord{k+1}","Puzzles",(x,y,z),yaw,"res://scripts/puzzles/call_cord.gd",(0.34,1.0,0.24),np=["board"],board=NP("../CallBoard"),room=str(k+1),prompt_text=S("Pull the cord"))
+touchy("CallBoard","Puzzles",(89.4,-7.35,-48.06),180,"res://scripts/puzzles/nurse_call.gd",(1.3,0.72,0.14),np=["cords"],cords="["+", ".join(NP(f"../CallCord{k}") for k in (1,2,3,4))+"]",prompt_text=S("Switch the call board on"))
+label("CallBoardSign",U,(89.4,-6.78,-48.05),180,"ANSWER EVERY BELL",size=0.0028,font=32,color=(0.75,0.68,0.5))
+inst("door","SurgeryDoor","Puzzles",(84.5,-9,-19.5),0,puzzle_controlled="true")
+gate("CallGate","Puzzles",["../CallBoard"],["../SurgeryDoor"],msg="The bells stop. At the end of the hall, the surgery doors unlock.")
+# --- the patient rooms (the bed of room 4 is on the ceiling)
+for k,(x,z,yaw) in enumerate([(91.9,-44,-90),(91.9,-37,-90),(79.1,-32.5,90)]):
+    parts=[("bed_frame",METAL),("mattress",TICKING)]+([("pillow",TICKING,(0,0,-0.74),6),("blanket",WOOL,(0,0,0.02))] if k==0 else [("pillow",TICKING,(0.05,0,-0.7),-15)] if k==2 else [])
+    setp(f"PatientBed{k+1}",parts,(x,-9,z),yaw,collide=((0.9,0.6,1.95),(0,0.3,0)))
+item("battery",(88.4,-8.85,-46.0)); item("ammo_38",(93.0,-8.1,-45.4)); item("bandage",(88.5,-8.85,-35.0)); item("flare",(78.1,-8.85,-30.6)); item("antiseptic",(88.3,-8.85,-31.5))
+inst("locker","PatientLocker",U,(88.2,-9,-42.0),180); inst("locker","HallLocker",U,(84.35,-9,-37.2),90)
+area("PatientScare","Triggers",(85.5,-7.65,-38.5),(3,2.7,2),S_SCARE,steps_from=v3(85.5,-5.9,-46),steps_to=v3(85.5,-5.9,-24),steps="7",message=S("Bare feet run across the ceiling."))
+area("CeilingBedScare","Triggers",(90.2,-7.65,-29.5),(3,2.7,4),S_SCARE,sound=ER(CREAK),message=S("The bed is on the ceiling. The straps are still swinging."))
+# --- the surgery hall: people under sheets, a safe room, the lever to the short way back
+for k,(x,z) in enumerate([(80.9,-16.55),(65.2,-16.55),(62.9,-16.55)]):
+    setp(f"HallBody{k}",[("steel_table",STEEL),("body_sheet",SHEET,(0,0.885,-0.03))]+([("hanging_arm",CORPSE,(0.47,0.86,-0.1),90)] if k==1 else []),(x,-9,z),90 if k!=1 else -90,collide=((0.85,1.1,2.05),(0,0.55,0)),parent=NPROP)
+safe_room("SafeRoomHospital",58.6,-19.35,8,"ALMOST OUT.\nTHE LEVER IS AROUND\nTHE CORNER\n- E",loot=("battery","bandage","antiseptic"))
+inst("lever","WestLever","Puzzles",(53.95,-7.7,-32.8),-90,one_way="true",prompt_text=S("Pull the bolt back"))
+inst("door","ShortcutDoor","Puzzles",(51.6,-9,-35.5),0,puzzle_controlled="true")
+gate("ShortcutGate","Puzzles",["../WestLever"],["../ShortcutDoor"],msg="A heavy bolt slides back. Cold air: you know this hallway.")
+label("WestSign",U,(53.94,-6.9,-32.8),-90,"TO THE VAULT AND THE ELEVATOR",size=0.0026,font=32,color=(0.85,0.8,0.6)); label("WestChalk",U,(51.26,-7.3,-22.6),90,"E  ->",size=0.006,font=48,color=CHALK,outline="0")
+label("ShortcutSign",U,(52.6,-6.5,-36.06),180,"NO EXIT\nBOLTED FROM THE OTHER SIDE",size=0.0028,font=32,color=(0.85,0.6,0.4))
+inst("locker","SurgeryLocker",U,(89.6,-9,-16.45),180)
+# --- the four X-rays, the light box, and the cabinet
+touchy("XrayFilm1","Puzzles",(86.4,-8.07,-11.0),25,"res://scripts/puzzles/xray_film.gd",(0.42,0.10,0.48),number="1",prompt_text=S("Take the X-ray"))
+touchy("XrayFilm2","Puzzles",(68.4,-8.0,-29.45),170,"res://scripts/puzzles/xray_film.gd",(0.42,0.10,0.48),number="2",prompt_text=S("Take the X-ray"))
+touchy("XrayFilm3","Puzzles",(63.0,-8.07,-5.8),80,"res://scripts/puzzles/xray_film.gd",(0.42,0.10,0.48),number="3",prompt_text=S("Take the X-ray"))
+touchy("XrayFilm4","Puzzles",(79.0,-8.47,-27.75),-12,"res://scripts/puzzles/xray_film.gd",(0.42,0.10,0.48),number="4",prompt_text=S("Take the X-ray"))
+BX("XrayTable",NPROP,85.3,87.4,-8.19,-8.1,-11.45,-10.55,METAL); BX("XrayTableFoot",NPROP,85.9,86.8,-9,-8.19,-11.2,-10.8,STEEL); BX("XrayColumn",U,87.5,87.9,-9,-6.4,-11.2,-10.8,METAL); BX("XrayArm",U,86.2,87.6,-7.05,-6.85,-11.1,-10.9,METAL); BX("XrayHead",U,86.1,86.55,-7.4,-6.8,-11.25,-10.75,BLACK)
+BX("LaundryTable",NPROP,61.9,63.7,-9,-8.1,-6.2,-5.4,DWOOD); BX("LaundryDrums",NPROP,55.0,61.0,-9,-7.5,-4.4,-3.5,METAL); BX("BathStool",NPROP,78.75,79.25,-9,-8.5,-28.0,-27.5,DWOOD)
+BX("Altar",NPROP,67.3,69.7,-9,-8.04,-29.9,-29.2,DWOOD)
+BX("PewsA",NPROP,64.45,67.35,-9,-8.58,-27.2,-26.6,DWOOD); BX("PewsB",NPROP,64.45,67.35,-9,-8.58,-25.7,-25.1,DWOOD); BX("PewsC",NPROP,64.45,67.35,-9,-8.58,-24.2,-23.6,DWOOD); BX("PewsD",NPROP,64.45,67.35,-9,-8.58,-22.7,-22.1,DWOOD)
+BX("PewsE",NPROP,69.65,72.55,-9,-8.58,-27.2,-26.6,DWOOD); BX("PewsF",NPROP,69.65,72.55,-9,-8.58,-25.7,-25.1,DWOOD); BX("PewsG",NPROP,69.65,72.55,-9,-8.58,-22.7,-22.1,DWOOD)
+for k,(x,z) in enumerate([(76.45,-26.6),(76.45,-23.6),(81.55,-26.6),(81.55,-23.6)]): BX(f"Bathtub{k}",NPROP,x-0.8,x+0.8,-9,-8.52,z-0.38,z+0.38,BLACK)
+sc.node("OperatingTable","StaticBody3D",NPROP,transform=xform((71,-8.55,-9.9))); sc.node("CollisionShape3D","CollisionShape3D",NPROP+"/OperatingTable",shape=SR(sc.sub("BoxShape3D",size=v3(0.62,0.9,2.0))))
+touchy("XrayBox","Puzzles",(83.6,-7.4,-8.06),180,"res://scripts/puzzles/xray_box.gd",(2.5,0.9,0.16),np=["films","source"],films="["+", ".join(NP(f"../XrayFilm{k}") for k in (1,2,3,4))+"]",source=NP("../CabinetKeypad"))
+inst("lfile","XrayOrders","Lore",(86.9,-8.1,-10.8),10,entry=ER(LORE("file_xray_orders")))
+inst("keypad","CabinetKeypad","Puzzles",(72.3,-7.6,-5.03),180)
+sc.node("CabinetDoor","AnimatableBody3D","Puzzles",node_paths=["sound"],transform=xform((71,-7.5,-5.03)),script=ER(S_MOVER),open_offset=v3(-1.42,0,0.0),move_time="1.6",sound=NP("Sound"))
+sc.node("CollisionShape3D","CollisionShape3D","Puzzles/CabinetDoor",shape=SR(sc.sub("BoxShape3D",size=v3(1.5,0.9,0.06)))); sc.node("Mesh","MeshInstance3D","Puzzles/CabinetDoor",mesh=SR(sc.sub("BoxMesh",size=v3(1.5,0.9,0.05))),**{"surface_material_override/0":METAL})
+sc.node("Sound","AudioStreamPlayer3D","Puzzles/CabinetDoor",stream=ER(CREAK),unit_size="8.0")
+label("CabinetSign",U,(71,-6.85,-5.04),180,"SURGEON'S CABINET",size=0.0028,font=32,color=(0.8,0.75,0.6))
+item("brake_handle",(71.1,-7.78,-4.75)); inst("lfile","SurgeonPage","Lore",(70.6,-7.9,-4.7),170,entry=ER(LORE("file_surgeon_brake")))
+sc.node("SurgeryAlarm","Node3D","Puzzles",script=ER(S_LIGHTS))
+for k,(x,z) in enumerate([(71,-12),(80,-17.5),(69,-17.5),(57,-17.5),(52.6,-23),(52.6,-31)]): light(f"Alarm{k}","Puzzles/SurgeryAlarm",(x,-6.4,z),color=(1,0.06,0.03),energy=1.1,rng=7,pulse=True,shadow=False,fixture=None)
+sc.node("AlarmBell","AudioStreamPlayer3D","Puzzles/SurgeryAlarm",transform=xform((71,-6.5,-15)),stream=ER(A("call_bell.wav")),unit_size="14.0",pitch_scale="0.8")
+gate("CabinetGate","Puzzles",["../CabinetKeypad"],["../CabinetDoor","../SurgeryAlarm"],msg="The cabinet slides open. Every lamp in the wing turns red.")
+if LONG_MAN_ON:
+    sc.node("HuntSpot","Marker3D","Monsters",transform=xform((88.3,-9,-17.5)))
+    sc.node("SurgeryHunt","Node","Puzzles",node_paths=["puzzle","monster","spot"],script=ER(SC("res://scripts/puzzles/hunt_when_solved.gd")),puzzle=NP("../CabinetGate"),monster=NP("../../Monsters/LongMan"),spot=NP("../../Monsters/HuntSpot"),delay="9.0",message=S("He heard the cabinet. RUN. West!"))
+inst("lpersonal","EthanChapel","Lore",(65.6,-8.53,-25.45),20,entry=ER(LORE("personal_son_ethan_chapel")))
+item("medkit",(72.3,-8.85,-29.8)); item("ammo_9mm",(81.9,-8.85,-20.6)); item("battery",(66.5,-8.85,-14.4)); item("ammo_12ga",(54.9,-8.85,-7.0)); item("flare",(80.1,-8.85,-8.6))
+inst("locker","LaundryLocker",U,(55.0,-9,-11.6),90); inst("locker","TheatreLocker",U,(75.95,-9,-6.0),-90)
+area("LaundryScare","Triggers",(59.5,-7.65,-9.0),(8,2.7,2),S_SCARE,pack_sound=S("groan"),sound=ER(CLANK),sound_volume_db="-6.0",message=S("One of the sheets is breathing."))
+area("BathScare","Triggers",(79,-7.65,-25.5),(4,2.7,2),S_SCARE,sound=ER(DRIP),message=S("The water in the last tub is warm."))
+stinger("ChapelSting",(68.5,-7.5,-24),(6,3,3),msg="The candles are burning. Somebody lit them today.")
+# --- where the handle goes
+inst("fuse","BrakeSlot","Puzzles",(41.4,-7.6,-59.05),180,item_id=S("brake_handle"),insert_time="1.0",engineer_insert_time="1.0",label_text=S("BRAKE HANDLE"))
+sc.node("BrakeSign","Label3D",U,transform=xform((41.4,-6.5,-59.05),180),pixel_size="0.0028",text=S("NO BRAKE HANDLE, NO ELEVATOR\n(OLD HOSPITAL - PAST WARD ZERO)"),font_size="32",modulate=col(1,0.8,0.4))
+for tex,pos,w,h,side,spin in [("blood_drag",(85.3,-9,-24),1.0,3.0,"floor",4),("blood_splat_b",(85.8,-9,-21.6),1.6,1.6,"floor",70),("blood_splat_a",(91.0,-9,-37.4),1.4,1.4,"floor",30),("blood_drip",(93.4,-7.5,-37.6),1.5,2.0,"-x",0),
+    ("blood_drag",(78.5,-9,-17.6),1.0,3.2,"floor",86),("blood_drag",(73.2,-9,-17.4),1.0,3.0,"floor",95),("blood_splat_b",(71.6,-9,-12.6),2.2,2.2,"floor",10),("blood_splat_a",(70.0,-9,-8.6),1.5,1.5,"floor",140),("blood_drip",(66,-7.2,-7.0),1.8,2.3,"+x",0),
+    ("blood_splat_a",(80.6,-9,-26.2),1.2,1.2,"floor",0),("blood_drag",(59.4,-9,-6.6),1.0,2.4,"floor",15),("grime",(85.5,-9,-44),2.6,2.6,"floor",40),("grime",(68.5,-9,-25),3.0,3.0,"floor",80),("grime",(79,-9,-23),3.0,3.0,"floor",10)]:
+    decal(tex,pos,w,h,side,spin)
+for h in [(1,(84,-7.6,-30.9),"+x",10),(4,(84,-7.9,-29.9),"+x",-12),(3,(84,-7.8,-28.4),"+x",-80,0.5),(2,(87,-7.5,-22.4),"-x",-8),(1,(69.9,-7.5,-16),"-z",14),(3,(72.6,-7.8,-16),"-z",70,0.5)]: hand(*h)
+for n,p_ in [("OldHospitalHall",(85.5,-9,-26)),("OldHospitalLaundry",(59,-9,-11.5)),("OldHospitalSurgery",(77,-9,-17.5))]: sc.node(n,"Marker3D","Monsters/EnemySpots",transform=xform(p_))
 # walls that every long room gets: rust running down from the pipes, damp, cracks
 def dirty_wall(side,fixed,a,b,step=3.2):
     t=a+random.uniform(0.4,1.4)
@@ -2008,9 +2117,10 @@ for k,z in enumerate([-62,-66,-70,-74]):
 # ============================================================ THE MAP (M): the real rooms, written for scripts/ui/map_menu.gd
 NAMES={"Junction":"Junction","PowerRoom":"Power room","Darkroom":"Darkroom","DormBunks":"Dorm","TunnelT":"Tunnel","Cell":"Cell","SupplyRoom":"Supplies",
  "ShowerRoom":"Showers","Armory":"Armory","PumpRoom":"Pumps","ElevatorRoom":"Elevator room","Shaft":"Elevator","GaugeRoom":"Gauges","BoilerRoom":"Boilers","Booth":"Booth","Hideout":"Ethan's hideout",
- "Vault":"Vault","ComputerRoom":"Computers","SpecimenLab":"Lab","Morgue":"Morgue","ColdRoom":"Cold room","Archive":"Archive","RadioRoom":"Radio","AntennaRoom":"Antenna","WardBeds":"Ward Zero"}
+ "Vault":"Vault","ComputerRoom":"Computers","SpecimenLab":"Lab","Morgue":"Morgue","ColdRoom":"Cold room","Archive":"Archive","RadioRoom":"Radio","AntennaRoom":"Antenna","WardBeds":"Ward Zero","Admissions":"Admissions","Patient1":"1","Patient2":"2","Patient3":"3","Patient4":"4","SurgeryHall":"Surgery","Chapel":"Chapel","Baths":"Baths","XrayRoom":"X-ray","Theatre":"Theatre","Laundry":"Laundry"}
 ROOMS=[]
 for n,c,s in CARVED:
+    if n in("TheatreGallery","TheatreNiche"): continue
     if not(-10<c[1]<-4.5 or n=="Shaft") or n.startswith("SafeRoom") and not n.endswith("Carve") or max(s[0],s[2])>40: continue
     z1,z2=(-59.2,-52.8) if n=="Shaft" else (c[2]-s[2]/2,c[2]+s[2]/2)
     ROOMS.append((n,c[0]-s[0]/2,z1,c[0]+s[0]/2,z2,True,NAMES.get(n,"")))

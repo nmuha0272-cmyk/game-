@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreEntry" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_entry"]
+
+[resource]
+script = ExtResource("1_entry")
+id = "file_xray_orders"
+title = "Note on the Light Box"
+type = 0
+text = "To whoever has the night shift:\n\nThe surgeon locks his cabinet now. He won't tell us the code. He says the patients are keeping it safe.\n\nI didn't understand until I saw the films. He made four of them SWALLOW it. One number each.\n\nThe four films are all over this wing: here, in the laundry, in the chapel and in the baths. Hang them on the light box and read from left to right.\n\nNumber four used to be shorter."
+owner_character = -1
+voice_line = ""

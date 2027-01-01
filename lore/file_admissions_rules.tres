@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreEntry" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_entry"]
+
+[resource]
+script = ExtResource("1_entry")
+id = "file_admissions_rules"
+title = "Rules for the Night Desk"
+type = 0
+text = "RULES FOR THE NIGHT DESK\n\n1. When a bell rings, the board shows the room. Go there. Pull the cord by the bed.\n2. Answer EVERY bell. Also from empty rooms. Most of all from empty rooms.\n3. Never pull the wrong cord. It makes the bell louder, and he likes the bells.\n4. If a room rings twice, do not look under the bed the second time.\n5. The surgery doors only open when every bell has been answered. This is to keep him on that side.\n\nSomebody wrote under it: he is not on that side anymore"
+owner_character = -1
+voice_line = ""

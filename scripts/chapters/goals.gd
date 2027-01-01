@@ -28,7 +28,8 @@ const GOALS: Array = [
 ]
 ## What the elevator needs, as a list you can tick off.
 const ELEVATOR: Array = [["PowerGate", "Power (2 fuses and the generator)"], ["OverrideRead", "The director's order"], ["ElevatorKeySlot", "The elevator key"],
-	["DormBreakers", "The dorm breakers"], ["CommsGate", "An OK over the radio"]]
+	["DormBreakers", "The dorm breakers"], ["CommsGate", "An OK over the radio"],
+	["BrakeSlot", "The brake handle (old hospital, past Ward Zero)"]]
 
 static var _taught := {}  # buttons you've been shown since the game started
 

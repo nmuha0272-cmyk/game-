@@ -140,6 +140,11 @@ const INFO := {
 		"hint": "Heavy! Powers a heavy machine. Only the Guard can carry it at full speed.",
 		"heavy": true,
 	},
+	"brake_handle": {
+		"name": "Brake Handle", "shape": "box", "size": Vector3(0.07, 0.34, 0.07),
+		"color": Color(0.5, 0.09, 0.06),
+		"hint": "The elevator's emergency brake. It fits by the elevator: without it, nothing goes up or down.",
+	},
 	"fuel_can": {
 		"name": "Fuel Can", "shape": "box", "size": Vector3(0.28, 0.36, 0.16),
 		"color": Color(0.7, 0.12, 0.08), "model": "res://assets/models/item_pack/fuel_can.glb",
