@@ -205,8 +205,6 @@ func _server_set_drawn(drawn: bool) -> void:
 		return
 	_drawn = drawn
 	_sync_drawn(drawn)
-	if drawn:
-		inventory.server_tell(_get_label(item))
 
 
 func _server_fire() -> void:
@@ -225,8 +223,7 @@ func _server_fire() -> void:
 	var capacity: int = int(data.get("capacity", 0))
 	var loaded := int(item.get("loaded", capacity))
 	if loaded <= 0:
-		inventory.server_tell("Empty! Press R to reload.")
-		return
+		return  # (the right side of the screen says EMPTY)
 
 	_cooldown = float(data.get("fire_delay", 0.2))
 	loaded -= 1
@@ -274,8 +271,7 @@ func _server_reload() -> void:
 	var reserve: Dictionary = item.get("reserve", {})
 	var have := int(reserve.get(ammo_type, 0))
 	if have <= 0:
-		inventory.server_tell("No %s left." % Weapons.AMMO.get(ammo_type, {}).get("name", "ammo"))
-		return
+		return  # (the right side of the screen says NO AMMO)
 
 	var take := mini(capacity - loaded, have)
 	loaded += take
@@ -283,7 +279,6 @@ func _server_reload() -> void:
 	item.loaded = loaded
 	item.reserve = reserve
 	_sync_item(item)
-	inventory.server_tell("Reloaded. %d/%d" % [loaded, reserve.get(ammo_type, 0)])
 
 
 ## Host only: drop the gun/melee weapon in the active quick slot (going down).
@@ -381,20 +376,19 @@ func _swing_melee(data: Dictionary, weapon_id: String, item: Dictionary) -> void
 		_sync_drawn(false)
 
 
-func _get_label(item: Dictionary) -> String:
-	var weapon_id := Items.weapon_id(item)
-	if Items.is_melee(item):
-		var data := Weapons.get_melee_info(weapon_id)
-		var dur := int(item.get("durability", data.get("max_durability", 100)))
-		var max_dur := int(data.get("max_durability", 100))
-		return "%s (%d/%d)" % [data.name, dur, max_dur]
-	else:
-		var data := Weapons.get_info(weapon_id)
-		var loaded := int(item.get("loaded", data.get("capacity", 0)))
-		var reserve: Dictionary = item.get("reserve", {})
-		var ammo_type: String = str(data.get("ammo", ""))
-		var have := int(reserve.get(ammo_type, 0))
-		return "%s   %d/%d" % [data.name, loaded, have]
+## The bullets in the gun that is out, for the right side of the screen:
+## [in the gun, spare], or [] when no gun is out.
+func ammo_now() -> Array:
+	var item := inventory.get_active_quick()
+	if not _drawn or item.is_empty() or not item.has("weapon") or Items.is_melee(item):
+		return []
+	var data := Weapons.get_info(Items.weapon_id(item))
+	var reserve: Dictionary = item.get("reserve", {})
+	return [int(item.get("loaded", data.get("capacity", 0))), int(reserve.get(str(data.get("ammo", "")), 0))]
+
+
+func is_out() -> bool:
+	return _drawn
 
 
 # ------------------------------------------------------------- Sync

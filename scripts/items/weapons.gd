@@ -50,10 +50,10 @@ const INFO := {
 		"hint": "Pipe wrapped in duct tape. 2x durability.",
 	},
 	"improvised_axe": {
-		"name": "Improvised Axe", "type": "melee", "damage": 45.0, "speed": 0.7,
+		"name": "Fire Axe", "type": "melee", "damage": 45.0, "speed": 0.7,
 		"reach": 2.2, "max_durability": 150, "noise": 6.0,
 		"craft_time": 8.0,
-		"hint": "Pipe with an axe head taped on. High damage, slow.",
+		"hint": "An old, rusty fire axe. High damage, slow.",
 	},
 	"machete": {
 		"name": "Machete", "type": "melee", "damage": 30.0, "speed": 1.3,
@@ -110,6 +110,17 @@ const MODELS := {
 	"pistol": ["res://assets/models/weapons/cgtrader_optimized_Glock17.fbx", 0.22],  # Nasir's Glock 17
 }
 
+## Deepwell's own weapons, made in Blender by tools/blender/make_weapons.py.
+## They are already the right size, and held at their middle point (0, 0, 0).
+## To use another model instead, put it in MODELS: that list is looked at first.
+const OWN := {
+	"fire_axe": "res://assets/models/weapons/fire_axe.glb",  # the real fire axe; if it's missing, the taped one is used
+	"machete": "res://assets/models/weapons/own_machete.glb",
+	"improvised_axe": "res://assets/models/weapons/own_improvised_axe.glb",
+	"revolver": "res://assets/models/weapons/own_revolver.glb",
+	"shotgun": "res://assets/models/weapons/own_shotgun.glb",
+}
+
 
 const STEEL := Color(0.16, 0.165, 0.18)
 const WORN := Color(0.36, 0.36, 0.37)
@@ -127,6 +138,10 @@ static func make_mesh(id: String) -> Node3D:
 		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 			part.material_override = _material(BLACK)  # (the file comes without its colors: bright white)
 		return model
+	if id == "improvised_axe" and ResourceLoader.exists(OWN["fire_axe"]):
+		id = "fire_axe"
+	if OWN.has(id) and ResourceLoader.exists(OWN[id]):
+		return (load(OWN[id]) as PackedScene).instantiate()
 	if INFO.get(id, {}).get("type", "") == "melee":
 		return make_melee_mesh(id)
 	var gun := Node3D.new()

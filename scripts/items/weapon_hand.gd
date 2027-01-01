@@ -6,6 +6,19 @@ extends Node3D
 ## When a monster is nearby, the weapon shakes with fear. Nora (journalist,
 ## not a soldier) shakes hardest.
 
+## How each weapon is held: [moved by (metres), turned by (degrees)]. Guns point where you look;
+## blades are raised across the screen, so you can see them.
+const GUN_HOLD := [Vector3(-0.02, 0.05, 0.06), Vector3(3, 25, 0)]
+const HOLD := {
+	"machete": [Vector3(0.02, 0.0, 0.1), Vector3(38, 62, 8)],
+	"improvised_axe": [Vector3(0.04, -0.04, 0.02), Vector3(50, 58, 10)],
+	"reinforced_pipe": [Vector3(0.04, -0.04, 0.02), Vector3(50, 58, 10)],
+	"gear_axe": [Vector3(0.04, -0.06, 0.0), Vector3(50, 58, 10)],
+	"shotgun": [Vector3(-0.05, 0.04, 0.16), Vector3(4, 27, 0)],
+	"rifle": [Vector3(-0.05, 0.04, 0.16), Vector3(4, 27, 0)],
+	"smg": [Vector3(-0.03, 0.05, 0.08), Vector3(4, 27, 0)],
+}
+
 @export var controls: Node
 @export var inventory: Inventory
 
@@ -57,7 +70,12 @@ func _refresh() -> void:
 		child.queue_free()
 	if id.is_empty() or not Weapons.INFO.has(id):
 		return
-	add_child(Weapons.make_mesh(id))
+	var weapon := Node3D.new()
+	var hold: Array = HOLD.get(id, GUN_HOLD)
+	weapon.position = hold[0]
+	weapon.rotation_degrees = hold[1]
+	weapon.add_child(Weapons.make_mesh(id))
+	add_child(weapon)
 	# A faint shine, so it's never just a black shape (the flashlight is away while it's out).
 	var glint := OmniLight3D.new()
 	glint.light_color = Color(0.8, 0.88, 1.0)

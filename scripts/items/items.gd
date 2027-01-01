@@ -238,21 +238,21 @@ const INFO := {
 	},
 	# --- Craftable Melee Weapons ---
 	"weapon_improvised_axe": {
-		"name": "Improvised Axe", "shape": "box", "size": Vector3(0.6, 0.18, 0.08),
+		"name": "Fire Axe", "shape": "box", "size": Vector3(0.6, 0.18, 0.08),
 		"color": Color(0.35, 0.25, 0.15),
-		"hint": "Pipe with an axe head taped on. High damage, slow.",
+		"hint": "An old, rusty fire axe. Hits hard, but slow. C takes it out (your light goes away).",
 		"extra": {"weapon": "improvised_axe", "durability": 150, "max_durability": 150},
 	},
 	"weapon_machete": {
 		"name": "Machete", "shape": "box", "size": Vector3(0.5, 0.1, 0.04),
 		"color": Color(0.25, 0.25, 0.28),
-		"hint": "Fast, causes bleeding.",
+		"hint": "Fast, causes bleeding. C takes it out (your light goes away).",
 		"extra": {"weapon": "machete", "durability": 120, "max_durability": 120},
 	},
 	"weapon_gear_axe": {
 		"name": "Gear Axe", "shape": "box", "size": Vector3(0.7, 0.22, 0.1),
 		"color": Color(0.3, 0.3, 0.35),
-		"hint": "Heavy industrial axe. Pierces armor.",
+		"hint": "Heavy industrial axe. C takes it out (your light goes away).",
 		"extra": {"weapon": "gear_axe", "durability": 180, "max_durability": 180},
 	},
 	# --- Crafting Ingredients ---
