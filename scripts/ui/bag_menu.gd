@@ -237,7 +237,7 @@ func _keep_making(delta: float) -> void:
 		_show_recipes()
 		return
 	var before := _made
-	_made += delta / float(Items.RECIPES[_making].seconds)
+	_made += delta / (float(Items.RECIPES[_making].seconds) * Upgrades.aid_time())
 	_makes[_making].bar.value = _made
 	if floorf(before * 3.0) != floorf(_made * 3.0) and _made < 1.0:
 		_play("move")
@@ -463,7 +463,9 @@ func _refresh() -> void:
 		else:
 			_bag.add_child(_locked_card())
 	_bag_title.text = "IN THE BAG   %d / %d" % [full, _inventory.storage_count()]
-	if _inventory.storage_count() < Inventory.MAX_STORAGE:
+	if GameState.scrap > 0:
+		_bag_title.text += "   ·   SCRAP PARTS  %d" % GameState.scrap
+	elif _inventory.storage_count() < Inventory.MAX_STORAGE:
 		_bag_title.text += "      find pouches and backpacks to open more pockets"
 	_show_picked()
 	_show_recipes()

@@ -214,7 +214,7 @@ func can_interact(by: Player) -> bool:
 
 
 func get_hold_time(_by: Player) -> float:
-	return DownedState.HELP_UP_TIME
+	return DownedState.HELP_UP_TIME * Upgrades.aid_time()
 
 
 func get_prompt(by: Player) -> String:

@@ -207,8 +207,8 @@ func _server_reload() -> void:
 	if not data:
 		return
 
-	var capacity := int(data.get("capacity", 0))
-	var loaded := int(item.get("loaded", capacity))
+	var capacity := Upgrades.rounds(weapon_id, int(data.get("capacity", 0)))
+	var loaded := int(item.get("loaded", data.get("capacity", 0)))
 	if loaded >= capacity:
 		return
 
@@ -297,6 +297,8 @@ func _swing_melee(data: Dictionary, weapon_id: String, item: Dictionary) -> void
 				monster.take_damage(damage, inventory.player, float(data.armor_pierce))
 			else:
 				monster.take_damage(damage, inventory.player)
+			if Upgrades.has("blade") and monster is WardEnemy:
+				(monster as WardEnemy).server_knock_back(origin)
 			# Bleed chance
 			if data.has("bleed_chance") and randf() < float(data.bleed_chance):
 				monster.apply_bleed()

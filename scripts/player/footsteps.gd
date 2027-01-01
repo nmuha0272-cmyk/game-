@@ -22,7 +22,7 @@ func _on_stepped() -> void:
 	if player.is_crouching:
 		volume_db = crouch_volume_db
 	elif player.is_sprinting:
-		volume_db = sprint_volume_db
+		volume_db = sprint_volume_db + (Upgrades.QUIET_DB if Upgrades.has("shoes") else 0.0)
 	else:
 		volume_db = walk_volume_db
 	# Some characters (the Guard) are louder.

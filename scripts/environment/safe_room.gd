@@ -12,6 +12,8 @@ const LEFT := -1.64
 const RIGHT := 1.52
 const DEEP := -3.25
 const HIGH := 2.7
+## The middle of the workbench against the back wall (tools/make_chapter1.py puts it there).
+const BENCH := Vector3(-0.17, 0.55, -2.97)
 ## What you bump into: middle, size.
 const SOLID: Array = [
 	[Vector3(0.98, 0.37, -1.56), Vector3(1.10, 0.74, 1.98)],  # table

@@ -19,6 +19,7 @@ var _rest := 0.0
 var _body_left := 0.0   ## seconds the body still lies there
 var _shown := false
 var _speed := 0.0
+var _push := Vector3.ZERO
 var _last_at := Vector3.ZERO
 var alive_for := 0.0
 
@@ -58,6 +59,7 @@ func server_appear(at: Vector3, speed: float) -> void:
 	_windup = 0.0
 	_rest = 0.0
 	_stagger_time = 0.0
+	_push = Vector3.ZERO
 	velocity = Vector3.ZERO
 	global_position = at
 	rotation.y = randf() * TAU
@@ -98,6 +100,9 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if state != State.DORMANT:
 		super(delta)
+		if _push.length() > 0.2:
+			move_and_collide(_push * delta)
+			_push = _push.lerp(Vector3.ZERO, clampf(delta * 6.0, 0.0, 1.0))
 
 
 func _think(delta: float) -> void:
@@ -201,6 +206,15 @@ func take_damage(amount: float, _from: Node = null, armor_pierce := 0.0) -> void
 		return
 	_hurt.rpc()
 	_stagger(0.4)
+
+
+## Host only: a heavy blade or pipe (built at the workbench) sends it stumbling back.
+func server_knock_back(from: Vector3) -> void:
+	if not multiplayer.is_server() or state == State.DORMANT:
+		return
+	_stagger(Upgrades.STAGGER)
+	_push = from.direction_to(global_position) * Upgrades.PUSH
+	_push.y = 0.0
 
 
 @rpc("authority", "call_local", "reliable")

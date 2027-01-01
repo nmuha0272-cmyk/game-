@@ -84,8 +84,9 @@ func set_on(value: bool) -> void:
 ## (Settings > Flashlight brightness) applied. A brighter beam also reaches
 ## a bit further.
 func _full_energy() -> float:
-	spot_range = _base_range * sqrt(Settings.flashlight_brightness)
-	return _base_energy * Settings.flashlight_brightness
+	var better := Upgrades.has("flashlight")
+	spot_range = _base_range * sqrt(Settings.flashlight_brightness) * (Upgrades.LIGHT_REACH if better else 1.0)
+	return _base_energy * Settings.flashlight_brightness * (Upgrades.LIGHT_POWER if better else 1.0)
 
 
 ## Dust floating in the air: you only see it where the beam lights it up.

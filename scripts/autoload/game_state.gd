@@ -34,6 +34,11 @@ var level_progress := {}
 var journal: Array = []
 ## Rooms the team has been in (name -> true), for the map (M).
 var rooms_seen := {}
+## Scrap parts the team has, and what they built with them (id -> true, see upgrades.gd).
+## The host decides; everyone has a copy. Dying doesn't take them away.
+var scrap := 0
+var upgrades := {}
+signal upgrades_changed
 ## Whether flashlight batteries drain (Chapter 1 turns this on in the stairwell).
 var flashlight_drain := true
 
@@ -71,6 +76,8 @@ func reset() -> void:
 	level_progress = {}
 	journal = []
 	rooms_seen = {}
+	scrap = 0
+	upgrades = {}
 	menu_open = false
 	from_save = false
 	continue_on_start = false
@@ -240,6 +247,8 @@ func _reject(reason: String) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _start_game() -> void:
+	scrap = 0
+	upgrades = {}
 	game_in_progress = true
 	game_started.emit()
 
@@ -353,6 +362,100 @@ func _unlock_lore(entry_id: String, finder_id: int) -> void:
 
 
 
+# --- Scrap parts and the workbench -----------------------------------------
+
+## Host only: someone picked up scrap parts.
+func server_add_scrap(amount: int) -> void:
+	if multiplayer.is_server():
+		_receive_upgrades.rpc(scrap + amount, upgrades)
+
+
+## Any computer: build this at the workbench you're standing at. The host decides.
+func request_upgrade(id: String) -> void:
+	if multiplayer.is_server():
+		_server_upgrade(1, id)
+	else:
+		_request_upgrade.rpc_id(1, id)
+
+
+@rpc("any_peer", "reliable")
+func _request_upgrade(id: String) -> void:
+	if multiplayer.is_server():
+		_server_upgrade(multiplayer.get_remote_sender_id(), id)
+
+
+func _server_upgrade(player_id: int, id: String) -> void:
+	if not Upgrades.INFO.has(id) or upgrades.has(id) or scrap < int(Upgrades.INFO[id].cost):
+		return
+	var builder := Player.find(get_tree(), player_id)
+	if builder == null or builder.is_downed:
+		return
+	var bench: Node3D = null
+	for each: Node3D in get_tree().get_nodes_in_group("workbenches"):
+		if each.global_position.distance_to(builder.global_position) < 3.5:
+			bench = each
+	if bench == null:
+		return
+	var have := upgrades.duplicate()
+	have[id] = true
+	_receive_upgrades.rpc(scrap - int(Upgrades.INFO[id].cost), have)
+	if id == "bag":
+		for player: Player in get_tree().get_nodes_in_group("players"):
+			player.inventory.server_expand(1)
+		# (what you get back after dying has the new pocket too)
+		for saved: Variant in checkpoint_inventories.values():
+			if saved is Dictionary and saved.has("storage") and saved.storage.size() < Inventory.MAX_STORAGE:
+				saved.storage.append({})
+	bench.server_built()
+	_announce.rpc("%s built: %s." % [get_player_name(player_id), Upgrades.INFO[id].name])
+
+
+@rpc("authority", "call_local", "reliable")
+func _receive_upgrades(new_scrap: int, new_upgrades: Dictionary) -> void:
+	scrap = new_scrap
+	upgrades = new_upgrades.duplicate()
+	upgrades_changed.emit()
+
+
+# --- Quick chat -----------------------------------------------------------
+
+## What you can say without a microphone (hold the right mouse button: quick_chat_wheel.gd).
+## The first one is at the top, then clockwise.
+const QUICK_CHAT := ["Follow me", "Going in", "Wait here", "Need help", "Something's close", "All clear", "Regroup", "Loot here"]
+const QUICK_CHAT_RANGE := 15.0
+var _last_chat := {}  # host only: network ID -> when they last said something
+
+
+## Any computer: say line number `index`. Everyone near you reads it.
+func request_quick_chat(index: int) -> void:
+	if multiplayer.is_server():
+		_server_quick_chat(1, index)
+	else:
+		_request_quick_chat.rpc_id(1, index)
+
+
+@rpc("any_peer", "reliable")
+func _request_quick_chat(index: int) -> void:
+	if multiplayer.is_server():
+		_server_quick_chat(multiplayer.get_remote_sender_id(), index)
+
+
+func _server_quick_chat(id: int, index: int) -> void:
+	var speaker := Player.find(get_tree(), id)
+	var now := Time.get_ticks_msec()
+	if index < 0 or index >= QUICK_CHAT.size() or speaker == null or now - int(_last_chat.get(id, -9999)) < 700:
+		return
+	_last_chat[id] = now
+	_quick_chat.rpc(id, index)
+
+
+@rpc("authority", "call_local", "reliable")
+func _quick_chat(id: int, index: int) -> void:
+	var speaker := Player.find(get_tree(), id)
+	if speaker:
+		get_tree().call_group("player_hud", "show_chat", speaker.global_position, QUICK_CHAT_RANGE, get_player_name(id), QUICK_CHAT[index])
+
+
 # --- Chapter flow --------------------------------------------------------
 
 ## Host only: turn flashlight battery drain on or off for everyone.
@@ -459,6 +562,8 @@ func server_save_game() -> bool:
 	save.set_value("game", "level_progress", level_progress)
 	save.set_value("game", "journal", journal)
 	save.set_value("game", "rooms_seen", rooms_seen)
+	save.set_value("game", "scrap", scrap)
+	save.set_value("game", "upgrades", upgrades)
 	save.set_value("game", "time", Time.get_datetime_string_from_system(false, true))
 	if checkpoint_inventories.has("eli_cole_bond_level"):
 		save.set_value("game", "bond", checkpoint_inventories["eli_cole_bond_level"])
@@ -489,6 +594,7 @@ func server_load_game() -> bool:
 	level_progress = save.get_value("game", "level_progress", {}).duplicate(true)
 	journal = save.get_value("game", "journal", []).duplicate()
 	rooms_seen = save.get_value("game", "rooms_seen", {}).duplicate()
+	_receive_upgrades.rpc(int(save.get_value("game", "scrap", 0)), save.get_value("game", "upgrades", {}))
 	checkpoint_inventories = {}
 	if save.has_section_key("game", "bond"):
 		checkpoint_inventories["eli_cole_bond_level"] = save.get_value("game", "bond")

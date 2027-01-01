@@ -35,6 +35,20 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	multiplayer.peer_connected.connect(_be_patient)
+
+
+## Loading a chapter takes a while, and a computer that is loading doesn't answer. Normally the
+## connection gives up after 5 seconds of silence, which threw people out of the game while the
+## level loaded. (Somebody who quits is gone at once; only a pulled plug takes this long.)
+const SILENCE_MIN := 60000  # milliseconds
+const SILENCE_MAX := 120000
+
+
+func _be_patient(id: int) -> void:
+	var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if peer and peer.get_peer(id):
+		peer.get_peer(id).set_timeout(32, SILENCE_MIN, SILENCE_MAX)
 
 ## Host a game using ENet (LAN / direct IP with port forwarding)
 func host_game_enet(port := DEFAULT_PORT) -> Error:

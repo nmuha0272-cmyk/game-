@@ -54,6 +54,7 @@ const REMAP_ACTIONS := [
 	["journal", "Journal"],
 	["map", "Map"],
 	["ping", "Ping (mark a spot)"],
+	["quick_chat", "Quick chat (hold)"],
 	["weapon_toggle", "Draw / holster weapon"],
 	["reload", "Reload weapon"],
 	["drop_weapon", "Drop weapon"],

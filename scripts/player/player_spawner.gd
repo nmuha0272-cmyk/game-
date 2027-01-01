@@ -45,6 +45,8 @@ func _add_player(id: int) -> void:
 	if not is_instance_valid(player):
 		return
 	if not GameState.checkpoint_inventories.has(id):
+		if Upgrades.has("bag"):
+			player.inventory.server_expand(1)
 		var starting_items: Array = Characters.get_value(data.character, "inventory_items", [])
 		for item_id: String in starting_items:
 			if Items.INFO.has(item_id):

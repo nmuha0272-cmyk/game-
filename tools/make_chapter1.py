@@ -1836,6 +1836,7 @@ def safe_room(name,SX,SZ,order,note,yaw=0,loot=("medkit","battery","ammo_9mm")):
     touch("Book","res://scripts/interactables/safe_book.gd",(0.86,0.80,-2.22),(0.40,0.14,0.40),"Write in the book (saves the game)","res://assets/audio/pencil.wav",np=["checkpoint"],checkpoint=NP(f"../../../Checkpoints/{name}"))
     touch("Plant1","res://scripts/interactables/healing_plant.gd",(0.79,0.95,-0.83),(0.28,0.46,0.28),"Chew a healing leaf","res://assets/audio/neck_crack.wav")
     touch("Plant2","res://scripts/interactables/healing_plant.gd",(-0.88,0.22,-1.51),(0.28,0.46,0.28),"Chew a healing leaf","res://assets/audio/neck_crack.wav")
+    touch("Workbench","res://scripts/interactables/workbench.gd",(-0.17,0.55,-2.97),(1.3,1.1,0.5),"Use the workbench","res://assets/audio/repair_click.wav")
     label(name+"Chalk",U,at(1.05,1.75,0.39),yaw,note,size=0.0032,font=36,color=CHALK,outline="0")
     light(name+"Spill","Lights",at(0,1.9,0.75),color=(1,0.62,0.3),energy=0.35,rng=2.2,shadow=False,fixture=None)
     for iid,pos in zip(loot,[(-0.95,0.15,-2.25),(0.72,0.82,-1.5),(1.2,0.82,-1.75)]): item(iid,at(*pos))
@@ -2003,6 +2004,11 @@ gate("ShortcutGate","Puzzles",["../WestLever"],["../ShortcutDoor"],msg="A heavy 
 label("WestSign",U,(53.94,-6.9,-32.8),-90,"TO THE VAULT AND THE ELEVATOR",size=0.0026,font=32,color=(0.85,0.8,0.6)); label("WestChalk",U,(51.26,-7.3,-22.6),90,"E  ->",size=0.006,font=48,color=CHALK,outline="0")
 label("ShortcutSign",U,(52.6,-6.5,-36.06),180,"NO EXIT\nBOLTED FROM THE OTHER SIDE",size=0.0028,font=32,color=(0.85,0.6,0.4))
 inst("locker","SurgeryLocker",U,(89.6,-9,-16.45),180)
+# --- scrap parts for the workbenches: 14 in the chapter, everything together costs 22 (scripts/items/upgrades.gd)
+for k,(x,z,n,up) in enumerate([(-2.1,38.6,1,0),(3.13,-5.75,1,0),(28.75,-46.4,1,-9),(28.2,-60.62,1,-9),(19.25,-69.8,1,-9),(61.35,-38.55,1,-9),(77.5,-43.75,1,-9),(55.3,-94.15,1,-9),
+        (75.4,-78.95,1,-9),(15.35,-89.25,1,-9),(54.8,-7.45,1,-9),(46.8,-99.55,2,-9),(87.85,-31.5,1,-9)]):   # the two in the boiler room are far down: risky
+    touchy(f"Scrap{k+1}","Puzzles",(x,up,z),k*37,"res://scripts/interactables/scrap_pile.gd",(0.36,0.14,0.36),(0,0.07,0),amount=str(n),dice=str(k+1),prompt_text=S("Take the scrap parts"))
+    sc.node("Sound","AudioStreamPlayer3D",f"Puzzles/Scrap{k+1}",stream=ER(CLANK),volume_db="-10.0",pitch_scale="1.5",unit_size="3.0")
 # --- the four X-rays, the light box, and the cabinet
 touchy("XrayFilm1","Puzzles",(86.4,-8.07,-11.0),25,"res://scripts/puzzles/xray_film.gd",(0.42,0.10,0.48),number="1",prompt_text=S("Take the X-ray"))
 touchy("XrayFilm2","Puzzles",(68.4,-8.0,-29.45),170,"res://scripts/puzzles/xray_film.gd",(0.42,0.10,0.48),number="2",prompt_text=S("Take the X-ray"))

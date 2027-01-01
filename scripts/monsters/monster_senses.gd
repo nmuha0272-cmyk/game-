@@ -70,7 +70,7 @@ func noise_radius(player: Player) -> float:
 		return 0.0
 	var radius := walk_noise
 	if player.is_sprinting:
-		radius = sprint_noise
+		radius = sprint_noise * (Upgrades.QUIET if Upgrades.has("shoes") else 1.0)
 	elif player.is_crouching:
 		radius = crouch_noise
 	if player.character == Characters.Id.GUARD:

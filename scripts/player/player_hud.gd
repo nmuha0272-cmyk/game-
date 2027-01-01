@@ -143,10 +143,6 @@ func _process(_delta: float) -> void:
 		if _subtitle_left <= 0.0:
 			subtitle_label.text = ""
 
-	# Quick chat wheel input
-	if Input.is_action_just_pressed("quick_chat"):
-		quick_chat_wheel.toggle()
-
 	_update_durability_bar()
 
 
@@ -270,6 +266,14 @@ func show_subtitle_near(where: Vector3, hearing_range: float, speaker: String, t
 		return
 	subtitle_label.text = ("%s: \"%s\"" % [speaker, text]) if not speaker.is_empty() else text
 	_subtitle_left = seconds
+
+
+## Quick chat is typed, not heard: it shows even with subtitles off.
+func show_chat(where: Vector3, reach: float, speaker: String, text: String) -> void:
+	if player.global_position.distance_to(where) > reach:
+		return
+	subtitle_label.text = "%s: %s" % [speaker, text]
+	_subtitle_left = 4.0
 
 
 func show_message(text: String) -> void:
