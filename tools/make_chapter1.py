@@ -1851,6 +1851,8 @@ item("ammo_9mm",(39.2,-8.05,-78.9)); item("ammo_12ga",(37.9,-8.85,-79.6))       
 item("weapon_rifle",(45.9,-8.9,-98.3))                                              # behind the boilers
 item("weapon_tranq",(57.0,-8.9,-92.3)); item("ammo_dart",(57.6,-8.9,-92.5))          # the cold room
 item("weapon_smg",(61.3,-8.8,-37.9))                                                # the vault
+item("reinforced_pipe",(9.2,-3.85,-26.2))                                           # the hidden stairwell
+item("weapon_gear_axe",(78.0,-8.85,-39.8))                                          # the antenna room, by the mast
 # Good places for more enemies: open floor, a hiding spot or a safe room not too far away.
 sc.node("EnemySpots","Node3D","Monsters")
 for n,p_ in [("Archive",(72,-9,-88)),("Boiler",(39,-9,-90)),("Morgue",(54,-9,-85)),("Computers",(57,-9,-58)),("Lab",(75,-9,-62)),("Antenna",(76,-9,-40)),("WardZero",(83.5,-9,-75))]:

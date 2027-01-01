@@ -383,7 +383,7 @@ const INFO := {
 	"reinforced_pipe": {
 		"name": "Reinforced Pipe", "shape": "cylinder", "size": Vector3(0.04, 0.55, 0),
 		"color": Color(0.45, 0.35, 0.25),
-		"hint": "Pipe wrapped in duct tape. 2x durability.",
+		"hint": "Heavy pipe, lasts long. C takes it out (your light goes away).",
 		"extra": {"weapon": "reinforced_pipe", "durability": 200, "max_durability": 200},
 	},
 }

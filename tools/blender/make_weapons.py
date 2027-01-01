@@ -1,5 +1,5 @@
 """Builds Deepwell's own weapon models in Blender. Made from nothing: no downloaded parts.
-Run:  python tools/blender/make_weapons.py <machete|improvised_axe|revolver|shotgun|rifle|smg|tranq|suppressed_9mm> <out folder>   (needs the `bpy` module)
+Run:  python tools/blender/make_weapons.py <machete|improvised_axe|revolver|shotgun|rifle|smg|tranq|suppressed_9mm|gear_axe|reinforced_pipe> <out folder>   (needs the `bpy` module)
 In here +Y is forward (the muzzle or the blade), +Z is up. In the game that becomes -Z and +Y.
 Everything is in metres, and (0, 0, 0) is where the game holds it."""
 import bpy, bmesh, sys, math, os, random
@@ -402,6 +402,73 @@ def suppressed_9mm():
     plate([(.082, .029), (.082, .0400), (.076, .0400), (.071, .029)], .0016, steel, .0005); plate([(-.070, .029), (-.071, .0385), (-.081, .0385), (-.083, .029)], .0060, steel, .0008)
     for y in (.050, -.006): screw(y, -.006, -.0119, .0023, bare)
     box((.0026, .022, .0050), (-.0124, -.030, -.0010), bare, .0010)
+
+def gear_axe():
+    iron = BARE(); steel = STEEL(); bolt = BARE()
+    cast = material('cast', (.085, .078, .070), (.13, .115, .098), .6, (.45, .7), (.44, .42, .39), 1.0, scratches=.5, rust=1.0, bump=.5)
+    edge = material('edge', (.24, .24, .235), (.37, .36, .345), .75, (.28, .5), (.65, .64, .62), .8, scratches=.9, rust=.45, blood=(.20, .40))
+    weld = material('weld', (.10, .095, .10), (.20, .17, .14), .7, (.35, .55), rust=.4, bump=.7); leather = material('leather', (.085, .045, .025), (.05, .027, .016), 0, (.6, .85), (.2, .125, .075), .7, bump=.7)
+    cy, cz = .372, -.004; teeth = 14
+    def on(r, a): return (cy + r * math.cos(a), cz + r * math.sin(a))
+    # the gear: worn teeth (two are broken), a thin middle with round holes, a thick hub
+    line = []
+    for i in range(teeth):
+        a = 2 * math.pi * (i + .5) / teeth; top = .0905 if i not in (1, 5) else .0825
+        for r, d in ((.0755, -.150), (.0770, -.120), (top, -.068), (top, .068), (.0770, .120), (.0755, .150)): line.append(on(r, a + d))
+    gear = plate(line, .0125, cast, .0012, 2)
+    for side in (-1, 1):
+        x0, x1 = sorted((side * .0065, side * .03))
+        ring = turned([(x0, .0640), (x1, .0640)], cast, (0, cy, cz), 48, axis='X'); cut(ring, turned([(-.05, .0270), (.05, .0270)], cast, (0, cy, cz), 32, axis='X')); cut(gear, ring)
+    cut(gear, *[turned([(-.03, .0112), (.03, .0112)], cast, (0, *on(.0455, 2 * math.pi * (i + .5) / 6)), 24, axis='X') for i in range(6)])
+    # the blade: a ground half moon welded over the teeth on the cutting side
+    rings = []; n = 44; half = 1.02
+    for i in range(n + 1):
+        t = 2 * i / n - 1; a = -math.pi / 2 + half * t; out = .0935 + .0330 * (1 - abs(t) ** 2.4)
+        if i in (13, 29, 30): out -= .0028
+        row = [(.0785, .0052), (.0785 + (out - .0785) * .45, .0050), (out, .00015)]
+        rings.append([(x, *on(r, a)) for r, x in row] + [(-x, *on(r, a)) for r, x in reversed(row)])
+    loft(rings, edge)
+    for side in (-1, 1):
+        for i in range(31):
+            a = -math.pi / 2 + .98 * (i / 15 - 1); blob = turned([(-.0036, .0012), (-.0018, .0034), (.0010, .0037), (.0034, .0016)], weld, (0, 0, 0), 9, axis='X'); blob.location = (side * .0080, *on(.0790 + .0009 * math.sin(i * 2.3), a))
+    # two flat bars hold it, bolted right through the hub and the pipe
+    for side in (-1, 1):
+        plate([(.205, -.0125), (.205, .0125), (.385, .0165), (.397, .009), (.401, -.004), (.397, -.017), (.385, -.0245)], .0026, steel, .0010, 2, side * .0176)
+        for y, z, r in ((cy, cz, .0115), (.222, 0, .0068), (.262, 0, .0068)):
+            turned([(min(side * .0200, side * .0216), r * 1.32), (max(side * .0200, side * .0216), r * 1.32)], bolt, (0, y, z), 28, axis='X')
+            x0, x1 = sorted((side * .0214, side * (.0214 + r * .75))); turned([(x0, r), (x1, r)], bolt, (0, y, z), 6, axis='X', bevel=.0008)
+    turned([(-.0150, .0200), (.0150, .0200)], cast, (0, cy, cz), 32, axis='X', bevel=.0008)
+    shaft = turned([(-.240, .0150), (.276, .0150)], iron, sides=36); cut(shaft, turned([(-.26, .0112), (-.20, .0112)], iron, sides=24), turned([(.24, .0112), (.30, .0112)], iron, sides=24))
+    turned([(-.252, .0130), (-.249, .0198), (-.226, .0198), (-.222, .0165)], steel, sides=32, bevel=.001)
+    for y in (.196, .060): turned([(y - .006, .0178), (y + .006, .0178)], steel, sides=32, bevel=.001)
+    tape(-.216, -.030, .0172, leather, 11, .02)
+    strip([(-.034, -.016), (-.040, -.032), (-.032, -.047), (-.039, -.064), (-.034, -.078)], .0036, .0009, leather, .003); strip([(-.040, -.016), (-.052, -.030), (-.055, -.049)], .0034, .0009, leather, -.003)
+
+def reinforced_pipe():
+    iron = BARE(blood=(.16, .36)); steel = STEEL(); bolt = BARE(); grip = BLACK(scale=170)
+    fitting = material('fitting', (.10, .095, .09), (.15, .135, .12), .6, (.42, .66), (.45, .43, .40), 1.0, scratches=.5, rust=.9, bump=.4, blood=(.24, .40))
+    duct = material('duct', (.27, .275, .285), (.20, .205, .21), .25, (.42, .6), (.10, .10, .10), .5, scale=150, bump=.5, blood=(.12, .36))
+    def threads(y, n): return [(y + i * .0022, .0158 if i % 2 else .0142) for i in range(n)]
+    pipe = turned([(-.212, .0155), (.276, .0155)] + threads(.278, 12), iron, sides=36)
+    cut(pipe, turned([(-.23, .0115), (-.18, .0115)], iron, sides=24))
+    cut(turned([(-.222, .0198), (-.220, .0205), (-.186, .0205), (-.184, .0198)], steel, sides=8, bevel=.0012), turned([(-.24, .0125), (-.204, .0125)], steel, sides=24))
+    # the heavy end: a T fitting, with a plug in one side and a broken bit of pipe in the other
+    def up(profile, mat, sides=32, **k):
+        o = turned(profile, mat, (0, 0, 0), sides, **k); o.rotation_euler = (math.pi / 2, 0, 0); o.location = (0, .342, 0); return o
+    turned([(.292, .0215), (.294, .0232), (.308, .0232), (.311, .0205), (.342, .0205)], fitting, sides=36)
+    tee = up([(-.0420, .0215), (-.0400, .0234), (-.0270, .0234), (-.0240, .0207), (.0240, .0207), (.0270, .0234), (.0400, .0234), (.0420, .0215)], fitting, 36)
+    cut(tee, up([(-.050, .0160), (-.030, .0160)], fitting, 24))
+    up([(.0410, .0165), (.0450, .0165)], bolt, 28); up([(.0440, .0125), (.0560, .0118)], bolt, 4, bevel=.001)
+    stub = up([(-.0700, .0146), (-.0350, .0155)], iron, 32); bite = box((.05, .030, .016), (.004, .351, -.0725), iron, 0, 24)
+    cut(stub, up([(-.080, .0112), (-.045, .0112)], iron, 24), bite)
+    # bolts through the pipe, with nuts on
+    for y, flip in ((.246, 1), (.212, -1)):
+        turned([(-.0285, .0038), (.0285, .0038)], bolt, (0, y, 0), 14, axis='X')
+        x0, x1 = sorted((flip * .0155, flip * .0215)); turned([(x0, .0078), (x1, .0078)], bolt, (0, y, 0), 6, axis='X', bevel=.0007)
+        x0, x1 = sorted((-flip * .0155, -flip * .0200)); turned([(x0, .0072), (x1, .0072)], bolt, (0, y, 0), 6, axis='X', bevel=.0007)
+    tape(.262, .290, .0178, duct, 3, .03); tape(.110, .196, .0176, duct, 6, .03)
+    wrap = tape(-.0200, .0190, .0216, duct, 3, .015); wrap.rotation_euler = (math.pi / 2, 0, 0); wrap.location = (0, .342, 0)
+    tape(-.176, -.03, .0186, grip, 9, .012)
 
 globals()[NAME]()
 # ---------------------------------------------------------------- one mesh, one picture set
