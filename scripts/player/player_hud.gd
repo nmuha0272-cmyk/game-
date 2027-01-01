@@ -94,6 +94,9 @@ func _dress_up() -> void:
 	stamina_bar.offset_left = -110.0
 	stamina_bar.offset_right = 110.0
 	HudStyle.bar(action_bar, HudStyle.RED)
+	var check := SkillCheck.new()
+	add_child(check)
+	check.setup(interactor)
 	action_bar.offset_top = 92.0
 	action_bar.offset_bottom = 96.0
 	storage_panel.add_theme_stylebox_override("panel", HudStyle.card(0.94))

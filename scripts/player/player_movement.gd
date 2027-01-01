@@ -105,7 +105,8 @@ func _physics_process(delta: float) -> void:
 
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
-	elif Input.is_action_just_pressed("jump") and not is_crouching and movement_enabled:
+	elif Input.is_action_just_pressed("jump") and not is_crouching and movement_enabled \
+			and $Head/Camera3D/InteractRay.hold_progress < 0.0:  # (Space is for the timing bar then)
 		# Jump off the floor. The gravity above is skipped on the floor, so we
 		# replace the (near-zero) downward speed with an upward push.
 		velocity.y = jump_velocity

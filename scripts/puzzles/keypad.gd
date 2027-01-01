@@ -81,6 +81,7 @@ func server_press(key: String) -> void:
 				GameState.server_save_progress(self, true)
 			else:
 				_show_wrong.rpc()
+				get_tree().call_group("monsters", "hear_noise", global_position, 12.0)  # it buzzes: don't just guess
 		_:
 			if entered.length() < code_length:
 				_set_entered.rpc(entered + key)

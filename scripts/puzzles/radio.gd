@@ -81,6 +81,7 @@ func _request_state() -> void:
 @rpc("authority", "call_local", "reliable")
 func _set_target(value: float) -> void:
 	target = value
+	_update_display()
 	code_changed.emit(get_display_code())
 
 
@@ -104,5 +105,7 @@ func _set_active(value: bool) -> void:
 
 
 func _update_display() -> void:
-	display.text = "%.1f MHz" % frequency
+	# Bars show how close you are, so you can also find it by watching (and by listening to the static).
+	var bars := 5 if is_active else clampi(4 - int(absf(frequency - target) / 1.2), 0, 4)
+	display.text = "%.1f MHz\n%s" % [frequency, "|".repeat(bars) + ".".repeat(5 - bars)]
 	display.modulate = Color(0.2, 1, 0.3) if is_active else Color(1, 0.75, 0.3)

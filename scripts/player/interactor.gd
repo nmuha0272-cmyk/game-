@@ -9,7 +9,23 @@ extends RayCast3D
 ## Tells others when we start or stop looking at something usable.
 signal target_changed(target: Node)
 
+## A timing check on a long job went well (true) or badly (false).
+signal skill_checked(good: bool)
+
+## Jobs longer than this get timing checks (see SkillCheck).
+const CHECKS_FROM := 8.0
+const CHECK_WIDTH := 0.17   # how wide the good part of the bar is (0 to 1)
+const CHECK_TIME := 1.25    # seconds the needle takes to cross the bar
+const CHECK_BONUS := 0.13   # part of the job a good hit does for you
+const CHECK_SLIP := 0.07    # part of the job a miss costs
+const CHECK_NOISE := 18.0   # how far away monsters hear a miss
+
 @export var player: Player
+
+## The needle on the timing bar (0 to 1), or -1 when there is no check right now.
+var check_needle := -1.0
+var check_from := 0.0
+var _check_wait := 0.0
 
 ## 0 to 1 while holding E on something; -1 when not holding.
 var hold_progress := -1.0
@@ -79,6 +95,7 @@ func _update_hold(delta: float) -> void:
 		_cancel_hold()
 		return
 	_held_for += delta
+	_update_check(delta)
 	hold_progress = clampf(_held_for / _hold_time, 0.0, 1.0)
 	if _held_for >= _hold_time:
 		var target := _hold_target
@@ -86,8 +103,47 @@ func _update_hold(delta: float) -> void:
 		target.interact(player)
 
 
+## Long jobs: every few seconds a timing check.
+func _update_check(delta: float) -> void:
+	if _hold_time < CHECKS_FROM:
+		return
+	if check_needle < 0.0:
+		_check_wait -= delta
+		if _check_wait <= 0.0 and _hold_time - _held_for > CHECK_TIME:
+			check_needle = 0.0
+			check_from = randf_range(0.4, 0.95 - CHECK_WIDTH)
+		return
+	check_needle += delta / CHECK_TIME
+	if Input.is_action_just_pressed("jump"):
+		_finish_check(check_needle >= check_from and check_needle <= check_from + CHECK_WIDTH)
+	elif check_needle > check_from + CHECK_WIDTH + 0.03:
+		_finish_check(false)
+
+
+func _finish_check(good: bool) -> void:
+	check_needle = -1.0
+	_check_wait = randf_range(1.2, 2.4)
+	_held_for = maxf(_held_for + _hold_time * (CHECK_BONUS if good else -CHECK_SLIP), 0.0)
+	skill_checked.emit(good)
+	_check_sound.rpc(good)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _check_sound(good: bool) -> void:
+	var sound := AudioStreamPlayer3D.new()
+	sound.stream = preload("res://assets/audio/repair_click.wav") if good else preload("res://assets/audio/distant_clank.wav")
+	sound.pitch_scale = 1.3 if good else 0.9
+	sound.unit_size = 5.0
+	add_child(sound)
+	sound.finished.connect(sound.queue_free)
+	sound.play()
+	if not good and multiplayer.is_server():
+		get_tree().call_group("monsters", "hear_noise", player.global_position, CHECK_NOISE)
+
+
 func _cancel_hold() -> void:
 	_hold_target = null
+	check_needle = -1.0
 	hold_progress = -1.0
 
 
@@ -101,6 +157,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_hold_target = current_target
 			_hold_time = hold_time
 			_held_for = 0.0
+			_check_wait = randf_range(1.0, 1.8)
 			hold_progress = 0.0
 		else:
 			current_target.interact(player)

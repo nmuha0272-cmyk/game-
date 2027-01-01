@@ -134,6 +134,13 @@ investigate_speed = 5.2
 chase_speed = 9.2
 search_speed = 3.6
 sniff_time = 2.6
+follows_scent = true
+thinks_ahead = true
+restless_after = 45.0
+rests_for = 35.0
+speeds_up_over = 4.0
+sees_hiding_within = 7.0
+awake_from_checkpoint = 5
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {

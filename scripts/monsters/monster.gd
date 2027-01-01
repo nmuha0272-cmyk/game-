@@ -96,6 +96,27 @@ enum HidingCounter { NONE, DRAG, OVERLOAD }
 ## Every time you shake it off, it searches this much longer (it learns).
 @export var learns := 3.0
 
+@export_group("Hunting")
+## Follows the trail of somebody it lost (see MonsterScent).
+@export var follows_scent := false
+## Cuts corners: when you run out of sight it heads for where you're GOING, not where you were.
+@export var thinks_ahead := false
+## If nothing has happened for this long, it comes looking in the part of the level where the
+## players are (0 = it only ever walks its patrol).
+@export var restless_after := 0.0
+## It needs this long to get up to full speed when it starts a chase (your head start).
+@export var speeds_up_over := 0.0
+## It only remembers which locker you got into if it saw you do it from this close.
+@export var sees_hiding_within := 14.0
+## After a chase or a catch it keeps its distance for this long, so you can breathe.
+@export var rests_for := 40.0
+
+## Once the team has reached this checkpoint it's awake for good: if they all go down and start
+## again past the place where it first wakes up, it starts walking by itself (-1 = no).
+@export var awake_from_checkpoint := -1
+## ...this many seconds after they're back.
+@export var awake_after := 25.0
+
 ## Synced to everyone so they can play the right sounds.
 var state: State = State.DORMANT
 var _hide_spot: HidingSpot = null
@@ -120,6 +141,18 @@ var _going := false        # on its way to a spot (it sniffs when it gets there)
 var _escapes := 0          # how often players got away from it
 var _last_known_position := Vector3.ZERO
 var _patrol_index := 0
+var _calm := 0.0           # seconds since anything happened between it and a player
+var _last_heading := Vector3.ZERO  # which way its target was running when last seen
+var _scent_when := 0.0     # the time of the last mark it followed
+var _on_trail := false
+var _stuck_for := 0.0      # how long it has been walking without getting anywhere
+var _stuck_at := Vector3.ZERO
+var _sidestep := 0.0       # seconds left of stepping around what it is stuck on
+var _sidestep_way := 1.0
+var _sidesteps := 0
+var _free_for := 0
+var _chasing_for := 0.0    # seconds since this chase began
+var _prowling := false     # on its way to where the players are
 var _blocked_door: Door = null
 var _state_before_block: State = State.PATROL
 var _pound_timer := 0.0
@@ -139,6 +172,8 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 func _ready() -> void:
 	add_to_group("monsters")
 	_timer = start_delay
+	if awake_from_checkpoint >= 0 and GameState.checkpoint_order >= awake_from_checkpoint:
+		_timer = awake_after
 	health = max_health
 
 
@@ -147,6 +182,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
+	if follows_scent:
+		MonsterScent.update(get_tree())
 	_think(delta)
 	_move(delta)
 
@@ -161,6 +198,8 @@ func _think(delta: float) -> void:
 		return
 	_timer -= delta
 	_stalk_wait -= delta
+	_chasing_for = _chasing_for + delta if state == State.CHASE else 0.0
+	_calm = _calm + delta if state == State.PATROL else minf(_calm, 0.0)
 	match state:
 		State.DORMANT:
 			if _timer <= 0.0:
@@ -314,13 +353,20 @@ func _think_chase(delta: float) -> void:
 	if senses.can_see(target):
 		_unseen_time = 0.0
 		_last_known_position = target.global_position
+		_last_heading = Vector3(target.velocity.x, 0.0, target.velocity.z)
 	else:
 		_unseen_time += delta
 		if _unseen_time > lose_target_time:
 			_escapes += 1
 			_start_search(_last_known_position)
 			return
+		if thinks_ahead and _unseen_time < 0.6:
+			_last_known_position = target.global_position  # it still hears which way you turned
+			if target.velocity.length() > 1.0:
+				_last_heading = Vector3(target.velocity.x, 0.0, target.velocity.z)
 	nav.target_position = _last_known_position
+	if thinks_ahead and _unseen_time > 0.3 and global_position.distance_to(_last_known_position) < 6.0:
+		nav.target_position = _on_map(_last_known_position + _last_heading * 0.9)
 	if global_position.distance_to(target.global_position) <= catch_distance:
 		target.downed.server_set_downed(true)
 		_jump_scare.rpc_id(target.name.to_int())
@@ -380,11 +426,14 @@ func _sweep_radius() -> float:
 
 
 func _think_wander() -> void:
-	if state in [State.INVESTIGATE, State.SEARCH] and _sniffing():
+	if state in [State.INVESTIGATE, State.SEARCH] and not _on_trail and _sniffing():
 		return
 	match state:
 		State.PATROL:
-			if nav.is_navigation_finished():
+			if _getting_restless():
+				_go_prowling()
+			elif nav.is_navigation_finished():
+				_prowling = false
 				_next_patrol_point()
 		State.INVESTIGATE:
 			if nav.is_navigation_finished():
@@ -395,9 +444,86 @@ func _think_wander() -> void:
 			if spot:
 				_go_to_hiding_spot(spot)
 			elif _timer <= 0.0:
+				_calm = -rests_for
 				_start_patrol()
+			elif follows_scent and _follow_scent():
+				pass
 			elif nav.is_navigation_finished():
 				_wander_near(_last_known_position)
+
+
+## Nose to the floor: walk from mark to mark along a player's trail. False = nothing to smell.
+func _follow_scent() -> bool:
+	if _on_trail and not nav.is_navigation_finished():
+		return true
+	var mark := MonsterScent.follow(global_position, _scent_when)
+	if mark.is_empty():
+		_on_trail = false
+		return false
+	if not _on_trail:
+		_timer = maxf(_timer, 6.0)  # found something: it won't give up just yet
+	_on_trail = true
+	_scent_when = mark.when
+	nav.target_position = mark.at
+	return true
+
+
+## Nothing has happened for a while and the players are somewhere else: go and find them.
+func _getting_restless() -> bool:
+	if restless_after <= 0.0 or _prowling or _calm < restless_after or _ignore_players_time > 0.0:
+		return false
+	var nearest := _nearest_standing_player()
+	return nearest != null and global_position.distance_to(nearest.global_position) > 20.0
+
+
+## It doesn't know where you are. It picks a spot 12 to 18 meters from somebody, that it can
+## walk to and that they can't see, and has a look around there.
+func _go_prowling() -> void:
+	_calm = 0.0
+	var player := _nearest_standing_player()
+	var map := get_world_3d().navigation_map
+	for i in 12:
+		var way := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(12.0, 18.0)
+		var spot := NavigationServer3D.map_get_closest_point(map, player.global_position + way)
+		var far := spot.distance_to(player.global_position)
+		if far < 10.0 or far > 22.0 or absf(spot.y - global_position.y) > 2.0:
+			continue
+		if not _can_walk_to(spot):
+			continue
+		_prowling = true
+		nav.target_position = spot
+		return
+	_calm = restless_after - 6.0  # no good spot: try again soon
+
+
+func _can_walk_to(spot: Vector3) -> bool:
+	var path := NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, spot, true)
+	return not path.is_empty() and path[-1].distance_to(spot) < 2.0 and _path_is_open(path)
+
+
+## Its map goes straight through doors. Don't set off towards one that it can't open.
+func _path_is_open(path: PackedVector3Array) -> bool:
+	for i in range(1, path.size()):
+		var query := PhysicsRayQueryParameters3D.create(path[i - 1] + Vector3.UP * 1.2, path[i] + Vector3.UP * 1.2)
+		query.exclude = [get_rid()]
+		var door := get_world_3d().direct_space_state.intersect_ray(query).get("collider") as Door
+		if door and door.is_locked():
+			return false
+	return true
+
+
+func _nearest_standing_player() -> Player:
+	var best: Player = null
+	for player: Player in get_tree().get_nodes_in_group("players"):
+		if player.is_downed or HidingSpot.is_hidden(player) or SafeRoom.is_safe(player):
+			continue
+		if best == null or global_position.distance_to(player.global_position) < global_position.distance_to(best.global_position):
+			best = player
+	return best
+
+
+func _on_map(point: Vector3) -> Vector3:
+	return NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, point)
 
 
 ## True while it stands and sniffs. Starts each time it arrives somewhere.
@@ -495,7 +621,7 @@ func server_saw_hide(player: Player, spot: HidingSpot) -> void:
 	if not multiplayer.is_server() or state in [State.DORMANT, State.STUNNED, State.DISTRACTED]:
 		return
 	var distance := global_position.distance_to(player.global_position)
-	var noticed := senses.can_see(player) and distance < 14.0
+	var noticed := senses.can_see(player) and distance < sees_hiding_within
 	if hiding_counter == HidingCounter.OVERLOAD and distance < hiding_check_radius:
 		noticed = true
 	if noticed:
@@ -522,6 +648,8 @@ func _chase(player: Player) -> void:
 ## the others a chance to help them up (instead of camping the body).
 func _wander_off() -> void:
 	state = State.PATROL
+	_calm = -rests_for
+	_prowling = false
 	target = null
 	_ignore_doors_time = 0.0
 	_patrol_index = _farthest_patrol_point_from(global_position)
@@ -562,6 +690,9 @@ func is_blocking_path() -> bool:
 
 func _start_search(around: Vector3) -> void:
 	_going = true
+	_on_trail = false
+	_scent_when = 0.0
+	_prowling = false
 	state = State.SEARCH
 	target = null
 	_timer = search_time + minf(_escapes * learns, 12.0)
@@ -742,7 +873,7 @@ func _move(delta: float) -> void:
 	direction.y = 0.0
 
 	if direction.length() > 0.05:
-		direction = direction.normalized()
+		direction = _around_corners(direction.normalized(), delta)
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
 		var wanted_yaw := atan2(-direction.x, -direction.z)
@@ -754,16 +885,49 @@ func _move(delta: float) -> void:
 	move_and_slide()
 
 
+## Caught on a corner or a pipe? Step to the side for a moment, then the other side. If that
+## doesn't help, go somewhere else.
+func _around_corners(direction: Vector3, delta: float) -> Vector3:
+	if _sidestep > 0.0:
+		_sidestep -= delta
+		return (direction * 0.25 + direction.cross(Vector3.UP) * _sidestep_way).normalized()
+	if global_position.distance_to(_stuck_at) > 0.5:
+		_stuck_at = global_position
+		_stuck_for = 0.0
+		_free_for += 1
+		if _free_for > 6:  # (well away from it)
+			_sidesteps = 0
+		return direction
+	_stuck_for += delta
+	if _stuck_for > 0.6:
+		_stuck_for = 0.0
+		_sidesteps += 1
+		_free_for = 0
+		_sidestep_way = -_sidestep_way
+		_sidestep = 0.25 + 0.15 * _sidesteps
+		if _sidesteps >= 6:
+			_sidesteps = 0
+			if state == State.PATROL:
+				_prowling = false
+				_next_patrol_point()
+			elif state in [State.INVESTIGATE, State.SEARCH]:
+				_start_search(global_position)
+	return direction
+
+
 func _current_speed() -> float:
 	if _sniff_left > 0.0 and state in [State.INVESTIGATE, State.SEARCH]:
 		return 0.0
 	if _stagger_time > 0.0:
 		return 0.0
 	match state:
-		State.PATROL: return patrol_speed
+		State.PATROL: return investigate_speed if _prowling else patrol_speed
 		State.INVESTIGATE: return investigate_speed
-		State.CHASE: return chase_speed
-		State.SEARCH: return search_speed
+		State.CHASE:
+			if _chasing_for < speeds_up_over:
+				return chase_speed * lerpf(0.55, 1.0, _chasing_for / speeds_up_over)
+			return chase_speed
+		State.SEARCH: return search_speed * (1.35 if _on_trail else 1.0)
 		State.DISTRACTED: return investigate_speed
 		State.STALK: return 0.0 if _is_watched else stalk_speed
 	return 0.0
@@ -798,7 +962,11 @@ func _patrol_position(index: int) -> Vector3:
 
 func _next_patrol_point() -> void:
 	if patrol_points and patrol_points.get_child_count() > 0:
-		_patrol_index = (_patrol_index + 1) % patrol_points.get_child_count()
+		var count := patrol_points.get_child_count()
+		for i in count:  # skip the ones behind a door it can't open
+			_patrol_index = (_patrol_index + 1) % count
+			if _can_walk_to(_patrol_position(_patrol_index)):
+				break
 	nav.target_position = _patrol_position(_patrol_index)
 
 
@@ -813,10 +981,11 @@ func _nearest_patrol_point() -> int:
 
 
 func _farthest_patrol_point_from(point: Vector3) -> int:
-	var best := 0
+	var best := _nearest_patrol_point()
 	if patrol_points:
 		for i in patrol_points.get_child_count():
-			if point.distance_to(_patrol_position(i)) > point.distance_to(_patrol_position(best)):
+			if point.distance_to(_patrol_position(i)) > point.distance_to(_patrol_position(best)) \
+					and _can_walk_to(_patrol_position(i)):
 				best = i
 	return best
 

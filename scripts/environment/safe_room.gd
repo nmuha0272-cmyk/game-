@@ -63,10 +63,8 @@ func _keep_monsters_out() -> void:
 	block.collision_mask = 0
 	_shape(block, Vector3((LEFT + RIGHT) / 2.0, 1.35, DEEP / 2.0 + 0.15), Vector3(RIGHT - LEFT + 0.1, HIGH, -DEEP + 0.35))
 	block.add_to_group("chapter1_nav")
+	block.add_to_group("nav_only")  # (taken away again as soon as the map is made)
 	add_child(block)
-	for i in 10:
-		await get_tree().physics_frame
-	block.queue_free()
 
 
 ## Is this player inside?
