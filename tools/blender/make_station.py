@@ -321,4 +321,121 @@ def files(seed):
 def files_a(): files(11)
 def files_b(): files(29)
 
+def lantern():
+    """An old hurricane lamp, .34 m tall: stands on z 0. (The glass and the flame are added in the game.)"""
+    c = paint('lamp', (.105, .020, .012), (.150, .034, .020), rust=.8, scratches=.5); iron = IRON(); steel = BARE()
+    up = lambda profile, mat, sides=28: turned(profile, mat, sides=sides, axis='Z')
+    up([(0, .0001), (0, .0078), (.0006, .0084), (.0046, .0082), (.0058, .0072), (.0064, .0044), (.0076, .0040), (.0080, .0036), (.0080, .0001)], c)
+    up([(.0080, .0046), (.0086, .0050), (.0092, .0046), (.0092, .0020), (.0098, .0008), (.0098, .0001)], steel)
+    up([(.0196, .0001), (.0196, .0046), (.0203, .0048), (.0214, .0040), (.0220, .0030), (.0238, .0028), (.0244, .0040), (.0250, .0040), (.0258, .0022), (.0262, .0001)], c)
+    knob((.0060, .0030, .0062), (.7, .35, .6), .0011, steel, .6)
+    for s in (-1, 1):
+        tube([(0, s * .0066, .0050), (0, s * .0092, .0078), (0, s * .0094, .0150), (0, s * .0086, .0210), (0, s * .0030, .0232)], .0010, c, 10)
+        knob((0, s * .0094, .0205), (0, s, 0), .0009, steel, .5)
+    tube([(0, -.0096, .0205), (.0022, -.0098, .0260), (.0034, -.0060, .0318), (.0038, 0, .0336), (.0034, .0060, .0318), (.0022, .0098, .0260), (0, .0096, .0205)], .00035, steel, 8, 9)
+    for a in range(6):   # the wire cage around the glass
+        t = math.pi * a / 3 + .5; x, y = math.cos(t), math.sin(t)
+        tube([(x * .0046, y * .0046, .0092), (x * .0062, y * .0062, .0130), (x * .0058, y * .0058, .0168), (x * .0044, y * .0044, .0198)], .00025, steel, 6)
+
+def desk():
+    """A heavy wooden office desk: 1.6 m wide (y), 0.8 m deep, 0.8 m high. You sit at its front (+x)."""
+    w = lambda n, **k: material(n, (.105, .052, .025), (.150, .078, .037), 0, (.42, .7), (.27, .17, .10), .8, grain=(.040, .018, .009), bump=.35, scale=42, scratches=.25, **k)
+    wood = w('wood'); side = w('side', upright=True); brass = BRASS(); dark = DARK(); pad = material('pad', (.022, .045, .032), (.034, .060, .043), 0, (.75, .92), (.10, .10, .075), .7, scale=70, bump=.2)
+    box((.0800, .1600, .0036), (0, 0, .0782), wood, .0009); box((.0780, .1570, .0016), (0, 0, .0757), wood, .0004)
+    box((.0400, .0660, .0004), (.0120, 0, .0801), pad, 0)
+    for s in (-1, 1):
+        y = s * .0550
+        box((.0720, .0440, .0680), (-.0010, y, .0405), side, .0007); box((.0735, .0455, .0070), (-.0008, y, .0035), side, .0006)
+        for k, (z, h) in enumerate(((.0655, .0150), (.0480, .0165), (.0235, .0285))):   # drawers
+            out = .0030 if (s, k) == (1, 1) else 0
+            box((.0050 + out, .0394, h), (.0352 + out / 2, y, z), wood, .0006); box((.0012, .0330, h - .0055), (.0380 + out, y, z), side, .0005)
+            tube([(.0384 + out, y - .0066, z + .0006), (.0408 + out, y - .0054, z), (.0408 + out, y + .0054, z), (.0384 + out, y + .0066, z + .0006)], .0006, brass, 8)
+            plate(rect(y - .0016, y + .0016, z + h * .22, z + h * .22 + .0026), .0002, brass, .0001, 1, .0387 + out)
+    box((.0040, .0660, .0100), (.0330, 0, .0695), wood, .0006); knob((.0352, 0, .0695), (1, 0, 0), .0017, brass, .9, 12)
+    box((.0020, .0660, .0560), (-.0300, 0, .0460), side, .0004)
+
+def rack(seed):
+    """One bay of old electronics in a steel frame: 0.73 m wide (y), 0.75 m deep, 2.1 m high. Front +x."""
+    rnd = random.Random(seed); case = paint('case', (.058, .070, .068), (.085, .100, .094), rust=.75, scratches=.35); steel = BARE(); dark = DARK(); iron = IRON()
+    panels = [paint('pan%d' % i, a, b, rust=.35, scratches=.4) for i, (a, b) in enumerate((((.040, .044, .044), (.060, .064, .062)), ((.130, .135, .118), (.175, .178, .155)), ((.050, .062, .078), (.072, .086, .102))))]
+    ivory = material('ivory', (.50, .47, .36), (.38, .34, .24), 0, (.35, .6)); ink = material('ink', (.02, .02, .02), (.03, .03, .03), 0, (.6, .8)); red = RED(); wire = [material('wire%d' % i, c, c, 0, (.45, .6)) for i, c in enumerate(((.16, .018, .012), (.018, .018, .020), (.14, .10, .015)))]
+    box((.0700, .0715, .2040), (-.0015, 0, .1050), case, .0006); box((.0745, .0730, .0060), (0, 0, .0030), iron, .0006); box((.0745, .0730, .0040), (0, 0, .2080), case, .0008)
+    for s in (-1, 1): box((.0060, .0040, .2000), (.0345, s * .0345, .1060), case, .0005)
+    F = .0345; z = .0085
+    def face(z0, h, mat):
+        box((.0030, .0640, h - .0010), (F, 0, z0 + h / 2), mat, .0005)
+        for a in (-1, 1):
+            for b in (z0 + .0028, z0 + h - .0028): knob((F + .0015, a * .0300, b), (1, 0, 0), .0008, steel, .5)
+    dial = lambda y, z, r=.0027: turned([(F + .001, r), (F + .0042, r * .88), (F + .0046, r * .6)], ink, (0, y, z), 16, axis='X')
+    kinds = ['vent', 'tape', 'meters', 'knobs', 'patch', 'scope', 'blank', 'knobs', 'meters']; rnd.shuffle(kinds); kinds = ['vent'] + kinds
+    for kind in kinds:
+        h = dict(vent=.0200, tape=.0440, meters=.0210, knobs=.0165, patch=.0240, scope=.0300, blank=.0120)[kind]
+        if z + h > .2050: continue
+        m = rnd.choice(panels); face(z, h, m); c = z + h / 2; X = F + .0016
+        if kind == 'vent':
+            for k in range(6): box((.0012, .0460, .0013), (X, 0, z + .0035 + k * .0026), dark, .0002)
+        elif kind == 'tape':   # two reels and the heads
+            for s in (-1, 1):
+                turned([(X, .0130), (X + .0012, .0130)], dark, (0, s * .0150, c + .0055), 32, axis='X'); turned([(X + .0012, .0128), (X + .0018, .0128), (X + .0018, .0118)], steel, (0, s * .0150, c + .0055), 32, axis='X')
+                for a in range(3): t = math.tau * a / 3 + s; box((.0009, .0035, .0035), (X + .0019, s * .0150 + cos(t) * .0070, c + .0055 + sin(t) * .0070), steel, .0008)
+                turned([(X, .0026), (X + .0040, .0022)], steel, (0, s * .0150, c + .0055), 14, axis='X')
+            box((.0030, .0140, .0050), (X + .001, 0, z + .0075), steel, .0006)
+            for k in range(4): dial(-.0230 + k * .0045 + (k > 1) * .0325, z + .0055, .0015)
+        elif kind == 'meters':
+            for k in (-1, 0, 1):
+                y = k * .0185; box((.0026, .0150, .0125), (X, y, c + .0008), ink, .0007); plate(rect(y - .0062, y + .0062, c - .0024, c + .0058), .0002, ivory, 0, 1, X + .0014)
+                t = rnd.uniform(-.7, .7); tube([(X + .0018, y, c - .0020), (X + .0018, y + sin(t) * .0066, c - .0020 + cos(t) * .0066)], .00018, red, 5, 1)
+                knob((X + .0012, y, c - .0042), (1, 0, 0), .0007, steel, .5)
+        elif kind == 'knobs':
+            for k in range(6): dial(-.0225 + k * .0090, c + .0012, rnd.choice((.0020, .0026, .0032))); plate(rect(-.0250 + k * .0090, -.0200 + k * .0090, c - .0056, c - .0044), .0001, ivory, 0, 1, X)
+        elif kind == 'patch':
+            pts = []
+            for a in range(3):
+                for b in range(10): q = (-.0248 + b * .0055, z + .0055 + a * .0065); pts.append(q); turned([(X - .0005, .0013), (X + .0007, .0012), (X + .0007, .0007)], steel, (0, *q), 10, axis='X')
+            for k in range(6):
+                a, b = rnd.sample(pts, 2); mid = ((a[0] + b[0]) / 2, min(a[1], b[1]) - rnd.uniform(.004, .014)); tube([(X, *a), (X + .0050, *a), (X + .0062, *mid), (X + .0050, *b), (X, *b)], .00055, rnd.choice(wire), 7)
+        elif kind == 'scope':
+            turned([(X - .001, .0105), (X + .0026, .0100), (X + .0026, .0086), (X + .0008, .0078)], ink, (0, -.0140, c), 32, axis='X'); turned([(X, .0084), (X + .0010, .0050), (X + .0014, .0005)], material('tube', (.012, .030, .020), (.018, .042, .028), 0, (.10, .22)), (0, -.0140, c), 32, axis='X')
+            for a in range(2):
+                for b in range(3): dial(.0060 + b * .0085, c - .0060 + a * .0110, .0026)
+        z += h
+def rack_a(): rack(4)
+def rack_b(): rack(23)
+
+def shelf(seed):
+    """Open steel shelving full of old stores: 1.1 m wide (y), 0.5 m deep, 2.0 m high. The boards at .49 and 1.29 m are left free."""
+    rnd = random.Random(seed); steel = paint('frame', (.075, .088, .082), (.108, .120, .106), rust=1.0, scratches=.4); board = material('board', (.085, .084, .078), (.130, .126, .115), .55, (.45, .75), (.20, .14, .10), .9, scale=40, scratches=.4, rust=1.0)
+    bolt = BARE(); card = [material('box%d' % i, c, tuple(k * .72 for k in c), 0, (.82, .97), tuple(k * 1.4 for k in c), .7, scale=34, bump=.3) for i, c in enumerate(((.24, .165, .088), (.20, .15, .095), (.150, .158, .125)))]
+    label = material('label', (.50, .46, .35), (.38, .33, .23), 0, (.8, .95)); ink = DARK(); tin = BARE(); glass = material('glass', (.030, .060, .038), (.045, .080, .050), 0, (.10, .28)); amber = material('amber', (.085, .035, .008), (.110, .048, .012), 0, (.12, .3)); cap = material('cap', (.03, .03, .03), (.05, .05, .048), 0, (.5, .7)); olive = paint('olive', (.062, .070, .034), (.090, .098, .050), rust=.8)
+    for a in (-1, 1):
+        for b in (-1, 1):
+            box((.0032, .0006, .2000), (a * .0232, b * .0546, .1000), steel, .0002); box((.0006, .0032, .2000), (a * .0246, b * .0532, .1000), steel, .0002)
+            for k in range(6): knob((a * .0249, b * .0532, (.0050, .0490, .0890, .1290, .1620, .1985)[k] - .0012), (a, 0, 0), .0007, bolt, .5)
+    for z in (.0050, .0490, .0890, .1290, .1620, .2000):
+        box((.0490, .1085, .0008), (0, 0, z - .0004), board, .0002)
+        for a in (-1, 1): box((.0008, .1085, .0030), (a * .0244, 0, z - .0015), board, .0002)
+    for b in (-1, 1): tube([(-.0246, -b * .053, .0060), (-.0246, b * .053, .1960)], .0005, steel, 6, 1)
+    for z, top in ((.0050, .037), (.0890, .034), (.1620, .030)):
+        y = -.0500
+        while y < .0440:
+            kind = rnd.random(); room = .0510 - y
+            if kind < .42 and room > .024:     # a cardboard box with a lid and a label
+                w = rnd.uniform(.0200, min(.0330, room)); h = rnd.uniform(.014, top - .010); c = rnd.choice(card); x = rnd.uniform(-.002, .003); d = .0370
+                box((d, w, h), (x, y + w / 2, z + h / 2), c, .0006); box((d + .0010, w + .0010, .0045), (x, y + w / 2, z + h - .0018), c, .0004)
+                X = x + d / 2 + .0001; plate(rect(y + w * .25, y + w * .75, z + h * .22, z + h * .58), .0001, label, 0, 1, X)
+                for k in range(2): plate(rect(y + w * .30, y + w * (.66 - k * .12), z + h * (.45 - k * .12), z + h * (.48 - k * .12)), .0001, ink, 0, 1, X + .0001)
+            elif kind < .72 and room > .012:   # jars and bottles, two deep
+                r = rnd.uniform(.0042, .0058); w = r * 2 + .0008; h = rnd.uniform(.012, .020); g = rnd.choice((glass, amber, glass))
+                for x in (.0120, -.0060):
+                    if rnd.random() < .15: continue
+                    up([(z, r * .9), (z + .0008, r), (z + h * .72, r), (z + h * .84, r * .62), (z + h * .88, r * .6)], g, x, y + r, 20); up([(z + h * .86, r * .70), (z + h, r * .68)], cap, x, y + r, 16)
+                    o = turned([(z + h * .22, r * 1.01), (z + h * .58, r * 1.01)], label, (0, 0, 0), 20); o.rotation_euler = (pi / 2, 0, 0); o.location = (x, y + r, 0)
+            elif kind < .88 and room > .018:   # a tin with a handle
+                w = rnd.uniform(.0150, .0175); h = rnd.uniform(.014, .019); box((.0300, w, h), (.002, y + w / 2, z + h / 2), olive, .0008); box((.0308, w + .0006, .0030), (.002, y + w / 2, z + h), olive, .0005)
+                tube([(-.006, y + w / 2, z + h + .001), (-.004, y + w / 2, z + h + .0038), (.008, y + w / 2, z + h + .0038), (.010, y + w / 2, z + h + .001)], .0005, tin, 7)
+            else: w = rnd.uniform(.004, .009)
+            y += w + rnd.uniform(.0006, .0030)
+def shelf_a(): shelf(5)
+def shelf_b(): shelf(17)
+
 exec(compile('globals()[NAME]()\n' + _rest, 'make_weapons.py', 'exec'), globals())

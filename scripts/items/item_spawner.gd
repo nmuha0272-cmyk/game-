@@ -29,7 +29,7 @@ func _ready() -> void:
 			if not point.lore_id.is_empty():
 				item["lore"] = point.lore_id
 			spawn({"kind": "item", "item": item,
-					"position": point.global_position, "velocity": Vector3.ZERO})
+					"position": point.global_position, "yaw": point.global_rotation.y, "velocity": Vector3.ZERO})
 
 
 ## Host only: drop an item in front of a player.
@@ -37,6 +37,7 @@ func server_drop(item: Dictionary, player: Player) -> void:
 	var forward := -player.global_basis.z
 	spawn({"kind": "item", "item": item,
 			"position": player.global_position + forward * 0.6 + Vector3.UP * 1.1,
+			"yaw": player.global_rotation.y + 0.9,
 			"velocity": forward * 1.5 + player.velocity * 0.5})
 
 
@@ -57,5 +58,6 @@ func _create(data: Dictionary) -> Node:
 		node = WORLD_ITEM_SCENE.instantiate()
 		node.item = data.item
 	node.position = data.position
+	node.rotation.y = data.get("yaw", 0.0)
 	node.linear_velocity = data.velocity
 	return node

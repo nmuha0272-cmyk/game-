@@ -2,6 +2,7 @@
 
 - **Deepwell** is made by Deep Static Games.
 - **"Creep" creature model** by andriichykrii (recolored).
+- **Pump shotgun and shotgun shell models** by ayshanhuseynova.
 - **"Abandoned Building Environment" model** (rusty wire, signs, barriers, roof dishes): maker's name still to be added.
 - **"Retro Horror - Puzzle Item Pack"** by josuecandela (https://sketchfab.com/josuecandela),
   https://sketchfab.com/3d-models/retro-horror-puzzle-item-pack-ed0c325a9d6a40ae8c4a134984210cd6,

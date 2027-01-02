@@ -123,6 +123,7 @@ def turned(profile, mat, at=(0, 0, 0), sides=32, squash=(1, 1), axis='Y', wobble
             a = math.tau * i / sides; k = r * (1 + wobble * math.sin(a * 3 + y * 260) + wobble * .7 * math.sin(a * 5 - y * 410))
             v = Vector((math.cos(a) * k * squash[0], y, math.sin(a) * k * squash[1]))
             if axis == 'X': v = Vector((v.y, v.x, v.z))
+            if axis == 'Z': v = Vector((v.x, v.z, v.y))
             ring.append(bm.verts.new(v + Vector(at)))
         rings.append(ring)
     for r0, r1 in zip(rings, rings[1:]):

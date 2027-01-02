@@ -494,6 +494,12 @@ static func is_melee(item: Dictionary) -> bool:
 
 ## The item's 3D look: its real model if it has one (see "model"), sized to
 ## fit, or else a simple shape. layers: which render layers it's drawn on.
+## True for guns, blades and clubs: anything you hold as a weapon.
+static func is_weapon_item(id: String) -> bool:
+	var info: Dictionary = INFO.get(id, {})
+	return not str(info.get("weapon", info.get("extra", {}).get("weapon", ""))).is_empty()
+
+
 static func make_mesh(id: String, layers := 1) -> Node3D:
 	var info: Dictionary = INFO[id]
 	var weapon := str(info.get("weapon", info.get("extra", {}).get("weapon", "")))

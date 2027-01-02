@@ -39,6 +39,13 @@ var weapon_out := false
 ## Your eyes get used to the dark a little while the light is put away, so you can see
 ## what's right in front of you. Only on your own screen.
 var _eyes: OmniLight3D
+## The light that comes back from the wall you shine at: it softly fills the room.
+var _bounce: OmniLight3D
+## Goes down when you stand close to what you light up, so the spot never burns out to white.
+var _near := 1.0
+## Further away than this, the beam has its full strength.
+const NEAR_START := 5.0
+const NEAR_LEAST := 0.2
 
 
 func _ready() -> void:
@@ -73,6 +80,15 @@ func _ready() -> void:
 	_eyes.omni_range = 11.0
 	_eyes.omni_attenuation = 0.7
 	get_parent().add_child.call_deferred(_eyes)
+	_bounce = OmniLight3D.new()
+	_bounce.top_level = true
+	_bounce.light_energy = 0.0
+	_bounce.light_specular = 0.0
+	_bounce.light_volumetric_fog_energy = 0.0
+	_bounce.light_cull_mask = light_cull_mask
+	_bounce.omni_range = 6.5
+	_bounce.omni_attenuation = 0.9
+	add_child(_bounce)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -179,6 +195,33 @@ func _process(delta: float) -> void:
 		return
 	_update_beam(delta)
 	_spill.light_energy = light_energy * 0.07
+	_update_near(delta)
+
+
+## Looks how far away the thing in the beam is, dims the beam to fit, and lights the room with what bounces off.
+func _update_near(delta: float) -> void:
+	var mine := is_multiplayer_authority()
+	var far := NEAR_START
+	var hit := {}
+	if mine:
+		var way := -global_basis.z
+		var ray := PhysicsRayQueryParameters3D.create(global_position, global_position + way * 9.0, 1)
+		hit = get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit:
+			far = global_position.distance_to(hit.position)
+	_near = lerpf(_near, clampf(pow(far / NEAR_START, 0.95), NEAR_LEAST, 1.0), 1.0 - exp(-9.0 * delta))
+	var strong := light_energy  # before the dimming
+	light_energy *= _near
+	_bounce.visible = mine and Settings.graphics >= 1
+	if not _bounce.visible:
+		return
+	var glow := 0.0
+	if hit:
+		var spot: Vector3 = hit.position + hit.normal * 0.9
+		_bounce.global_position = spot if _bounce.light_energy < 0.01 else _bounce.global_position.lerp(spot, 1.0 - exp(-12.0 * delta))
+		glow = strong * 0.028 * clampf(1.0 - far / 9.0, 0.0, 1.0)
+	_bounce.light_energy = lerpf(_bounce.light_energy, glow, 1.0 - exp(-10.0 * delta))
+	_bounce.light_color = light_color * Color(1.0, 0.93, 0.8)
 
 
 func _update_beam(delta: float) -> void:

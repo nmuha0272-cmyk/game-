@@ -136,7 +136,7 @@ def setp(name,parts,pos,yaw=0,scale=1.0,collide=None,parent="Underground",shadow
         sc.node("CollisionShape3D","CollisionShape3D",me,transform=xform(collide[1]),shape=SR(sc.sub("BoxShape3D",size=v3(*collide[0]))))
 def cloth(c,rough=1.0):
     return SR(sc.sub("StandardMaterial3D",albedo_color=col(*c),normal_enabled="true",normal_scale="0.6",
-        normal_texture=ER(sc.ext("Texture2D","res://assets/textures/eli_canvas_normal.jpg")),roughness=str(rough),cull_mode="2",uv1_scale=v3(3,3,3)))
+        normal_texture=ER(sc.ext("Texture2D","res://assets/textures/eli_canvas_normal.jpg")),roughness=str(rough),cull_mode="2",uv1_scale=v3(1.1,1.1,1.1)))
 SHEET=cloth((0.70,0.68,0.60)); WOOL=cloth((0.17,0.20,0.12)); WOOL2=cloth((0.12,0.14,0.21)); TICKING=cloth((0.50,0.46,0.37)); BAG=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.035,0.035,0.04),roughness="0.35",cull_mode="2"))
 STEEL=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.52,0.55,0.57),roughness="0.32",metallic="0.85")); CORPSE=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.50,0.47,0.44),roughness="0.6"))
 FOLDERS=[SR(sc.sub("StandardMaterial3D",albedo_color=col(*c),roughness="0.95",cull_mode="2")) for c in [(0.62,0.50,0.30),(0.45,0.40,0.27),(0.34,0.13,0.10),(0.28,0.33,0.30),(0.55,0.52,0.45)]]
@@ -149,6 +149,17 @@ def model3d(name,model,parent,pos,yaw=0,size=1.0,collide=None):
     sc.node(name,"StaticBody3D" if collide else "Node3D",parent,transform=xform(pos,yaw))
     sc.node("Model",None,f"{parent}/{name}",instance=sc.ext("PackedScene",f"res://assets/models/station/{model}.glb"),transform=sxform((0,0,0),0,tuple(10*c for c in k)))
     if collide: sc.node("CollisionShape3D","CollisionShape3D",f"{parent}/{name}",transform=xform(collide[1]),shape=SR(sc.sub("BoxShape3D",size=v3(*collide[0]))))
+NATIVE={"bench":(1.0,0.8,2.2),"desk":(0.8,0.8,1.6),"rack":(0.75,2.1,0.73),"shelf":(0.5,2.0,1.1)}   # deep, high, wide in meters
+def furn(name,parent,x1,x2,y1,y2,z1,z2,model,front,n=1):
+    """Our own furniture exactly where a plain box would stand (and just as solid). front: the yaw its front looks at
+    (0 = +x, 90 = -z, 180 = -x, -90 = +z). n = how many stand side by side."""
+    dx,dy,dz=abs(x2-x1),abs(y2-y1),abs(z2-z1); side=front in(90,-90); deep,wide=(dz,dx) if side else (dx,dz)
+    N=NATIVE[model]; k=(10*deep/N[0],10*dy/N[1],10*wide/n/N[2])
+    sc.node(name,"StaticBody3D",parent,transform=xform(((x1+x2)/2,y1,(z1+z2)/2)))
+    sc.node("CollisionShape3D","CollisionShape3D",f"{parent}/{name}",transform=xform((0,dy/2,0)),shape=SR(sc.sub("BoxShape3D",size=v3(dx,dy,dz))))
+    for i in range(n):
+        o=(i-(n-1)/2)*wide/n; v=f"{model}_{'ab'[(i+len(name))%2]}" if model in("rack","shelf") else model
+        sc.node(f"Model{i}",None,f"{parent}/{name}",instance=sc.ext("PackedScene",f"res://assets/models/station/{v}.glb"),transform=sxform((o,0,0) if side else (0,0,o),front,k))
 def barrel(name,parent,x,y,z):
     prop(name,parent,"barrel",(x,y,z),random.uniform(0,360),collide=("cyl",0.32,0.9,(0,0.45,0)))
 def crate(name,parent,x,y,z,size,yaw=0):
@@ -219,9 +230,9 @@ def light(name,parent,pos,color=(0.8,1,0.88),energy=1.0,rng=7.0,flicker=None,pul
     elif fixture=="tube":
         mi("Housing",me,(0,0.17,0),mesh("BoxMesh",size=v3(1.3,0.06,0.28)),METAL,shadow=False)
         mi("Tube",me,(0,0.13,0),mesh("BoxMesh",size=v3(1.2,0.03,0.16)),SR(glow),shadow=False)
-def item(iid,pos,lore=""):
+def item(iid,pos,lore="",yaw=0):
     n=f"{iid}_{len(sc.nodes)}"
-    props=dict(transform=xform(pos),script=ER(S_IPOINT),item_id=S(iid))
+    props=dict(transform=xform(pos,yaw),script=ER(S_IPOINT),item_id=S(iid))
     if lore: props["lore_id"]=S(lore)
     sc.node(n,"Marker3D","ItemSpawnPoints",**props)
 def label(name,parent,pos,yaw,text,size=0.004,font=32,color=(0.85,0.85,0.75),outline="4",lit=True):
@@ -956,7 +967,7 @@ CONSOLE_NEEDS=S("Dead. There is a sheet of paper taped to it: POWER. THE DIRECTO
 inst("console","ConsoleWest","Puzzles",(31.5,-9,-61),90,np=["requires"],requires=NP("../ConsolesEnabled"),requires_message=CONSOLE_NEEDS)
 inst("console","ConsoleEast","Puzzles",(44.5,-9,-75.5),-90,np=["requires"],requires=NP("../ConsolesEnabled"),requires_message=CONSOLE_NEEDS)
 gate("DualKey","Puzzles",["../ConsoleWest","../ConsoleEast"],[],msg="Override accepted. Everyone into the elevator!")
-BX("ControlDesk","Underground",39,41,-9,-8.1,-74.4,-73.6,METAL)
+furn("ControlDesk",NPROP,39,41,-9,-8.1,-74.4,-73.6,"desk",-90)
 inst("lfile","ContainmentOrder","Lore",(40,-8.1,-74),-10,entry=ER(LORE("file_containment_order")))
 inst("lpaper","Blueprint","Lore",(36.5,-7.2,-76.95),0,entry=ER(LORE("personal_engineer_blueprint")))
 # The director's roll-top desk, with his chair, lamp, books and a TV that isn't quite dead.
@@ -964,7 +975,7 @@ sc.node("DirectorDesk","StaticBody3D",St,transform=xform((6,0,-10.1),-90),script
 sc.node("Model",None,f"{St}/DirectorDesk",instance=P("res://assets/models/study/study_desk.glb"),transform=sxform((0,0,0),0,(1.25,)*3))
 for n,size,c in [("Desk",(1.2,0.8,1.96),(0,0.4,0)),("RollTop",(0.65,0.95,1.96),(-0.28,0.93,0)),("Chair",(0.5,0.98,0.5),(0.86,0.49,0.02))]:
     sc.node(f"{n}Shape","CollisionShape3D",f"{St}/DirectorDesk",transform=xform(c),shape=SR(sc.sub("BoxShape3D",size=v3(*size))))
-BX("TapeTable","Underground",43.4,44.6,-9,-8.1,-63,-62,WOOD)
+furn("TapeTable",NPROP,43.4,44.6,-9,-8.1,-63,-62,"desk",0)
 inst("tape","TapeMachine2","Puzzles",(44,-8.1,-62.5),-90)
 item("reel_tape",(43,-8.8,-61),"tape_final_recording")
 # the elevator car
@@ -1018,8 +1029,8 @@ for k,(x,z) in enumerate([(66.5,-60.5),(70,-60.5),(73.5,-60.5),(66.5,-71.5),(70,
     if k == 2:
         label(f"TankCrack{k}",U,(x,-7.4,z+0.67),0,"6",size=0.006,font=48,color=(0.7,0.65,0.5))
 for k,(x1,x2,z1,z2) in enumerate([(76,79.4,-63,-62),(76,79.4,-70,-69),(70.4,73.8,-66.5,-65.5)]):  # (the last one used to block the doorway)
-    BX(f"LabBench{k}",U,x1,x2,-9,-8.1,z1,z2,METAL)
-BX("LabDesk",U,78.4,79.6,-9,-8.1,-67,-65,DWOOD)
+    furn(f"LabBench{k}",NPROP,x1,x2,-9,-8.1,z1,z2,"bench",(90,-90,-90)[k])
+furn("LabDesk",NPROP,78.4,79.6,-9,-8.1,-67,-65,"desk",180)
 BX("LabMonitorCase",U,79.3,79.75,-8.1,-7.3,-66.45,-65.55,BLACK)
 BX("LabScreen",U,79.25,79.3,-8.0,-7.4,-66.35,-65.65,SCREEN,collide=False)
 inst("lfile","SpecimenNotes","Lore",(77.5,-8.1,-62.5),15,entry=ER(LORE("file_specimen_notes")))
@@ -1060,7 +1071,7 @@ for r,(z,gaps) in enumerate([(-86.5,[(70.5,72.5)]),(-89.5,[(66,68),(76,78)]),(-9
                         if roll_<0.12: continue
                         if roll_<0.3: setp(f"BoxFile{r}_{k}_{q}{j}{side}",[("box_file",BOXFILE,(-0.24,0,0),random.uniform(-8,8)),("box_file",BOXFILE,(0.2,0,0),random.uniform(-8,8))],at,0 if side==0 else 180,scale=0.82,shadow=False)
                         else: model3d(f"Folders{r}_{k}_{q}{j}{side}",random.choice(["files_a","files_b"]),U,at,(0 if side==0 else 180)-90,min(1.0,(step-0.06)/0.98))
-BX("KeyDesk",U,71,73,-9,-8.1,-95.6,-94.6,DWOOD)
+furn("KeyDesk",NPROP,71,73,-9,-8.1,-95.6,-94.6,"desk",-90)
 item("keycard_red",(72,-8.0,-95.1))
 inst("lpersonal","FatherLetter","Lore",(71.4,-8.1,-95),10,entry=ER(LORE("personal_son_father_letter")))
 label("Cabinet14",U,(78.9,-7.4,-94),-90,"CABINET 14\nVOLUNTEERS 10-14",size=0.003,font=32,color=(0.8,0.75,0.6))
@@ -1118,7 +1129,7 @@ light("PowerBright1","Puzzles/PowerRoomLights",(19,-5.6,-42),energy=1.0,rng=9)
 light("PowerBright2","Puzzles/PowerRoomLights",(9,-6.6,-48),energy=0.9,rng=8)
 light("PowerEmergency","Lights",(21,-5.8,-38),color=(1,0.1,0.05),energy=0.4,rng=8,pulse=True,shadow=False)
 inst("lfile","PowerManual","Lore",(17.4,-8.1,-38),20,entry=ER(LORE("file_power_manual")))
-BX("ManualDesk",U,16.9,18.1,-9,-8.1,-38.6,-37.4,DWOOD)
+furn("ManualDesk",NPROP,16.9,18.1,-9,-8.1,-38.6,-37.4,"desk",0)
 for k,(x,z) in enumerate([(24.5,-37.8),(24.5,-38.8),(17.2,-46.4)]):
     barrel(f"PowerBarrel{k}",NPROP,x,-9,z)
 pipe("PowerPipe1",(16.6,-5.5,-37.4),(25.4,-5.5,-37.4),0.12); pipe("PowerPipe2",(16.6,-5.8,-46.6),(25.4,-5.8,-46.6),0.08,BLACK)
@@ -1160,7 +1171,7 @@ sc.node("PhotoCode","Label3D","Puzzles",node_paths=["source","hidden_until"],tra
         hidden_text=S("(empty photo board)"),template=S("PHOTO: the pump room door.\nOn the keypad, in marker: %s"))
 inst("lpaper","DarkroomNote","Lore",(23.95,-7.6,-32.5),-90,entry=ER(LORE("file_darkroom_note")))
 for k,(x,z) in enumerate([(19,-34.5),(23,-34.5)]):
-    BX(f"DarkShelf{k}",U,x-0.6,x+0.6,-9,-7.4,z-0.25,z+0.25,DWOOD)
+    furn(f"DarkShelf{k}",NPROP,x-0.6,x+0.6,-9,-7.4,z-0.25,z+0.25,"shelf",-90)
 # --- the flood: water in tunnel E and alcove A3 (it sinks away when drained)
 sc.node("FloodWater","AnimatableBody3D","Puzzles",transform=xform((0,0,0)),script=ER(S_MOVER),open_offset=v3(0,-0.9,0),move_time="6.0")
 for k,(c,size) in enumerate([((21,-8.3,-68),(17.4,2.0)),((20.5,-8.3,-71),(3.0,4.0))]):
@@ -1311,7 +1322,7 @@ inst("lfile","WeatherMemo","Lore",(-4.4,0.9,-5),-15,entry=ER(LORE("file_weather_
 inst("lpersonal","TwoSoldiers","Lore",(6.3,0.9,-3.0),30,entry=ER(LORE("personal_son_photo")))
 inst("lpersonal","TwinPhoto","Lore",(6.9,0.9,-3.0),30,entry=ER(LORE("personal_son_twin_photo")))
 inst("lfile","SecurityLog","Lore",(5.5,-8.4,-37.5),0,entry=ER(LORE("file_security_log")))
-BX("SecurityDesk",U,4.6,6.4,-9,-8.4,-38.1,-36.9,METAL)
+furn("SecurityDesk",NPROP,4.6,6.4,-9,-8.4,-38.1,-36.9,"desk",-90)
 BX("SecurityMonitor",U,5.2,5.9,-8.4,-7.9,-38.05,-37.7,BLACK)
 BX("SecurityScreen",U,5.25,5.85,-8.35,-7.95,-37.7,-37.68,SCREEN,collide=False)
 item("reel_tape",(77.6,-8.0,-69.5),"tape_kowalski_warning")
@@ -1362,7 +1373,7 @@ for k,(c,yaw) in enumerate([((11.0,-6.3,-68),90),((30.0,-6.0,-68),90),((47.0,-6.
 for k,(x,z) in enumerate([(77.4,-62.2),(77.0,-69.3)]):
     mi(f"Microscope{k}",U,(x,-7.9,z),mesh("CylinderMesh",top_radius="0.03",bottom_radius="0.08",height="0.4",radial_segments="8",rings="1"),BLACK,shadow=False)
 for k,z in enumerate([-72.6,-71.5]):
-    BX(f"LabTerminal{k}",U,79.5,79.9,-9,-7.4,z-0.4,z+0.4,METAL)
+    furn(f"LabTerminal{k}",NPROP,79.5,79.9,-9,-7.4,z-0.4,z+0.4,"rack",180)
     BX(f"LabTerminalScreen{k}",U,79.47,79.5,-8.0,-7.6,z-0.3,z+0.3,SCREEN,collide=False)
 for k,(x,z) in enumerate([(65.5,-68),(78.5,-73)]):
     mi(f"IVPole{k}",U,(x,-8.05,z),mesh("CylinderMesh",top_radius="0.02",bottom_radius="0.02",height="1.9",radial_segments="6",rings="1"),METAL,shadow=False)
@@ -1404,9 +1415,9 @@ sc.node("BypassDrips","AudioStreamPlayer3D","Sound",transform=xform((16,-7,-61))
         sounds=f'Array[AudioStream]([{ER(DRIP)}, {ER(DRIP)}, {ER(DRIP)}, {ER(CREAK)}])',area_size=v3(8,1,8),min_delay="1.5",max_delay="4.0")
 # supply room: a locker to hide in, shelves, batteries and a note
 inst("locker","BypassLocker",U,(23.25,-9,-61.6),-90)
-BX("SupplyShelf",NPROP,20.0,22.4,-9,-7.4,-62.55,-62.2,METAL)
+furn("SupplyShelf",NPROP,20.0,22.4,-9,-7.4,-62.55,-62.2,"shelf",-90,n=2)
 for k,x in enumerate([20.4,21.0,21.8]):
-    mi(f"SupplyBox{k}",U,(x,-8.05,-62.38),mesh("BoxMesh",size=v3(0.4,0.3,0.28)),DWOOD if k%2 else PAPER,yaw=random.uniform(-10,10))
+    mi(f"SupplyBox{k}",U,(x,-8.14,-62.38),mesh("BoxMesh",size=v3(0.4,0.3,0.28)),DWOOD if k%2 else PAPER,yaw=random.uniform(-10,10))
 item("battery",(20.6,-7.25,-62.38)); item("battery",(21.7,-8.85,-60.0))
 inst("lfile","BypassScrawl","Lore",(22.0,-7.25,-62.38),0,entry=ER(LORE("file_bypass_scrawl")))
 # shower room: a row of rusted shower heads, a drain, the cave-in notice
@@ -1466,14 +1477,14 @@ label("MapText",U,(29.35,-7.3,-60.2),-90,"LEVEL B\n[STAIRS]---[TUNNEL]---[CELL]\
 # a dead security guard, and the sidearm he never got to use
 setp("GuardBody",[("body_sheet",SHEET)],(27.7,-8.99,-63.45),188)
 # (somebody covered the guard)
-label("GuardNote",U,(27.7,-8.2,-63.3),0,"GUARD - KIA",size=0.0025,font=28,color=(0.6,0.5,0.45),outline="0")
+mi("GuardTag",U,(27.62,-8.72,-62.42),mesh("BoxMesh",size=v3(0.085,0.003,0.13)),PAPER,yaw=12,pitch=8,shadow=False)
 inst("lfile","ArmorySignout","Lore",(27.4,-8.25,-61.1),-15,entry=ER(LORE("file_armory_signout")))
 # the guns and ammo (spread out so several people can arm up)
-item("weapon_shotgun",(29.0,-8.75,-64.2)); item("weapon_pistol",(29.0,-8.75,-63.2))
-item("weapon_revolver",(29.0,-8.75,-62.3)); item("weapon_suppressed_9mm",(27.0,-8.15,-61.4))
+item("weapon_shotgun",(27.35,-8.1,-65.62),yaw=86); item("weapon_pistol",(27.45,-8.2,-61.68),yaw=63)
+item("weapon_revolver",(28.2,-8.1,-65.52),yaw=-58); item("weapon_suppressed_9mm",(26.95,-8.2,-61.3),yaw=112)
 item("ammo_12ga",(26.4,-8.15,-61.1)); item("ammo_9mm",(28.0,-8.15,-61.7))
-item("ammo_9mm",(28.9,-8.85,-61.8)); item("ammo_38",(27.4,-8.05,-65.5))
-item("ammo_308",(28.0,-8.05,-65.5)); item("medkit",(26.6,-8.05,-65.5))
+item("ammo_9mm",(28.9,-8.85,-61.8)); item("ammo_38",(28.0,-8.05,-65.35))
+item("ammo_308",(28.48,-8.05,-65.4)); item("medkit",(26.6,-8.05,-65.45))
 item("ammo_12ga",(28.8,-7.9,-58.0)); item("flare",(25.9,-8.2,-58.1)); item("battery",(28.85,-7.95,-59.35))
 
 # ============================================================ THE OBSERVATION WING (new co-op puzzle)
@@ -1511,7 +1522,7 @@ inst("door","BoothDoor","Puzzles",(47,-9,-50.4),0,puzzle_controlled="true")
 sc.node("BoothExit",None,"Puzzles",instance=X["button"],transform=xform((49.4,-7.7,-51.03),180),active_time="3.0",prompt_text=S("Open the booth door"))
 gate("BoothGate","Puzzles",["../BoothPlate","../BoothExit"],["../BoothDoor"],mode=1,latch=False)
 # inside the booth: the monitor with the vault code, a desk, the log, a tape
-BX("BoothDesk",NPROP,46.3,49.7,-9,-8.2,-54.9,-54.2,METAL)
+furn("BoothDesk",NPROP,46.3,49.7,-9,-8.2,-54.9,-54.2,"desk",-90,n=2)
 mi("BoothMonitor",U,(48,-7.55,-54.5),mesh("BoxMesh",size=v3(0.9,0.6,0.5)),METAL,shadow=False)
 mi("BoothScreen",U,(48,-7.55,-54.24),mesh("BoxMesh",size=v3(0.75,0.45,0.01)),SCREEN,shadow=False)
 sc.node("VaultCodeScreen","Label3D","Puzzles",node_paths=["source"],transform=xform((48,-7.55,-54.22)),pixel_size="0.0022",text=S(""),font_size="40",
@@ -1533,13 +1544,18 @@ light("AnteLight","Lights",(53.5,-6.6,-37),color=(1,0.85,0.6),energy=0.35,rng=5,
 # the vault: shelves of glowing specimen jars, the manifest, the badge, loot
 sc.node("VaultLights","Node3D","Puzzles",script=ER(S_LIGHTS))
 light("VaultLight","Puzzles/VaultLights",(60.3,-6.6,-38.3),color=(0.6,1,0.7),energy=0.7,rng=7)
-JAR=SR(sc.sub("StandardMaterial3D", albedo_color=col(0.4,0.9,0.5,0.55), transparency="1", emission_enabled="true", emission=col(0.15,0.5,0.2), emission_energy_multiplier="1.5"))
+JAR=SR(sc.sub("StandardMaterial3D", albedo_color=col(0.16,0.42,0.22,0.5), transparency="1", roughness="0.08", metallic_specular="0.8", rim_enabled="true", rim="0.6", emission_enabled="true", emission=col(0.06,0.30,0.10), emission_energy_multiplier="0.7"))
+SPECIMEN=SR(sc.sub("StandardMaterial3D", albedo_color=col(0.33,0.27,0.17), roughness="0.5")); JARLID=SR(sc.sub("StandardMaterial3D", albedo_color=col(0.10,0.10,0.09), roughness="0.5", metallic="0.6"))
 for side,z in [("N",-35.95),("S",-40.65)]:
-    BX(f"VaultShelf{side}",NPROP,58.2,62.6,-9,-7.0,z-0.25,z+0.25,METAL)
+    furn(f"VaultShelf{side}",NPROP,58.2,62.6,-9,-7.0,z-0.25,z+0.25,"shelf",90 if side=="N" else -90,n=4)
     for k in range(6):
-        mi(f"Jar{side}{k}",U,(58.6+k*0.7,-7.55 if k%2 else -8.35,z),mesh("CylinderMesh",top_radius="0.12",bottom_radius="0.12",height="0.32",radial_segments="10",rings="1"),JAR,shadow=False)
+        mi(f"Jar{side}{k}",U,(58.6+k*0.7,-7.55 if k%2 else -8.35,z),mesh("CylinderMesh",top_radius="0.12",bottom_radius="0.12",height="0.32",radial_segments="20",rings="1"),JAR,shadow=False)
+        y=-7.55 if k%2 else -8.35; x=58.6+k*0.7
+        mi(f"JarLid{side}{k}",U,(x,y+0.175,z),mesh("CylinderMesh",top_radius="0.105",bottom_radius="0.112",height="0.045",radial_segments="20",rings="1"),JARLID,shadow=False)
+        mi(f"JarThing{side}{k}",U,(x,y-0.03,z),mesh("SphereMesh",radius="0.055",height="0.17",radial_segments="12",rings="7"),SPECIMEN,yaw=k*50,roll=15+k*9,shadow=False)
+        mi(f"JarThingB{side}{k}",U,(x+0.03,y+0.05,z+0.02),mesh("SphereMesh",radius="0.036",height="0.075",radial_segments="10",rings="6"),SPECIMEN,shadow=False)
 inst("lfile","VaultManifest","Lore",(62.4,-8.4,-38.3),-80,entry=ER(LORE("file_vault_manifest")))
-BX("VaultTable",NPROP,61.6,62.8,-9,-8.4,-39.0,-37.6,METAL)
+furn("VaultTable",NPROP,61.6,62.8,-9,-8.4,-39.0,-37.6,"desk",180)
 inst("lpersonal","InformantBadge","Lore",(62.0,-8.4,-37.9),20,entry=ER(LORE("personal_journalist_badge")))
 item("bandage",(59.0,-8.8,-38.3)); item("antiseptic",(59.0,-8.8,-37.9)); item("ammo_9mm",(59.8,-8.8,-37.3)); item("ammo_12ga",(60.6,-8.8,-39.3)); item("battery",(62.2,-8.35,-38.8))
 # the Long Man can wander up here too once he's loose
@@ -1568,15 +1584,15 @@ pipe("CommsPipe1",(76.85,-6.7,-57.8),(76.85,-6.7,-44.2)); pipe("CommsPipe2",(71.
 for k,(x,z,w,d) in enumerate([(76,-52,1.2,1.8),(68.5,-46,1.6,1.2)]):
     sc.node(f"CommsPuddle{k}","MeshInstance3D",U,transform=sxform((x,-8.985,z),(k*67)%360,(max(w,d)*1.25,1,min(w,d)*1.35) if k%2 else (min(w,d)*1.35,1,max(w,d)*1.2)),mesh=ER(sc.ext("ArrayMesh","res://assets/models/set/puddle.obj")),cast_shadow="0",**{"surface_material_override/0":WATER})
 # the radio room: the radio on its desk, racks of dead equipment, the log, a tape machine
-BX("RadioDesk",NPROP,65.9,69.6,-9,-8.1,-53.95,-53.2,DWOOD)
+furn("RadioDesk",NPROP,65.9,69.6,-9,-8.1,-53.95,-53.2,"desk",-90,n=2)
 inst("radio","CommsRadio","Puzzles",(67.75,-7.92,-53.6),0,rotate_every="25.0")
 for k,z in enumerate([-51.5,-48.5,-45.5]):
-    BX(f"CommsRack{k}",NPROP,64.55,65.3,-9,-6.9,z-1.1,z+1.1,METAL)
+    furn(f"CommsRack{k}",NPROP,64.55,65.3,-9,-6.9,z-1.1,z+1.1,"rack",0,n=3)
     for j in range(5):
         mi(f"RackLamp{k}_{j}",U,(65.32,-7.2-j*0.3,z-0.6+j*0.3),mesh("BoxMesh",size=v3(0.01,0.05,0.05)),SCREEN,shadow=False)
 inst("lfile","CommsLog","Lore",(69.1,-8.1,-53.5),-15,entry=ER(LORE("file_comms_log")))
 inst("tape","TapeMachine4","Puzzles",(66.3,-8.1,-53.5),0)
-item("battery",(70.4,-8.9,-45.0))
+item("battery",(70.4,-8.9,-45.7))
 sc.node("RelayLights","Node3D","Puzzles",script=ER(S_LIGHTS))
 light("RelayLamp","Puzzles/RelayLights",(67.75,-6.7,-53.3),color=(0.3,1,0.4),energy=0.8,rng=5,shadow=False,fixture=None)
 gate("CommsGate","Puzzles",["../CommsRadio"],["../RelayLights"],msg="Through the static: \"...Level B, elevator override AUTHORISED.\" ")
@@ -1701,12 +1717,10 @@ for k,(pos,yaw,par) in enumerate(TAG):
 for k,(x,yaw) in enumerate([(54.2,0),(59.85,180)]):
     setp(f"ColdBody{k}",[("steel_table",STEEL),("body_sheet",BAG,(0,0.885,-0.03))],(x,-9,-90.9),yaw,collide=((0.85,1.1,2.4),(0,0.55,0)),parent=NPROP,**BAGGED)
 area("ColdScare","Triggers",(57,-7.65,-92),(4,2.7,2.5),S_SCARE,pack_sound=S("groan"),sound=ER(CLANK),sound_volume_db="-3.0",message=S("Something inside one of the bags groans."))
-BX("ColdShelf",NPROP,54.0,60.0,-9,-7.2,-94.9,-94.4,METAL)
-for k in range(5):
-    mi(f"ColdBox{k}",U,(54.6+k*1.2,-7.9,-94.65),mesh("BoxMesh",size=v3(0.5,0.3,0.35)),WHITE,shadow=False)
+furn("ColdShelf",NPROP,54.0,60.0,-9,-7.2,-94.9,-94.4,"shelf",-90,n=5)
 inst("lpersonal","Bracelet","Lore",(57,-8.9,-91.5),20,entry=ER(LORE("personal_son_bracelet")))
 item("bandage",(55,-8.9,-92.5)); item("bandage",(55.3,-8.9,-92.2)); item("battery",(59,-8.9,-92.5)); item("ammo_38",(56.2,-7.1,-94.65)); item("ammo_308",(58.0,-7.1,-94.65))
-sc.node("ColdMist","FogVolume","Lights",transform=xform((57,-8.4,-92)),size=v3(6.5,1.2,5.5),material=SR(sc.sub("FogMaterial", density="0.4", albedo=col(0.8,0.9,1))))
+sc.node("ColdMist","FogVolume","Lights",transform=xform((57,-8.4,-92)),size=v3(6.5,1.2,5.5),material=SR(sc.sub("FogMaterial", density="0.07", albedo=col(0.7,0.85,1))))
 area("MorgueScare","Triggers",(55,-7.65,-82),(8,2.7,3),S_SCARE,steps_from=v3(60.5,-7.4,-86.5),steps_to=v3(60.5,-7.4,-81.5),steps="3",
      sound=ER(CLANK),message=S("Somewhere behind you, a drawer slides open by itself."))
 # the Long Man can come looking in all three
@@ -1802,7 +1816,7 @@ inst("lpaper","MissingPoster","Lore",(3.85,1.5,0.23),0,entry=ER(LORE("file_missi
 inst("lpersonal","FriendsCamera","Lore",(9.65,-3.95,-25.7),200,entry=ER(LORE("personal_son_friends_camera")))
 
 # pack upgrades: a pouch out by the informant's car, a backpack on the stairwell landing
-item("pouch",(-4.2,0.2,40.2)); item("backpack",(7.6,-3.8,-24))
+item("pouch",(-4.2,0.2,40.2)); item("backpack",(8.4,-3.8,-24.6))
 
 # ============================================================ ETHAN'S TRAIL (optional puzzle + hidden room)
 # Eli's older twin came through here three weeks ago and left a chalk E with a
@@ -1819,9 +1833,9 @@ for k,(pos,yaw) in enumerate([((9.96,-2.7,-27.3),-90),((4.05,-7.3,-39.2),90),((7
     sc.node(f"ChalkM{k+1}","Label3D","Puzzles",node_paths=["source"],transform=xform(pos,yaw,0,[-4,3,-2,5][k]),pixel_size="0.006",text=S(""),font_size="48",
             modulate=col(*CHALK),outline_size="0",shaded="true",script=ER(S_CODE),source=NP("../HideoutKeypad"),digit=str(k),template=S(f"E\n{k+1}:  %s"))
 # his camp
-mi("HideoutBedroll",U,(28.45,-8.94,-46.4),mesh("BoxMesh",size=v3(0.75,0.1,1.9)),SR(sc.sub("StandardMaterial3D",albedo_color=col(0.16,0.2,0.12),roughness="1.0")),shadow=False)
-mi("HideoutJacket",U,(28.45,-8.83,-45.75),mesh("BoxMesh",size=v3(0.42,0.13,0.32)),SR(sc.sub("StandardMaterial3D",albedo_color=col(0.24,0.27,0.17),roughness="1.0")),yaw=8)
-label("HideoutName",U,(28.45,-8.755,-45.75),0,"REYES",size=0.0022,font=32,color=(0.75,0.75,0.6),outline="0"); sc.nodes[-1][6]["transform"]=xform((28.45,-8.755,-45.75),8,-90)
+setp("HideoutBag",[("sleeping_bag",WOOL),("bag_flap",TICKING)],(28.42,-8.995,-46.35),0,scale=0.95)
+sc.node("HideoutPack","Node3D",U,transform=xform((28.55,-8.82,-45.24),168,-8)); sc.node("Model",None,f"{U}/HideoutPack",instance=sc.ext("PackedScene","res://assets/models/item_pack/backpack.glb"))
+label("HideoutName",U,(28.955,-8.3,-45.45),-90,"REYES",size=0.0026,font=32,color=CHALK,outline="0")
 label("HideoutTally",U,(28.96,-7.5,-46.3),-90,"| | |\nDAY 3",size=0.005,font=40,color=CHALK,outline="0")
 label("HideoutWall",U,(27.6,-7.3,-45.03),180,"KEEP LOOKING\nBEHIND YOU",size=0.006,font=48,color=CHALK,outline="0")
 # The cassette tapes he left for Eli. The seventh only shows up when they've found the other six.
@@ -1829,7 +1843,9 @@ for n,(pos,yaw) in enumerate([((-5.42,0.90,-4.80),262),((20.5,-8.40,-49.0),110),
     inst("etape",f"EthanTape{n+1}","Lore",pos,yaw,number=str(n+1))
 inst("lpersonal","EthanNote","Lore",(27.6,-8.95,-45.7),0,entry=ER(LORE("personal_son_ethan_hideout")))
 light("HideoutLantern","Lights",(26.6,-8.6,-45.5),color=(1,0.62,0.28),energy=0.7,rng=4,flicker=0.15,shadow=False,fixture=None)
-mi("HideoutLanternBody",U,(26.6,-8.85,-45.4),mesh("CylinderMesh",top_radius="0.06",bottom_radius="0.08",height="0.26",radial_segments="8",rings="1"),flat((1,0.6,0.25),glow=(1,0.55,0.2),glow_e=2.5),shadow=False)
+model3d("HideoutLamp","lantern",U,(26.6,-9,-45.42),35,1.0)
+mi("HideoutFlame",U,(26.6,-8.86,-45.42),mesh("SphereMesh",radius="0.013",height="0.062",radial_segments="10",rings="6"),flat((1,0.7,0.3),glow=(1,0.55,0.18),glow_e=7),shadow=False)
+mi("HideoutGlass",U,(26.6,-8.853,-45.42),mesh("SphereMesh",radius="0.05",height="0.125",radial_segments="18",rings="10"),SR(sc.sub("StandardMaterial3D",albedo_color=col(1,0.78,0.5,0.16),transparency="1",roughness="0.12",emission_enabled="true",emission=col(1,0.5,0.15),emission_energy_multiplier="0.35")),shadow=False)
 item("medkit",(26.8,-8.85,-46.4)); item("battery",(27.1,-8.85,-46.7)); item("flare",(26.8,-8.85,-47.0))
 
 # ============================================================ THE SAFE ROOMS (three: junction, elevator room, lab corridor)
@@ -1863,14 +1879,14 @@ safe_room("SafeRoomJunction",12.3,-35.15,2,"SHUT THE DOOR.\nTHEN BREATHE.\n- E",
 safe_room("SafeRoomElevator",38.5,-77.35,5,"I SLEPT HERE 2 NIGHTS\nHE WALKS PAST AND\nNEVER STOPS\n- E",loot=("medkit","flare"))
 sc.node("KeyCheckpoint","Node","Puzzles",node_paths=["puzzle","checkpoint"],script=ER(SC("res://scripts/puzzles/checkpoint_when_solved.gd")),puzzle=NP("../ConsolesEnabled"),checkpoint=NP("../../Checkpoints/SafeRoomElevator"))
 # Weapons for the ones who look around (the armory has most of them). They show on the map (M) by themselves.
-item("weapon_machete",(10.8,0.95,12.4))                                             # the shed
-item("weapon_improvised_axe",(27.7,-8.85,-46.6))                                     # Ethan's hideout
+item("weapon_machete",(10.8,0.95,12.4),yaw=90)                                             # the shed
+item("weapon_improvised_axe",(27.7,-8.85,-46.6),yaw=35)                                     # Ethan's hideout
 item("ammo_9mm",(39.2,-8.05,-78.9)); item("ammo_12ga",(37.9,-8.85,-79.6))           # the safe room by the elevator
-item("weapon_rifle",(45.9,-8.9,-98.3))                                              # behind the boilers
-item("weapon_tranq",(57.0,-8.9,-92.3)); item("ammo_dart",(57.6,-8.9,-92.5))          # the cold room
-item("weapon_smg",(61.3,-8.8,-37.9))                                                # the vault
-item("reinforced_pipe",(9.2,-3.85,-26.2))                                           # the hidden stairwell
-item("weapon_gear_axe",(78.0,-8.85,-39.8))                                          # the antenna room, by the mast
+item("weapon_rifle",(45.9,-8.9,-98.3),yaw=80)                                              # behind the boilers
+item("weapon_tranq",(57.0,-8.9,-92.3),yaw=-40); item("ammo_dart",(57.6,-8.9,-92.5))          # the cold room
+item("weapon_smg",(61.3,-8.8,-37.9),yaw=65)                                                # the vault
+item("reinforced_pipe",(9.2,-3.85,-26.2),yaw=50)                                           # the hidden stairwell
+item("weapon_gear_axe",(78.0,-8.85,-39.8),yaw=-35)                                          # the antenna room, by the mast
 # Good places for more enemies: open floor, a hiding spot or a safe room not too far away.
 sc.node("EnemySpots","Node3D","Monsters")
 for n,p_ in [("Archive",(72,-9,-88)),("Boiler",(39,-9,-90)),("Morgue",(54,-9,-85)),("Computers",(57,-9,-58)),("Lab",(75,-9,-62)),("Antenna",(76,-9,-40)),("WardZero",(83.5,-9,-75))]:
@@ -1887,7 +1903,7 @@ for k,(c,name,tint) in enumerate([("red","RED",(1,0.25,0.2)),("blue","BLUE",(0.4
 gate("StonesGate","Puzzles",["../SettingRed","../SettingBlue","../SettingYellow","../SettingGreen"],["../StonesDoor"],msg="Four stones click into place. Something heavy slides open behind you.")
 inst("lfile","StonesNote","Lore",(71.35,-8.95,-82.6),70,entry=ER(LORE("file_calloway_stones")))
 item("gem_red",(47.0,-8.85,-96.2)); item("gem_blue",(59.4,-8.85,-93.9)); item("gem_yellow",(24.8,-8.85,-37.6)); item("gem_green",(65.2,-8.85,-58.9))
-BX("CallowayDesk",U,75.6,76.9,-9,-8.2,-80.5,-78.7,DWOOD)
+furn("CallowayDesk",NPROP,75.6,76.9,-9,-8.2,-80.5,-78.7,"desk",180)
 inst("lfile","ReyesFile","Lore",(76.2,-8.2,-79.6),80,entry=ER(LORE("file_vigil_reyes")))
 light("StonesLamp","Lights",(76.3,-7.0,-79.6),color=(1,0.7,0.28),energy=0.9,rng=5,flicker=0.1)
 item("backpack",(74.4,-8.8,-81.0)); item("medkit",(75.2,-8.85,-81.1)); item("ammo_12ga",(74.4,-8.85,-78.0)); item("ammo_9mm",(75.0,-8.85,-77.9))
@@ -2048,7 +2064,7 @@ touchy("XrayFilm2","Puzzles",(68.4,-8.0,-29.45),170,"res://scripts/puzzles/xray_
 touchy("XrayFilm3","Puzzles",(63.0,-8.07,-5.8),80,"res://scripts/puzzles/xray_film.gd",(0.42,0.10,0.48),number="3",prompt_text=S("Take the X-ray"))
 touchy("XrayFilm4","Puzzles",(79.0,-8.47,-27.75),-12,"res://scripts/puzzles/xray_film.gd",(0.42,0.10,0.48),number="4",prompt_text=S("Take the X-ray"))
 BX("XrayTable",NPROP,85.3,87.4,-8.19,-8.1,-11.45,-10.55,METAL); BX("XrayTableFoot",NPROP,85.9,86.8,-9,-8.19,-11.2,-10.8,STEEL); BX("XrayColumn",U,87.5,87.9,-9,-6.4,-11.2,-10.8,METAL); BX("XrayArm",U,86.2,87.6,-7.05,-6.85,-11.1,-10.9,METAL); BX("XrayHead",U,86.1,86.55,-7.4,-6.8,-11.25,-10.75,BLACK)
-BX("LaundryTable",NPROP,61.9,63.7,-9,-8.1,-6.2,-5.4,DWOOD); BX("LaundryDrums",NPROP,55.0,61.0,-9,-7.5,-4.4,-3.5,METAL); BX("BathStool",NPROP,78.75,79.25,-9,-8.5,-28.0,-27.5,DWOOD)
+furn("LaundryTable",NPROP,61.9,63.7,-9,-8.1,-6.2,-5.4,"bench",-90); BX("LaundryDrums",NPROP,55.0,61.0,-9,-7.5,-4.4,-3.5,METAL); BX("BathStool",NPROP,78.75,79.25,-9,-8.5,-28.0,-27.5,DWOOD)
 BX("Altar",NPROP,67.3,69.7,-9,-8.04,-29.9,-29.2,DWOOD)
 BX("PewsA",NPROP,64.45,67.35,-9,-8.58,-27.2,-26.6,DWOOD); BX("PewsB",NPROP,64.45,67.35,-9,-8.58,-25.7,-25.1,DWOOD); BX("PewsC",NPROP,64.45,67.35,-9,-8.58,-24.2,-23.6,DWOOD); BX("PewsD",NPROP,64.45,67.35,-9,-8.58,-22.7,-22.1,DWOOD)
 BX("PewsE",NPROP,69.65,72.55,-9,-8.58,-27.2,-26.6,DWOOD); BX("PewsF",NPROP,69.65,72.55,-9,-8.58,-25.7,-25.1,DWOOD); BX("PewsG",NPROP,69.65,72.55,-9,-8.58,-22.7,-22.1,DWOOD)
@@ -2082,7 +2098,7 @@ for k,(x,z) in enumerate([(89.5,-42.5),(89.4,-38.8),(82.4,-30.8),(92.5,-31.2),(8
     sc.node(f"Spot{k+1}","Marker3D","Monsters/WardSpots",transform=xform((x,-8.95,z)))
 sc.node("WardFight","Node","Puzzles",node_paths=["enemies","spots"],script=ER(SC("res://scripts/puzzles/ward_fight.gd")),enemies="["+", ".join(NP(f"../../Monsters/WardEnemies/WardEnemy{k}") for k in range(1,6))+"]",spots=NP("../../Monsters/WardSpots"))
 # Something to fight with, if you come in with empty hands.
-item("weapon_machete",(88.0,-7.85,-54.1)); item("weapon_pistol",(81.3,-8.8,-55.9)); item("ammo_9mm",(88.0,-7.9,-53.0)); item("ammo_9mm",(85.0,-8.85,-38.2)); item("ammo_9mm",(84.9,-8.85,-22.6))
+item("weapon_machete",(87.88,-7.85,-54.1),yaw=70); item("weapon_pistol",(81.3,-8.8,-55.9),yaw=40); item("ammo_9mm",(88.0,-7.9,-53.0)); item("ammo_9mm",(85.0,-8.85,-38.2)); item("ammo_9mm",(84.9,-8.85,-22.6))
 item("ammo_9mm",(86.0,-8.0,-10.8)); item("ammo_38",(66.6,-8.85,-17.2)); item("ammo_12ga",(85.1,-8.85,-26.4)); item("bandage",(76.0,-8.85,-18.3)); item("antiseptic",(61.2,-8.85,-14.2)); item("medkit",(81.9,-8.85,-28.0))
 # --- where the handle goes
 inst("fuse","BrakeSlot","Puzzles",(41.4,-7.6,-59.05),180,item_id=S("brake_handle"),insert_time="1.0",engineer_insert_time="1.0",label_text=S("BRAKE HANDLE"))
@@ -2188,4 +2204,5 @@ with open("scripts/ui/map_data.gd","w") as f_:
     for r in ROOMS: f_.write('\t["%s", %.2f, %.2f, %.2f, %.2f, %s, "%s"],\n'%(r[0],*r[1:5],"true" if r[5] else "false",r[6]))
     f_.write("]\n")
 sc.write("scenes/chapters/chapter_1/chapter_1.tscn")
+assert 'ExtResource("ExtResource(' not in open("scenes/chapters/chapter_1/chapter_1.tscn").read(), "instance= takes sc.ext(...) itself, without ER()"
 print("chapter 1 written,", len(sc.nodes), "nodes")
