@@ -71,3 +71,6 @@ assets/models/enemies/
 
 # New Eli: a bought CGTrader body (VTR3D). It may be used in the game but not shared here.
 /assets/models/eli_new/
+
+# Captions hold the answers to the puzzle posts
+/social/Captions.txt
