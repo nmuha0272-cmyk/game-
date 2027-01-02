@@ -12,8 +12,8 @@ size = Vector3(0.08, 0.07, 0.04)
 script = ExtResource("1_x")
 
 [node name="Display" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0.045)
-pixel_size = 0.003
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.197, 0.045)
+pixel_size = 0.0019
 text = "____"
 font_size = 48
 outline_size = 0
