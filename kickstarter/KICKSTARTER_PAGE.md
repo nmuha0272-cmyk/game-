@@ -123,6 +123,8 @@ Kickstarter asks about this, and **a project can be taken down for hiding it.** 
 > - [Some character models were made with an AI 3D tool. Yes or no? Which one?]
 > - [The music: who or what made it?]
 >
+> - AI bots (Grok) helped fill in this page. [Keep this line only if it is true]
+>
 > Other models were made by artists, who are named in our credits.
 
 ---

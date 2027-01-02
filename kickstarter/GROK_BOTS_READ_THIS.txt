@@ -1,0 +1,275 @@
+DEEPWELL KICKSTARTER: INSTRUCTIONS FOR THE BOTS
+================================================
+
+You are helping Deep Static Games prepare a Kickstarter DRAFT for a horror game
+called Deepwell. Read this whole file first. Everything you need is in here.
+
+PART 1. RULES FOR EVERY BOT
+---------------------------
+1. Use the words in PART 4. You may fix spelling. Do not add new promises,
+   features, numbers, dates, quotes, awards or team members.
+2. Anything in [square brackets] is not decided. ASK THE OWNER. Never guess.
+3. Never show or describe Eli. Never spoil the story. Do not go looking for more
+   story online. If you find some, do not use it.
+4. Do not make new pictures. Use only the pictures in PART 3.
+5. Never type, ask for or store passwords, ID papers, bank details, tax details,
+   birth dates or home addresses. The owner and an adult do those parts.
+6. Never press Launch or Submit for Review. Stop at the saved draft.
+7. Keep the "Use of AI" part. Never delete it or make it sound smaller.
+8. If Kickstarter says no to bots or shows an "are you human" check, STOP.
+   Do not try to get around it. Give the owner the text to paste by hand.
+9. No fake comments, fake backers, fake reviews or spam messages to strangers.
+
+PART 2. ONE JOB FOR EACH BOT (do them in this order)
+----------------------------------------------------
+Only one bot? Do jobs 1 to 5 in order.
+
+JOB 1. THE ASKER
+  Ask the owner these questions, one at a time. Save the answers for the others.
+  a) How much money is the goal?
+  b) Which adult (18 or older) will own the Kickstarter account?
+  c) Two or three sentences about the team. Who are you? Why horror?
+  d) Which month can testers play? Which month will Chapter One come out?
+  e) Were any character models made with an AI 3D tool? Which one?
+  f) Who or what made the music?
+  g) Do you have written permission for every model and sound in the game?
+  If (b) is "nobody" or (g) is "no" or "not sure": the other jobs can go on, but
+  tell the owner clearly that the page must not launch yet.
+
+JOB 2. THE PAGE BUILDER
+  Fill in the draft with PART 4, sections 1, 2, 4, 5 and 6. Put each picture
+  where the text says "Picture:". Do not paste the "Picture:" lines themselves.
+  If the goal is not $5,000, work out the money table again with the same
+  percentages. The shares must add up to 100%.
+
+JOB 3. THE REWARD MAKER
+  Make the six rewards from PART 4, section 3. All digital. No shipping.
+  Use the release month from question (d) as the delivery date.
+
+JOB 4. THE POST WRITER
+  Get the posts in PART 4, section 8 ready as DRAFTS for the owner to post.
+  Teasers only: no gameplay videos.
+
+JOB 5. THE CHECKER (best done by a different bot)
+  Read the finished draft and answer yes or no to each line:
+  [ ] No [square brackets] are left
+  [ ] Title is 60 letters or fewer, subtitle is 135 letters or fewer
+  [ ] Every promise on the page is also in PART 4
+  [ ] The money adds up to the goal
+  [ ] Rewards on the page match the rewards picture
+  [ ] No Eli, no spoilers
+  [ ] "Use of AI" is there and the owner said every line is true
+  [ ] It says the game is not finished
+  Send the owner the list, the "no" answers first. Then STOP.
+
+THE OWNER AND AN ADULT DO THE REST: account, ID check, bank, tax, the video,
+reading everything, and pressing Launch.
+
+PART 3. THE PICTURES
+--------------------
+They are in the "pictures" folder of Deepwell_Kickstarter.zip. They are also at
+these links (the links stop working if the GitHub page is made private):
+
+- 01_Project_Picture.png: the main project picture
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/01_Project_Picture.png
+- 02_Eight_Went_In.png: story section, first
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/02_Eight_Went_In.png
+- 03_Rewards.png: rewards section
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/03_Rewards.png
+- 04_Coming_Soon_Post.png: post before launch
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/04_Coming_Soon_Post.png
+- Game_1_The_Hall.jpg: screenshot
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/Game_1_The_Hall.jpg
+- Game_2_The_Chapel.jpg: screenshot
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/Game_2_The_Chapel.jpg
+- Game_3_The_Radio_Room.jpg: screenshot
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/Game_3_The_Radio_Room.jpg
+- Game_4_The_Operating_Room.jpg: screenshot
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/Game_4_The_Operating_Room.jpg
+- H1_THE_STORY.png: spare heading: The Story
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/H1_THE_STORY.png
+- H2_THE_GAME.png: heading: The Game
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/H2_THE_GAME.png
+- H3_REWARDS.png: heading: Rewards
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/H3_REWARDS.png
+- H4_WHERE_THE_MONEY_GOES.png: heading: money
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/H4_WHERE_THE_MONEY_GOES.png
+- H5_THE_PLAN.png: heading: The Plan
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/H5_THE_PLAN.png
+- H6_RISKS.png: spare heading: Risks
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/H6_RISKS.png
+- H7_WHO_WE_ARE.png: heading: Who We Are
+  https://raw.githubusercontent.com/nmuha0272-cmyk/game-/claude/new-session-v1h0m1/kickstarter/pictures/H7_WHO_WE_ARE.png
+
+PART 4. THE WORDS
+-----------------
+
+## 1. The top of the page
+
+**Title**
+
+> Deepwell: A Co-op Horror Game
+
+**Subtitle**
+
+> Eight people went into the old weather station. Nobody came out. A 1–4 player horror game about the four who go in after them.
+
+**Category:** Games, then Video Games
+
+**Main picture:** `01_Project_Picture.png`
+
+**Goal:** [$5,000. This is only an example: you choose the number]
+
+**How long:** 30 days
+
+---
+
+## 2. The story box (the long part)
+
+*Picture: `02_Eight_Went_In.png`*
+
+**Eight people went in. Nobody came out.**
+
+There is an old weather station in the woods. It closed in 1999. Nobody talks about why.
+
+This year, people started going missing near it. Seven of them. Then, three weeks ago, an eighth went in to look for them.
+
+Tonight, four more people are standing at the gate. One of them is looking for his brother.
+
+It was never a weather station.
+
+*Picture: `H2_THE_GAME.png`*
+
+**Deepwell is a first-person horror game for 1 to 4 players.** Play alone, or bring friends and get scared together.
+
+- **Something is hunting you.** It sniffs you out. Hide, stay quiet, or run.
+- **Puzzles that don't hold your hand.** The answers are in the rooms. You have to look.
+- **You are not a hero.** Weapons are hidden and bullets are few. Sometimes the best plan is to leave.
+- **Find it, build it, fix it.** Make your own medicine. Upgrade your gear at the workbench.
+- **Every room was somebody's.** Tapes, files and notes tell you what happened here. Some of them should have stayed lost.
+- **Somewhere safe.** There is a room where you can breathe. You can't stay in it forever.
+
+*Pictures: the four `Game_` screenshots*
+
+**What works today:** Chapter One can be played from start to finish, alone or with other players. It is not finished. These pictures are from the real game.
+
+*Picture: `H3_REWARDS.png`, then `03_Rewards.png`*
+
+*Picture: `H4_WHERE_THE_MONEY_GOES.png`*
+
+| What | Share | With a $5,000 goal |
+|---|---|---|
+| Models and animations | 30% | $1,500 |
+| Voice actors | 20% | $1,000 |
+| Music and sound | 15% | $750 |
+| Telling people about the game | 10% | $500 |
+| Kickstarter and card fees | 10% | $500 |
+| Steam fee and tools | 5% | $250 |
+| Saved for problems | 10% | $500 |
+
+*Picture: `H5_THE_PLAN.png`*
+
+1. **Now:** Chapter One works from start to end.
+2. **[Month]:** backers with "Early Door" play the test version.
+3. **[Month]:** real voice actors and finished animations go in.
+4. **[Month and year]:** Chapter One comes out on PC and every backer gets their copy.
+
+More chapters are planned. **This Kickstarter pays for Chapter One**, so we only promise what we know we can finish.
+
+*Picture: `H7_WHO_WE_ARE.png`*
+
+We are **Deep Static Games**, a small team making our first big game. [Write two or three sentences about you: who you are, where you live, and why you love horror games. A photo helps a lot. People back people.]
+
+---
+
+## 3. Rewards
+
+| Pledge | Name | What they get | Limit |
+|---|---|---|---|
+| $1 | Flashlight | A thank-you and every update | none |
+| $5 | Your Name | Your name in the game's credits | none |
+| **$15** | **The Game** | Deepwell: Chapter One on PC, and your name in the credits | none |
+| $25 | Early Door | The Game, and you play the test version first | 200 |
+| $45 | Four Flashlights | Four copies, so your whole team can go in | none |
+| $100 | Missing Poster | The Game, and your name on a missing poster inside the station | 20 |
+
+For "Missing Poster", say this too: *We can say no to rude names or other people's names.*
+
+Everything is digital on purpose. T-shirts and boxes cost a lot to make and mail, and that is how many small projects run out of money.
+
+---
+
+## 4. Risks and challenges
+
+> This is our first Kickstarter, and making a game is hard. These are the real risks:
+>
+> **It could be late.** If it is, we will tell you early and tell you why. We post an update every month, even when the news is bad.
+>
+> **Playing together online is tricky.** Two players work in our tests. We still need to test more with four people on different internet connections. That is what the Early Door version is for.
+>
+> **We could plan too big.** That is why this pays for Chapter One only, and why every reward is digital.
+
+---
+
+## 5. Use of AI
+
+Kickstarter asks about this, and **a project can be taken down for hiding it.** So say it plainly. Check every line is true before you send it:
+
+> People on our team came up with the story, characters and game, and make the decisions. We use AI tools to help:
+>
+> - An AI assistant (Claude) helps us write the game's code, build the levels, make some of the models and pictures, and write parts of this page.
+> - Some voices in the current version were made with ElevenLabs. We want to replace them with real voice actors. This Kickstarter helps pay for that.
+> - [Some character models were made with an AI 3D tool. Yes or no? Which one?]
+> - [The music: who or what made it?]
+>
+> - AI bots (Grok) helped fill in this page. [Keep this line only if it is true]
+>
+> Other models were made by artists, who are named in our credits.
+
+---
+
+## 6. Questions people will ask
+
+**What can I play it on?** Windows PC.
+
+**Can I play alone?** Yes.
+
+**How old should I be?** It has blood, monsters and jump scares. We made it for teens and older.
+
+**Is it finished?** No. Chapter One works from start to end, and we are making it better.
+
+**Will it come to Xbox or PlayStation?** We would love to, but we can't promise it.
+
+**What if you don't reach the goal?** Then nobody pays anything.
+
+---
+
+## 7. The video (45 seconds, your own voice)
+
+Use the trailer, then talk. **Never show Eli. Don't start with the Creep.**
+
+| Time | We see | You say |
+|---|---|---|
+| 0–5 | The dark road, rain | *(nothing, only rain)* |
+| 5–12 | The station, one window lit | "Eight people went in there." |
+| 12–16 | The light goes out | "Nobody came out." |
+| 16–27 | Empty halls, the chapel, a door moving | "Deepwell is a horror game for one to four players. You go in to find them. But something is already inside." |
+| 27–30 | Black. One loud breath. | *(nothing)* |
+| 30–41 | You, or your desk while you work | "I'm [name], from Deep Static Games. We built Chapter One ourselves. Help us finish it." |
+| 41–45 | The DEEPWELL picture | "Don't come alone." |
+
+---
+
+## 8. Posts
+
+**Two weeks before** (with `04_Coming_Soon_Post.png`)
+> The station closed in 1999. So who is in the window?
+
+**Three days before** (with `02_Eight_Went_In.png`)
+> Seven people went missing. Then somebody went to look for them. Three days.
+
+**Launch day** (with `01_Project_Picture.png`)
+> Eight people went in. Nobody came out. Your turn. DEEPWELL is on Kickstarter now: [link]
+
+**Last two days**
+> 48 hours left. Then the gate closes. [link]
