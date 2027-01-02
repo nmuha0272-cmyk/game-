@@ -184,16 +184,43 @@ We are **Deep Static Games**, a small team making our first big game. [Write two
 
 ## 3. Rewards
 
-| Pledge | Name | What they get | Limit |
-|---|---|---|---|
-| $1 | Flashlight | A thank-you and every update | none |
-| $5 | Your Name | Your name in the game's credits | none |
-| **$15** | **The Game** | Deepwell: Chapter One on PC, and your name in the credits | none |
-| $25 | Early Door | The Game, and you play the test version first | 200 |
-| $45 | Four Flashlights | Four copies, so your whole team can go in | none |
-| $100 | Missing Poster | The Game, and your name on a missing poster inside the station | 20 |
+**The five items** (make these first)
 
-For "Missing Poster", say this too: *We can say no to rude names or other people's names.*
+| Item name | Which rewards have it |
+|---|---|
+| Thank-you message and every project update | All six |
+| Your name in the game credits | All except Flashlight |
+| Deepwell: Chapter One (digital PC game) | The Game, Early Door, Four Flashlights (quantity 4), Missing Poster |
+| Early access to the test version (PC) | Early Door |
+| Your name on a missing poster in the game | Missing Poster |
+
+No add-ons.
+
+**The six rewards**
+
+**$1: Flashlight** (no limit)
+
+> Every light helps down there. You get our thanks and every update as we build the game.
+
+**$5: Your Name** (no limit)
+
+> Leave your mark on the station. Your name goes in the game's credits, and you get every update.
+
+**$15: The Game** (no limit)
+
+> Go in and find out what happened. You get a digital copy of Deepwell: Chapter One on PC, your name in the credits, and every update.
+
+**$25: Early Door** (200 only)
+
+> Get in before everyone else. You play the test version first and tell us what scared you and what broke. You also get the full Chapter One when it comes out, your name in the credits, and every update. Test versions have bugs!
+
+**$45: Four Flashlights** (no limit)
+
+> Nobody should go in alone. You get four digital copies of Chapter One on PC, one for you and three to give to friends. Your name goes in the credits, and you get every update.
+
+**$100: Missing Poster** (20 only)
+
+> Some people never came back. Now you're one of them. Your name goes on a missing poster inside the station, where every player can find it. You also get Chapter One on PC, your name in the credits, and every update. We can say no to rude names or other people's names.
 
 Everything is digital on purpose. T-shirts and boxes cost a lot to make and mail, and that is how many small projects run out of money.
 
