@@ -1,6 +1,6 @@
 """Turns the weapon pack and the ammo models the team was sent into game models.
 
-    python make_weapon_pack.py <guns|ammo> <folder with the sent files> <folder with the pictures> <out>
+    python make_weapon_pack.py <guns|ammo|ak|m16|pm|rgd> <folder with the sent files> <folder with the pictures> <out>
 
 Guns: one .glb each, muzzle forward, top up, the trigger where the hand expects it.
 Ammo: box_*.glb (open boxes with a printed label), round_*.glb and case_*.glb (empty casings).
@@ -29,8 +29,14 @@ def noise(sy, sx):
     return a / a.std()
 
 
+SMALLER = {"ak_mag": 512, "ak_aim": 256}   # (small parts get small pictures)
+
+
 def picture(a, path, data=False):
-    Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(path, quality=91)
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+    size = next((v for k, v in SMALLER.items() if os.path.basename(path).startswith(k)), N)
+    if size != N: im = im.resize((size, size), Image.LANCZOS)
+    im.save(path, quality=91)
     im = bpy.data.images.load(path)
     im.colorspace_settings.name = "Non-Color" if data else "sRGB"
     return im
@@ -173,6 +179,77 @@ def guns():
     mag.data.transform(Matrix.Translation(-c))   # (not used yet)
 
 
+def ak():
+    """The assault rifle. Left off: the light on its side (no flashlight on show), the silencer and the double magazine."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=glob.glob(SRC + "/*AK47.fbx")[0])
+    keep = ("Grip", "Chevie", "Trigger", "Gate", "S.korobka", "Aim", "Priclad", "Magazine_7.62x39_Plane")
+    objs = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(keep)]
+    for o in objs:
+        o.data.transform(o.matrix_world); o.matrix_world = Matrix()
+        for p in o.data.polygons: p.use_smooth = True
+    mats = {o.data.materials[0].name: o.data.materials[0] for o in objs}
+    ones = np.ones((N, N), np.float32)
+    def sent(name):   # Unity's picture: how metal it is, and (see-through part) how shiny
+        im = Image.open(f"{TEX}/{name}_metal.img").convert("RGBA").resize((N, N), Image.LANCZOS)
+        a = np.asarray(im, np.float32) / 255
+        return a[..., 0], 1 - a[..., 3]
+    m, r = sent("body")
+    surface(mats["Material"], "ak_body", np.clip(read("body_color", True) * 0.95 + 0.03, 0, 1), np.clip(r + 0.2, 0, 1), m * 0.9, ones, read("body_normal", True))
+    m, r = sent("mag")
+    surface(mats["Material.003"], "ak_mag", np.clip(read("mag_color", True) * 0.9 + 0.05, 0, 1), np.clip(r * 0.9 + 0.22, 0, 1), m * 0.9, ones, read("mag_normal", True))
+    m, r = sent("aim")
+    surface(mats["Material.005"], "ak_aim", read("aim_color", True) * 0.8, np.clip(r + 0.1, 0, 1), m * 0.9, ones, read("aim_normal", True))
+    m, r = sent("wood")
+    surface(mats["Material.002"], "ak_wood", np.clip(read("wood_color", True) * 1.15, 0, 1), np.clip(r * 0.8, 0, 1), m * 0.9, ones, read("wood_normal", True))
+    for o in objs:
+        o.data.transform(Matrix.Translation((0, -0.06 + 0.272, -0.05 - 0.169)))
+    save(objs, "pack_assault")
+
+
+def smooth_over(a, boxes):
+    """Writing comes off: each row of the box fades from what is left of it to what is right of it."""
+    a = a.copy()
+    for x0, y0, x1, y1 in boxes:
+        x0, y0, x1, y1 = (int(v * N / 1932) for v in (x0, y0, x1, y1))
+        t = np.linspace(0, 1, x1 - x0)[None, :, None]
+        a[y0:y1, x0:x1] = a[y0:y1, x0 - 2:x0 - 1] * (1 - t) + a[y0:y1, x1 + 1:x1 + 2] * t
+    return a
+
+
+def one_picture_gun(file, key, leave_off, marks, at, want, turn, rough=(1.0, 0.2), bright=0.03):
+    """A gun whose parts all share one set of pictures (colour, metal + shine, bumps)."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=glob.glob(SRC + "/*" + file)[0])
+    objs = [o for o in bpy.data.objects if o.type == "MESH" and not o.name.startswith(leave_off)]
+    mat = bpy.data.materials.new(key)
+    im = np.asarray(Image.open(f"{TEX}/{key}_metal.img").convert("RGBA").resize((N, N), Image.LANCZOS), np.float32) / 255
+    shine = 1 - im[..., 3]
+    if shine.max() == 0: shine = 0.55 - 0.3 * im[..., 0]   # (no shine was sent: bare metal shines, grips do not)
+    bumps = smooth_over(read(key + "_normal", True), marks) if os.path.exists(f"{TEX}/{key}_normal.img") else None
+    surface(mat, key, np.clip(smooth_over(read(key + "_color", True), marks) * 0.95 + bright, 0, 1), np.clip(shine * rough[0] + rough[1], 0, 1),
+            im[..., 0] * 0.9, np.ones((N, N), np.float32), bumps)
+    for o in objs:
+        o.data.transform(Matrix.Translation((0, want[0], want[1])) @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Translation((0, -at[0], -at[1])) @ o.matrix_world)
+        o.matrix_world = Matrix()
+        o.data.materials.clear(); o.data.materials.append(mat)
+        for p in o.data.polygons: p.use_smooth, p.material_index = True, 0
+    save(objs, "pack_" + key)
+
+
+def m16():  # (left off: the bayonet, it would cover the muzzle)
+    one_picture_gun("M16A1.fbx", "m16", ("knife",), [(688, 708, 792, 762), (1342, 764, 1366, 832)], (0.212, 0.112), (-0.06, -0.05), 180)
+
+
+def pm():  # (left off: the silencer)
+    one_picture_gun("PM.fbx", "pm", ("Silence",), [(900, 1205, 934, 1338), (1372, 1795, 1396, 1862)], (0.052, 0.078), (-0.02, -0.03), 0, rough=(1.0, 0.1), bright=0.0)
+
+
+def rgd():  # the round hand grenade: standing up, its middle at the hand
+    SMALLER["rgd"] = 512
+    one_picture_gun("RGD-5.fbx", "rgd", ("-",), [], (0.0, 0.04), (0, 0), 0, rough=(0.9, 0.12))
+
+
 # calibre: (words on the box, case length / round length, box colour, ink, bullet)
 AMMO = {"9MM": ("9 MM", "50 PISTOL CARTRIDGES", 0.66, (0.62, 0.55, 0.40), (0.10, 0.16, 0.32), "copper"),
         "12x70": ("12 GA", "SHOTGUN SHELLS - BUCKSHOT", 0.25, (0.50, 0.09, 0.06), (0.93, 0.86, 0.66), "plastic"),
@@ -290,4 +367,4 @@ def ammo():
         print("SIZE", safe, [round(float(x), 3) for x in hi - lo]); save([o, lo_], f"box_{safe}")
 
 
-guns() if what == "guns" else ammo()
+{"guns": guns, "ammo": ammo, "ak": ak, "m16": m16, "pm": pm, "rgd": rgd}[what]()

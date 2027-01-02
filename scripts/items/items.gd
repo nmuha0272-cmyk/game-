@@ -48,6 +48,11 @@ const INFO := {
 		"color": Color(0.2, 0.21, 0.12), "model": "res://assets/models/weapons/pack_grenade.glb", "lies": true, "hand_turn": Vector3(-20, 0, 14),
 		"hint": "Old war stock. Click to throw: it goes off after 3 seconds. Stay away from it, and from each other.",
 	},
+	"frag": {
+		"name": "Hand Grenade", "shape": "cylinder", "size": Vector3(0.036, 0.118, 0),
+		"color": Color(0.27, 0.25, 0.12), "model": "res://assets/models/weapons/pack_rgd.glb", "lies": true, "hand_turn": Vector3(-12, 30, 8),
+		"hint": "Small, so it flies further. Click to throw: it goes off after 3 seconds. Stay away from it, and from each other.",
+	},
 	"flare": {
 		"name": "Flare", "shape": "cylinder", "size": Vector3(0.02, 0.22, 0),
 		"color": Color(0.8, 0.15, 0.1), "model": "res://assets/models/item_pack/flare.glb", "lies": true, "hand_turn": Vector3(-20, 0, 14),
@@ -185,6 +190,12 @@ const INFO := {
 		"hint": "Reloads the carbine. Click to add to your gun.",
 		"extra": {"ammo_type": "556", "rounds": 20},
 	},
+	"ammo_762": {
+		"name": "7.62 Rounds", "shape": "box", "size": Vector3(0.03, 0.16, 0.05),
+		"color": Color(0.42, 0.33, 0.22),
+		"hint": "Reloads the assault rifle. Click to add to your gun.",
+		"extra": {"ammo_type": "762", "rounds": 15},
+	},
 	"ammo_dart": {
 		"name": "Tranq Dart", "shape": "cylinder", "size": Vector3(0.015, 0.12, 0),
 		"color": Color(0.3, 0.7, 0.6), "shiny": true,
@@ -240,6 +251,24 @@ const INFO := {
 		"color": Color(0.16, 0.16, 0.17),
 		"hint": "Full auto, and very loud. C takes it out (your light goes away).",
 		"extra": {"weapon": "carbine", "loaded": 20, "reserve": {"556": 20}},
+	},
+	"weapon_service_rifle": {
+		"name": "Service Rifle", "shape": "box", "size": Vector3(0.66, 0.2, 0.06),
+		"color": Color(0.12, 0.12, 0.12),
+		"hint": "One strong shot at a time. C takes it out (your light goes away).",
+		"extra": {"weapon": "service_rifle", "loaded": 20, "reserve": {"556": 0}},
+	},
+	"weapon_pocket": {
+		"name": "Pocket Pistol", "shape": "box", "size": Vector3(0.16, 0.12, 0.03),
+		"color": Color(0.22, 0.22, 0.23),
+		"hint": "Small, and quick to reload. C takes it out (your light goes away).",
+		"extra": {"weapon": "pocket", "loaded": 8, "reserve": {"9mm": 0}},
+	},
+	"weapon_assault": {
+		"name": "Assault Rifle", "shape": "box", "size": Vector3(0.62, 0.22, 0.06),
+		"color": Color(0.3, 0.17, 0.09),
+		"hint": "Full auto. Hits the hardest, and everything hears it. C takes it out (your light goes away).",
+		"extra": {"weapon": "assault", "loaded": 30, "reserve": {"762": 0}},
 	},
 	"weapon_tranq": {
 		"name": "Tranquilizer Gun", "shape": "box", "size": Vector3(0.28, 0.14, 0.05),
@@ -470,7 +499,7 @@ const RECIPES := [
 	{"makes": "medkit", "needs": ["bandage", "antiseptic"], "seconds": 3.0},
 ]
 
-const USABLE := ["battery", "medkit", "flare", "grenade", "pouch", "backpack", "walkie", "eli_phone"]
+const USABLE := ["battery", "medkit", "flare", "grenade", "frag", "pouch", "backpack", "walkie", "eli_phone"]
 
 
 ## Does something happen when you use it? (The rest you just carry: keys, fuses...)
@@ -480,7 +509,7 @@ static func can_use(item: Dictionary) -> bool:
 
 ## Things you want in your hand in a hurry.
 static func wants_hand(item: Dictionary) -> bool:
-	return is_weapon(item) or str(item.get("id", "")) in ["flare", "grenade", "medkit", "film_camera"]
+	return is_weapon(item) or str(item.get("id", "")) in ["flare", "grenade", "frag", "medkit", "film_camera"]
 
 
 ## What's left in it, in words ("" if it doesn't count anything).

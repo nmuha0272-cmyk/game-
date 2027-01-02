@@ -17115,7 +17115,7 @@ script = ExtResource("34_x")
 item_id = "weapon_shovel"
 
 [node name="weapon_hatchet_2682" type="Marker3D" parent="ItemSpawnPoints"]
-transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 74.4, -8.85, -79.5)
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 72.6, -8.85, -87.2)
 script = ExtResource("34_x")
 item_id = "weapon_hatchet"
 
@@ -17124,27 +17124,84 @@ transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 68.9
 script = ExtResource("34_x")
 item_id = "weapon_dagger"
 
-[node name="grenade_2684" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="weapon_assault_2684" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 74.4, -8.85, -79.5)
+script = ExtResource("34_x")
+item_id = "weapon_assault"
+
+[node name="ammo_762_2685" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 74.6, -8.85, -78.6)
+script = ExtResource("34_x")
+item_id = "ammo_762"
+
+[node name="ammo_762_2686" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, 0.90631, 28.2, -8.85, -60.2)
+script = ExtResource("34_x")
+item_id = "ammo_762"
+
+[node name="ammo_762_2687" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 60.7, -8.85, -38.3)
+script = ExtResource("34_x")
+item_id = "ammo_762"
+
+[node name="weapon_service_rifle_2688" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, 57, -8.85, -58.6)
+script = ExtResource("34_x")
+item_id = "weapon_service_rifle"
+
+[node name="weapon_pocket_2689" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(0.64279, 0, -0.76604, 0, 1, 0, 0.76604, 0, 0.64279, 75, -8.85, -62.6)
+script = ExtResource("34_x")
+item_id = "weapon_pocket"
+
+[node name="ammo_9mm_2690" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 75.5, -8.85, -62.2)
+script = ExtResource("34_x")
+item_id = "ammo_9mm"
+
+[node name="frag_2691" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 73.9, -8.85, -79.9)
+script = ExtResource("34_x")
+item_id = "frag"
+
+[node name="frag_2692" type="Marker3D" parent="ItemSpawnPoints"]
+transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, 61.9, -8.3, -38.5)
+script = ExtResource("34_x")
+item_id = "frag"
+
+[node name="BootsArmory" type="Node3D" parent="Underground"]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 27.1, -9, -63.1)
+script = ExtResource("192_x")
+model = "res://assets/models/weapons/pack_boots.glb"
+only_model = true
+
+[node name="BootsDorm" type="Node3D" parent="Underground"]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 25.1, -9, -55.1)
+script = ExtResource("192_x")
+model = "res://assets/models/weapons/pack_boots.glb"
+only_model = true
+
+[node name="grenade_2695" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 60.1, -8.85, -37.5)
 script = ExtResource("34_x")
 item_id = "grenade"
 
-[node name="grenade_2685" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="grenade_2696" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, 86.6, -8.85, -27.9)
 script = ExtResource("34_x")
 item_id = "grenade"
 
-[node name="weapon_smg_2686" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="weapon_smg_2697" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(0.42262, 0, 0.90631, 0, 1, 0, -0.90631, 0, 0.42262, 61.3, -8.8, -37.9)
 script = ExtResource("34_x")
 item_id = "weapon_smg"
 
-[node name="reinforced_pipe_2687" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="reinforced_pipe_2698" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, 0.64279, 9.2, -3.85, -26.2)
 script = ExtResource("34_x")
 item_id = "reinforced_pipe"
 
-[node name="weapon_gear_axe_2688" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="weapon_gear_axe_2699" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 78, -8.85, -39.8)
 script = ExtResource("34_x")
 item_id = "weapon_gear_axe"
@@ -17228,22 +17285,22 @@ solved_message = "Four stones click into place. Something heavy slides open behi
 transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 71.35, -8.95, -82.6)
 entry = ExtResource("776_x")
 
-[node name="gem_red_2706" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="gem_red_2717" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, -8.85, -96.2)
 script = ExtResource("34_x")
 item_id = "gem_red"
 
-[node name="gem_blue_2707" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="gem_blue_2718" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.4, -8.85, -93.9)
 script = ExtResource("34_x")
 item_id = "gem_blue"
 
-[node name="gem_yellow_2708" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="gem_yellow_2719" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, -8.85, -37.6)
 script = ExtResource("34_x")
 item_id = "gem_yellow"
 
-[node name="gem_green_2709" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="gem_green_2720" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.2, -8.85, -58.9)
 script = ExtResource("34_x")
 item_id = "gem_green"
@@ -17290,22 +17347,22 @@ mesh = SubResource("CylinderMesh_136")
 surface_material_override/0 = SubResource("StandardMaterial3D_76")
 cast_shadow = 0
 
-[node name="backpack_2718" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="backpack_2729" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.4, -8.8, -81)
 script = ExtResource("34_x")
 item_id = "backpack"
 
-[node name="medkit_2719" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="medkit_2730" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.2, -8.85, -81.1)
 script = ExtResource("34_x")
 item_id = "medkit"
 
-[node name="ammo_12ga_2720" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_12ga_2731" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.4, -8.85, -78)
 script = ExtResource("34_x")
 item_id = "ammo_12ga"
 
-[node name="ammo_9mm_2721" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_9mm_2732" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, -8.85, -77.9)
 script = ExtResource("34_x")
 item_id = "ammo_9mm"
@@ -18642,32 +18699,32 @@ unit_size = 6.0
 transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, 85.1, -7.9, -65.75)
 entry = ExtResource("813_x")
 
-[node name="antiseptic_3013" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="antiseptic_3024" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.9, -8.85, -62.9)
 script = ExtResource("34_x")
 item_id = "antiseptic"
 
-[node name="bandage_3014" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="bandage_3025" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.9, -8.85, -63.3)
 script = ExtResource("34_x")
 item_id = "bandage"
 
-[node name="battery_3015" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="battery_3026" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87, -8.85, -83.6)
 script = ExtResource("34_x")
 item_id = "battery"
 
-[node name="ammo_12ga_3016" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_12ga_3027" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89, -8.85, -83.7)
 script = ExtResource("34_x")
 item_id = "ammo_12ga"
 
-[node name="flare_3017" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="flare_3028" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.2, -8.85, -76.5)
 script = ExtResource("34_x")
 item_id = "flare"
 
-[node name="battery_3018" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="battery_3029" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, -8.85, -83.3)
 script = ExtResource("34_x")
 item_id = "battery"
@@ -19529,27 +19586,27 @@ surface_material_override/0 = SubResource("StandardMaterial3D_93")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 shape = SubResource("BoxShape3D_846")
 
-[node name="battery_3150" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="battery_3161" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.4, -8.85, -46)
 script = ExtResource("34_x")
 item_id = "battery"
 
-[node name="ammo_38_3151" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_38_3162" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, -8.1, -45.4)
 script = ExtResource("34_x")
 item_id = "ammo_38"
 
-[node name="bandage_3152" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="bandage_3163" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.5, -8.85, -35)
 script = ExtResource("34_x")
 item_id = "bandage"
 
-[node name="flare_3153" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="flare_3164" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.1, -8.85, -30.6)
 script = ExtResource("34_x")
 item_id = "flare"
 
-[node name="antiseptic_3154" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="antiseptic_3165" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.3, -8.85, -31.5)
 script = ExtResource("34_x")
 item_id = "antiseptic"
@@ -19779,17 +19836,17 @@ light_energy = 0.35
 shadow_enabled = false
 omni_range = 2.2
 
-[node name="battery_3202" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="battery_3213" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.65, -8.85, -21.6)
 script = ExtResource("34_x")
 item_id = "battery"
 
-[node name="bandage_3203" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="bandage_3214" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.32, -8.18, -20.85)
 script = ExtResource("34_x")
 item_id = "bandage"
 
-[node name="antiseptic_3204" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="antiseptic_3215" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.8, -8.18, -21.1)
 script = ExtResource("34_x")
 item_id = "antiseptic"
@@ -20277,7 +20334,7 @@ modulate = Color(0.8, 0.75, 0.6, 1)
 outline_size = 4
 shaded = true
 
-[node name="brake_handle_3292" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="brake_handle_3303" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.1, -7.78, -4.75)
 script = ExtResource("34_x")
 item_id = "brake_handle"
@@ -20366,27 +20423,27 @@ message = "He heard the cabinet."
 transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 65.6, -8.53, -25.45)
 entry = ExtResource("885_x")
 
-[node name="medkit_3306" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="medkit_3317" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.3, -8.85, -29.8)
 script = ExtResource("34_x")
 item_id = "medkit"
 
-[node name="ammo_9mm_3307" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_9mm_3318" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.9, -8.85, -20.6)
 script = ExtResource("34_x")
 item_id = "ammo_9mm"
 
-[node name="battery_3308" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="battery_3319" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.5, -8.85, -14.4)
 script = ExtResource("34_x")
 item_id = "battery"
 
-[node name="ammo_12ga_3309" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_12ga_3320" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.9, -8.85, -7)
 script = ExtResource("34_x")
 item_id = "ammo_12ga"
 
-[node name="flare_3310" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="flare_3321" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.1, -8.85, -8.6)
 script = ExtResource("34_x")
 item_id = "flare"
@@ -20513,72 +20570,72 @@ script = ExtResource("889_x")
 enemies = [NodePath("../../Monsters/WardEnemies/WardEnemy1"), NodePath("../../Monsters/WardEnemies/WardEnemy2"), NodePath("../../Monsters/WardEnemies/WardEnemy3"), NodePath("../../Monsters/WardEnemies/WardEnemy4"), NodePath("../../Monsters/WardEnemies/WardEnemy5")]
 spots = NodePath("../../Monsters/WardSpots")
 
-[node name="weapon_machete_3348" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="weapon_machete_3359" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 87.88, -7.85, -54.1)
 script = ExtResource("34_x")
 item_id = "weapon_machete"
 
-[node name="weapon_pistol_3349" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="weapon_pistol_3360" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 81.3, -8.8, -55.9)
 script = ExtResource("34_x")
 item_id = "weapon_pistol"
 
-[node name="ammo_9mm_3350" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_9mm_3361" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, -7.9, -53)
 script = ExtResource("34_x")
 item_id = "ammo_9mm"
 
-[node name="ammo_9mm_3351" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_9mm_3362" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, -8.85, -38.2)
 script = ExtResource("34_x")
 item_id = "ammo_9mm"
 
-[node name="ammo_9mm_3352" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_9mm_3363" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84.9, -8.85, -22.6)
 script = ExtResource("34_x")
 item_id = "ammo_9mm"
 
-[node name="weapon_carbine_3353" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="weapon_carbine_3364" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(0.46947, 0, 0.88295, 0, 1, 0, -0.88295, 0, 0.46947, 81.3, -8.85, -27.3)
 script = ExtResource("34_x")
 item_id = "weapon_carbine"
 
-[node name="ammo_556_3354" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_556_3365" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.5, -8.85, -21.3)
 script = ExtResource("34_x")
 item_id = "ammo_556"
 
-[node name="ammo_556_3355" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_556_3366" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.9, -8.85, -31.2)
 script = ExtResource("34_x")
 item_id = "ammo_556"
 
-[node name="ammo_9mm_3356" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_9mm_3367" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, -8, -10.8)
 script = ExtResource("34_x")
 item_id = "ammo_9mm"
 
-[node name="ammo_38_3357" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_38_3368" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.6, -8.85, -17.2)
 script = ExtResource("34_x")
 item_id = "ammo_38"
 
-[node name="ammo_12ga_3358" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="ammo_12ga_3369" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.1, -8.85, -26.4)
 script = ExtResource("34_x")
 item_id = "ammo_12ga"
 
-[node name="bandage_3359" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="bandage_3370" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, -8.85, -18.3)
 script = ExtResource("34_x")
 item_id = "bandage"
 
-[node name="antiseptic_3360" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="antiseptic_3371" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.2, -8.85, -14.2)
 script = ExtResource("34_x")
 item_id = "antiseptic"
 
-[node name="medkit_3361" type="Marker3D" parent="ItemSpawnPoints"]
+[node name="medkit_3372" type="Marker3D" parent="ItemSpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.9, -8.85, -28)
 script = ExtResource("34_x")
 item_id = "medkit"

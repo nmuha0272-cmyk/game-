@@ -1896,7 +1896,13 @@ item("weapon_improvised_axe",(27.7,-8.85,-46.6),yaw=35)                         
 item("ammo_9mm",(39.2,-8.05,-78.9)); item("ammo_12ga",(37.9,-8.85,-79.6))           # the safe room by the elevator
 item("weapon_rifle",(45.9,-8.9,-98.3),yaw=80)                                              # behind the boilers
 item("weapon_tranq",(57.0,-8.9,-92.3),yaw=-40); item("ammo_dart",(57.6,-8.9,-92.5))          # the cold room
-item("weapon_shovel",(47.3,-8.85,-98.9),yaw=70); item("weapon_hatchet",(74.4,-8.85,-79.5),yaw=-20); item("weapon_dagger",(68.9,-8.85,-27.5),yaw=70)   # coal shovel by the boilers; the ward; the chapel
+item("weapon_shovel",(47.3,-8.85,-98.9),yaw=70); item("weapon_hatchet",(72.6,-8.85,-87.2),yaw=-20); item("weapon_dagger",(68.9,-8.85,-27.5),yaw=70)   # coal shovel by the boilers; the Archive; the chapel
+item("weapon_assault",(74.4,-8.85,-79.5),yaw=-20); item("ammo_762",(74.6,-8.85,-78.6),yaw=30)   # the prize in Calloway's private room (the four stones)
+item("ammo_762",(28.2,-8.85,-60.2),yaw=-25); item("ammo_762",(60.7,-8.85,-38.3),yaw=15)      # rounds for a gun you haven't found yet
+item("weapon_service_rifle",(57.0,-8.85,-58.6),yaw=25); item("weapon_pocket",(75.0,-8.85,-62.6),yaw=-50); item("ammo_9mm",(75.5,-8.85,-62.2),yaw=10)   # the computer room; the lab
+item("frag",(73.9,-8.85,-79.9),yaw=40); item("frag",(61.9,-8.3,-38.5),yaw=-30)   # the small round grenade: Calloway's room; the vault
+def boots(name,pos,yaw): sc.node(name,"Node3D",U,transform=xform(pos,yaw),script=ER(SC("res://scripts/environment/model_prop.gd")),model=S("res://assets/models/weapons/pack_boots.glb"),only_model="true")
+boots("BootsArmory",(27.1,-9,-63.1),70); boots("BootsDorm",(25.1,-9,-55.1),-35)   # somebody took them off and never came back
 item("grenade",(60.1,-8.85,-37.5),yaw=60); item("grenade",(86.6,-8.85,-27.9),yaw=-15)
 item("weapon_smg",(61.3,-8.8,-37.9),yaw=65)                                                # the vault
 item("reinforced_pipe",(9.2,-3.85,-26.2),yaw=50)                                           # the hidden stairwell

@@ -1,5 +1,5 @@
 extends RigidBody3D
-## A stick grenade that was thrown. It goes off after a few seconds: it hurts monsters AND
+## A grenade (the stick one, or the small round one) that was thrown. It goes off after a few seconds: it hurts monsters AND
 ## players who are near with nothing in between, and everything in the station hears it.
 
 @export var fuse := 3.0
@@ -10,6 +10,9 @@ extends RigidBody3D
 @export var player_radius := 4.5
 @export var noise := 60.0
 
+## Which one: "grenade" or "frag".
+var id := "grenade"
+
 const SMOKE_TIME := 3.5
 
 var _went_off := false
@@ -17,7 +20,7 @@ var _went_off := false
 
 func _ready() -> void:
 	freeze = not multiplayer.is_server()
-	add_child(Items.make_mesh("grenade"))
+	add_child(Items.make_mesh(id))
 	if multiplayer.is_server():
 		angular_velocity = Vector3(randf_range(-9, 9), randf_range(-3, 3), randf_range(-9, 9))
 

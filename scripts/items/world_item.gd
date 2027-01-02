@@ -6,6 +6,7 @@ extends RigidBody3D
 var item: Dictionary = {}
 
 var _taken := false
+var _start: Vector3  # where it began to fall
 var _last: Vector3  # where it was a moment ago
 var _body: CollisionShape3D
 var _body_size: Vector3
@@ -36,6 +37,9 @@ func _physics_process(_delta: float) -> void:
 		linear_velocity = Vector3.ZERO
 		angular_velocity = Vector3.ZERO
 	_last = global_position
+	if global_position.y < _start.y - 20.0:  # fell out of the world: it comes back, so nothing is ever lost
+		global_position = _start + Vector3.DOWN * 1.0
+		freeze = true
 
 
 ## How far the item reaches below its middle, the way it is turned now.
@@ -71,6 +75,7 @@ func _ready() -> void:
 	_body = collision
 	_body_size = shape.size
 	_last = global_position
+	_start = global_position
 
 
 ## A gun or a blade lies flat on its side: never on its edge, never on its end.

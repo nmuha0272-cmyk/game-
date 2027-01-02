@@ -36,8 +36,13 @@ func _ready() -> void:
 ## Host only: drop an item in front of a player.
 func server_drop(item: Dictionary, player: Player) -> void:
 	var forward := -player.global_basis.z
+	# (with your nose against a wall it falls at your feet, not through the wall)
+	var from := player.global_position + Vector3.UP * 1.1
+	var wall := PhysicsRayQueryParameters3D.create(from, from + forward * 1.0, 1, [player.get_rid()])
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(wall)
+	var reach := 0.6 if hit.is_empty() else clampf(from.distance_to(hit.position) - 0.4, 0.0, 0.6)
 	spawn({"kind": "item", "item": item,
-			"position": player.global_position + forward * 0.6 + Vector3.UP * 1.1,
+			"position": from + forward * reach,
 			"yaw": player.global_rotation.y + 0.9,
 			"velocity": forward * 1.5 + player.velocity * 0.5})
 
@@ -51,11 +56,11 @@ func server_throw_flare(player: Player) -> void:
 
 
 ## Host only: throw a grenade from a player's hand.
-func server_throw_grenade(player: Player) -> void:
+func server_throw_grenade(player: Player, id := "grenade") -> void:
 	var camera: Camera3D = player.get_node("Head/Camera3D")
 	var forward := -camera.global_basis.z
-	spawn({"kind": "grenade", "position": camera.global_position + forward * 0.5,
-			"velocity": forward * 10.0 + Vector3.UP * 2.5 + player.velocity * 0.5})
+	spawn({"kind": "grenade", "id": id, "position": camera.global_position + forward * 0.5,
+			"velocity": forward * (12.5 if id == "frag" else 10.0) + Vector3.UP * 2.5 + player.velocity * 0.5})
 
 
 ## Runs on every computer to build what the host spawned.
@@ -65,6 +70,7 @@ func _create(data: Dictionary) -> Node:
 		node = FLARE_SCENE.instantiate()
 	elif data.kind == "grenade":
 		node = GRENADE_SCENE.instantiate()
+		node.id = data.get("id", "grenade")
 	else:
 		node = WORLD_ITEM_SCENE.instantiate()
 		node.item = data.item

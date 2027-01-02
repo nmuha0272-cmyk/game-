@@ -12,6 +12,11 @@ const INFO := {
 		"noise": 26.0, "fire_delay": 0.18, "reload_time": 1.6, "auto": false,
 		"pellets": 1, "hint": "Semi-auto. Moderate noise.",
 	},
+	"pocket": {
+		"name": "Pocket Pistol", "ammo": "9mm", "capacity": 8, "damage": 24.0,
+		"noise": 22.0, "fire_delay": 0.16, "reload_time": 1.3, "auto": false,
+		"pellets": 1, "hint": "Small and quick to reload. Only 8 shots.",
+	},
 	"suppressed_9mm": {
 		"name": "Suppressed 9mm", "ammo": "9mm", "capacity": 12, "damage": 18.0,
 		"noise": 8.0, "fire_delay": 0.2, "reload_time": 1.7, "auto": false,
@@ -36,6 +41,16 @@ const INFO := {
 		"name": "Carbine", "ammo": "556", "capacity": 20, "damage": 20.0,
 		"noise": 35.0, "fire_delay": 0.11, "reload_time": 2.3, "auto": true,
 		"pellets": 1, "hint": "Full auto. Hits hard, and everything hears it.",
+	},
+	"service_rifle": {
+		"name": "Service Rifle", "ammo": "556", "capacity": 20, "damage": 36.0,
+		"noise": 36.0, "fire_delay": 0.24, "reload_time": 2.3, "auto": false,
+		"pellets": 1, "hint": "One shot at a time. Every one counts.",
+	},
+	"assault": {
+		"name": "Assault Rifle", "ammo": "762", "capacity": 30, "damage": 27.0,
+		"noise": 38.0, "fire_delay": 0.13, "reload_time": 2.6, "auto": true,
+		"pellets": 1, "hint": "Full auto. The hardest hitting and the loudest.",
 	},
 	"tranq": {
 		"name": "Tranquilizer Gun", "ammo": "dart", "capacity": 1, "damage": 0.0,
@@ -111,6 +126,7 @@ const AMMO := {
 	"12ga": {"name": "12ga Shells"},
 	"308": {"name": ".308 Rounds"},
 	"556": {"name": "5.56 Rounds"},
+	"762": {"name": "7.62 Rounds"},
 	"dart": {"name": "Tranq Dart"},
 	"flare_shell": {"name": "Flare Shell"},
 }
@@ -157,6 +173,9 @@ const PACK := {
 	"pistol": "res://assets/models/weapons/pack_pistol.glb",
 	"smg": "res://assets/models/weapons/pack_smg.glb",
 	"carbine": "res://assets/models/weapons/pack_carbine.glb",
+	"service_rifle": "res://assets/models/weapons/pack_m16.glb",
+	"pocket": "res://assets/models/weapons/pack_pm.glb",
+	"assault": "res://assets/models/weapons/pack_assault.glb",
 	"shotgun": "res://assets/models/weapons/pack_shotgun.glb",
 	# (the blades and tools: tools/blender/make_melee_pack.py)
 	"knife": "res://assets/models/weapons/pack_knife.glb",
@@ -173,9 +192,10 @@ const AMMO_MODELS := {
 	"12ga": ["12x70", Vector3(0.109, 0.169, 0.125)],
 	"308": ["308win", Vector3(0.160, 0.125, 0.123)],
 	"556": ["556x45", Vector3(0.125, 0.034, 0.090)],
+	"762": ["762x39", Vector3(0.070, 0.091, 0.096)],
 }
 ## These guns throw out the empty casing (after so many seconds: a pump or a bolt takes a moment).
-const THROWS_CASING := {"pistol": 0.0, "suppressed_9mm": 0.0, "smg": 0.0, "carbine": 0.0, "shotgun": 0.38, "rifle": 0.55}
+const THROWS_CASING := {"pistol": 0.0, "suppressed_9mm": 0.0, "smg": 0.0, "carbine": 0.0, "assault": 0.0, "service_rifle": 0.0, "pocket": 0.0, "shotgun": 0.38, "rifle": 0.55}
 
 
 ## "box", "round" or "case" of an ammo type: the path of its model, or "" when it isn't there.
@@ -217,8 +237,7 @@ const TAPE := Color(0.52, 0.53, 0.55)
 static func make_mesh(id: String) -> Node3D:
 	if PACK.has(id) and ResourceLoader.exists(PACK[id]):
 		return (load(PACK[id]) as PackedScene).instantiate()
-	if id == "carbine":
-		id = "smg"
+	id = {"carbine": "smg", "assault": "smg", "service_rifle": "rifle", "pocket": "pistol"}.get(id, id)
 	if MODELS.has(id) and ResourceLoader.exists(MODELS[id][0]):
 		var length: float = MODELS[id][1]
 		var model := Items.fit_model(MODELS[id][0], Vector3(0.05, 0.14, length))
@@ -322,7 +341,7 @@ static func make_small_thing(id: String) -> Node3D:
 		return (load(box) as PackedScene).instantiate()
 	var thing := Node3D.new()
 	match id:
-		"ammo_556":
+		"ammo_556", "ammo_762":
 			_add(thing, [_part(Vector3(0.022, 0.15, 0.05), Vector3.ZERO, STEEL), _tube(0.004, 0.05, Vector3(0, 0.078, 0), brass)])
 		"ammo_38":
 			_add(thing, [_up(0.021, 0.014, Vector3(0, -0.012, 0), BLACK)])

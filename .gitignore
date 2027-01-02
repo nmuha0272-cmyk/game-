@@ -64,3 +64,6 @@ assets/models/enemies/
 # The weapon and ammo models the team sent (licence not known yet). Without them: our own guns and ammo.
 /assets/models/weapons/pack_*
 /assets/models/ammo/
+
+# The private to-do list for the Kickstarter
+/kickstarter/BEFORE_YOU_LAUNCH.md

@@ -148,8 +148,8 @@ func _move_swing(delta: float) -> void:
 # ------------------------------------------------------------- Shooting
 
 ## How hard each gun kicks, and its bang (assets/audio/gun_*.wav, made by tools/make_gun_sounds.py).
-const KICK := {"shotgun": 1.7, "rifle": 1.5, "revolver": 1.3, "carbine": 0.6, "smg": 0.4, "suppressed_9mm": 0.5, "tranq": 0.5}
-const BANG := {"shotgun": "gun_shotgun", "rifle": "gun_rifle", "carbine": "gun_rifle", "suppressed_9mm": "gun_quiet", "tranq": "gun_quiet"}
+const KICK := {"shotgun": 1.7, "rifle": 1.5, "revolver": 1.3, "carbine": 0.6, "assault": 0.8, "service_rifle": 0.9, "pocket": 0.9, "smg": 0.4, "suppressed_9mm": 0.5, "tranq": 0.5}
+const BANG := {"shotgun": "gun_shotgun", "rifle": "gun_rifle", "carbine": "gun_rifle", "assault": "gun_rifle", "service_rifle": "gun_rifle", "suppressed_9mm": "gun_quiet", "tranq": "gun_quiet"}
 const FLASH_TIME := 0.055
 
 

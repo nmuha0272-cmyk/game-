@@ -412,7 +412,7 @@ func _use_it() -> void:
 		return
 	var at: Object = _inventory.player.get_node("InventoryControls").interactor.get_collider()
 	var place := _picked
-	if str(item.id) in ["flare", "grenade", "walkie", "medkit", "eli_phone"]:
+	if str(item.id) in ["flare", "grenade", "frag", "walkie", "medkit", "eli_phone"]:
 		close()  # (you have to see what happens)
 	_inventory.request_use_at(place[0], place[1], at.name.to_int() if at is Player else 0)
 
