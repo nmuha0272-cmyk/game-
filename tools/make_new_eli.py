@@ -1,15 +1,16 @@
-"""New Eli, before he is dressed: VTR3D's realistic man, the military boots
-and a skeleton the game can move. He has NO clothes or hair yet: they are coming, so this must not go in the game
-(the folder has a .gdignore) until they are on him. The original files are only read, never changed.
+"""New Eli: VTR3D's realistic man, the military boots, his clothes (eli_cloth_sim.py + eli_outfit.py) and a
+skeleton the game can move. He has no hair yet. The original files are only read, never changed.
 
-args: body.obj  boots.glb  skin_pictures_folder  out_folder
+args: body.obj  boots.glb  skin_pictures_folder  out_folder  cloth_folder  cloth_pictures_folder
 (The folder needs head.jpg head_n.png head_r.jpg arm.jpg arm_n.png body.jpg leg.jpg nails.jpg eye.jpg lash.jpg)"""
 import bpy, bmesh, sys, os, math
 import numpy as np
 from mathutils import Vector, Matrix
 from PIL import Image, ImageFilter
 
-OBJ, BOOTS, T, OUT = sys.argv[1:5]
+OBJ, BOOTS, T, OUT, CLOTH, PICS = sys.argv[1:7]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from eli_outfit import dress
 K = .98 / 184.2                             # body centimetres -> game model units (he is 0.98 high)
 BOOT_TOP = 23.5                             # the skin below this is inside the boots
 
@@ -178,13 +179,25 @@ def bind(o, w):
     o.parent = arm; o.modifiers.new("Armature", "ARMATURE").object = arm
 
 
-v = arr(hd.data.vertices, "co", 3); w = even(hd, weights(v), 3)
+v = arr(hd.data.vertices, "co", 3)           # the wrists are a touch slimmer inside the cuffs
+for x in (1, -1):
+    a = np.array([18.5 * x, 6, 147]); d = np.array([47. * x, .2, -24.3]); d /= np.linalg.norm(d); t = (v - a) @ d; c = a + t[:, None] * d; k = (v[:, 0] * x > 40) & (t < 58); v[k] = (c + (v - c) * (1 - .24 * smooth(57.5, 54, t))[:, None])[k]
+hd.data.vertices.foreach_set("co", v.astype(np.float32).ravel()); w = even(hd, weights(v), 3)
 inside = {i for p in hd.data.polygons if any(k in hd.data.materials[p.material_index].name for k in ("Eye", "Ga_", "Tongue", "lash")) for i in p.vertices}
 w[list(inside)] = 0; w[list(inside), I["Head"]] = 1; bind(hd, w)
 for o, s in zip(boots, ("Left", "Right")):
     v = arr(o.data.vertices, "co", 3); z = np.zeros((len(v), len(B))); up = smooth(9, 19, v[:, 2]); toe = 1 - smooth(-12, -6, v[:, 1])
     z[:, I[s + "Leg"]] = up; z[:, I[s + "Foot"]] = (1 - up) * (1 - toe); z[:, I[s + "ToeBase"]] = (1 - up) * toe; bind(o, z)
-parts = [hd, *boots]
+# ---------------------------------------------- his clothes; the skin under them is taken away
+outfit = dress(CLOTH, PICS, OUT, mat, weights, even)
+for o, w in outfit: bind(o, w)
+pc = arr(hd.data.polygons, "center", 3); mi = arr(hd.data.polygons, "material_index", 1, np.int32); skin = np.array([any(k in m.name for k in ("Skin_Body", "Skin_Arm", "Skin_Leg")) for m in hd.data.materials])[mi]
+hide = skin & ~((pc[:, 2] > 140) & (np.hypot(pc[:, 0] / 9.2, (pc[:, 1] - 3.5) / 9.6) < 1)) & ~(abs(pc[:, 0]) > 64)
+bm = bmesh.new(); bm.from_mesh(hd.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(hide)[0]], context="FACES"); bm.to_mesh(hd.data); bm.free()
+bpy.ops.object.select_all(action="DESELECT")
+for o, _ in outfit: o.select_set(True)
+bpy.context.view_layer.objects.active = outfit[0][0]; bpy.ops.object.join(); coat = outfit[0][0]; coat.name = "Outfit"
+parts = [hd, coat, *boots]
 for o in parts: o.data.shade_smooth()
 
 # ---------------------------------------------- arms straight out: the game's walking starts from there
@@ -203,5 +216,5 @@ ad.transform(small)
 bpy.ops.wm.save_as_mainfile(filepath=T + "/../eli_new.blend")
 bpy.ops.object.select_all(action="DESELECT")
 for o in (*parts, arm): o.select_set(True)
-bpy.ops.export_scene.gltf(filepath=OUT + "/eli_body.glb", export_format="GLB", use_selection=True, export_yup=True, export_animations=False, export_morph=False, export_image_format="AUTO", export_tangents=False)
-print("DONE", sum(len(o.data.polygons) for o in parts), os.path.getsize(OUT + "/eli_body.glb"))
+bpy.ops.export_scene.gltf(filepath=OUT + "/eli_new.glb", export_format="GLB", use_selection=True, export_yup=True, export_animations=False, export_morph=False, export_image_format="AUTO", export_tangents=False)
+print("DONE", sum(len(o.data.polygons) for o in parts), os.path.getsize(OUT + "/eli_new.glb"))
