@@ -84,7 +84,7 @@ def wrap_uv(v, t, tile):
     uv[..., 0] = U * R[:, None] / tile; uv[..., 1] = W / tile; return uv.reshape(-1, 2)
 
 
-def dress(cloth, pics, out, mat, weights, even_w):
+def dress(cloth, pics, out, mat, weights, even_w, rig=None):
     """cloth: folder with pants.npz shirt.npz jacket.npz; mat: the material maker; weights: bone weights for points"""
     paint(pics, out); K = Kit(); res = []
     def M(n, *a, **k):
@@ -206,23 +206,82 @@ def dress(cloth, pics, out, mat, weights, even_w):
         o = np.stack([np.cos(a), np.sin(a), 0 * a], 1); return np.c_[cx + r * np.cos(a), cy + r * np.sin(a), z + tilt * np.cos(a)], o
 
     # ---- the leg holster, on his right thigh. Empty: he has no gun until he finds one.
-    cx = -8.7
-    for k, z in enumerate((77.5, 67.)):
-        p, o = ring(PT, z, cx, 1.5, .6, .3); strip(f"LegStrap{k}", p, o, 3.3, WB, P_, loop=True, shade=.95)
-    hd = np.array((1, .30, 0)); hd /= np.linalg.norm(hd); hp = np.array((cx, 1.5, 0)); r = np.array((-hd[1], hd[0], 0)); up = np.array((0, 0, 1.))
-    sf = min(((cast(PT, hp + up * z + r * a - hd * 16, hd) - hp) @ hd) for z in (66, 70, 74, 78) for a in (-3, 0, 3)) - .35
-    flat = lambda a, z, d: hp + hd * (sf - d) + r * a + up * z
-    def shell(name, rows, m, n=20, tile=10, shade=1., inner=True):
-        """rows of (height, half width, back, front, side slide): a rounded box"""
-        a = np.linspace(0, 2 * math.pi, n + 1)[:-1]; c, s = np.cos(a), np.sin(a); q = lambda x: np.sign(x) * abs(x) ** .45; G = np.stack([np.stack([flat(sl + w * q(c[i]), z, (b + f) / 2 + (f - b) / 2 * q(s[i])) for i in range(n)]) for z, w, b, f, sl in rows]); grid(name, G, m, P_, tile, shade if np.ndim(shade) == 0 else np.repeat(shade, n), close=True, rigid=True)
-    shell("Plate", [(61.9, 5.0, -.2, .3, 0), (62, 5.2, -.3, .45, 0), (63.5, 5.8, -.3, .55, 0), (72, 5.9, -.3, .55, 0), (80, 5.0, -.3, .55, 0), (82.5, 3.4, -.3, .5, 0), (82.6, .1, -.1, .3, 0)], LT, shade=.9)
-    shell("HolsterCase", [(63.2, .1, .5, 2., 1.), (63.2, 1.9, .5, 2.4, 1.), (64.2, 2.3, .5, 2.9, .9), (70, 2.7, .5, 3.3, .5), (75, 3.5, .5, 3.6, .1), (79, 3.9, .5, 3.7, 0), (80.2, 3.9, .5, 3.7, 0), (80.2, 3.5, .8, 3.35, 0), (77, 3.3, .8, 3.2, 0), (72, 2.6, .9, 2.9, 0), (72, .1, 1.5, 2., 0)], LT, shade=np.array([.8, .9, 1, 1, 1, 1.05, 1.4, 1., .3, .12, .1]))
-    shell("HolsterTrim", [(78.1, 4.0, .45, 3.8, 0), (78.1, 4.12, .4, 3.95, 0), (78.9, 4.12, .4, 3.95, 0), (78.9, 4.0, .45, 3.8, 0)], WB, shade=1.5)
-    strip("RetainStrap", [flat(-4.1, 77.5, 1.2), flat(-3.9, 80.3, 1.6), flat(-2, 82.4, 2.1), flat(0, 82.9, 2.1), flat(2, 82.4, 2.1), flat(3.9, 80.3, 1.6), flat(4.1, 77.5, 1.2)], [-r, -r * .7 + up * .7, up, up, up, r * .7 + up * .7, r], 1.7, WB, P_, .15, shade=1.2)
-    for a, z, dpt in ((-4.6, 64.6, .5), (4.8, 66, .5), (-4.6, 79, .5), (4.6, 79, .5), (0, 70, 3.35)):
-        q = np.linspace(0, 2 * math.pi, 9)[:-1]; grid("Rivet", np.stack([np.stack([flat(a + math.cos(t) * s, z + math.sin(t) * s, dpt + h) for t in q]) for h, s in ((0, .45), (.22, .42), (.3, .2), (.3, .001))]), MT, P_, 5, .35, close=True, rigid=True)
-    pts = [cast(PT, hp + up * z + r * 0 - hd * 18, hd) for z in np.linspace(97, 83, 10)] + [flat(0, 81.5, .6), flat(0, 80, .6)]; strip("Hanger", pts, np.tile(-hd, (len(pts), 1)), 3.4, WB, P_, .3)
-    shell("Buckle", [(85.6, .1, .5, 1., 0), (85.6, 2.2, .3, 1.35, 0), (88.4, 2.2, .3, 1.35, 0), (88.4, .1, .5, 1., 0)], MT, n=12, shade=.12)
+    def real_holster():
+        """The leg holster from the Holster Pack, without its pistol, pulled snug around his own leg. The file is only read."""
+        from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+        before = set(bpy.data.objects); bpy.ops.wm.obj_import(filepath=rig); new = [o for o in bpy.data.objects if o not in before]
+        C, Z, spin = np.array((3., 1.5)), 48., math.radians(-14); ca, sa = math.cos(spin), math.sin(spin); cen = np.array((-8.9, 1.5)); got = []
+        for key, m, ratio, shade in (("strap_001_mesh.001", WB, .45, 1.15), ("buckle_001_mesh.001", PL, .3, .03), ("holster_001_mesh.001", LT, .8, 1.), ("velcro_001_mesh.003", WB, 1, .7), ("pocket_mesh.001", LT, 1, .9)):
+            o = next(q for q in new if q.name.startswith(key)); o.data.transform(o.matrix_world); o.matrix_world.identity(); me = o.data
+            v = np.array([x.co for x in me.vertices]) * 100; e = np.array([x.vertices for x in me.edges]); _, lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(v),) * 2)); kind = np.zeros(len(v), int)
+            for i in range(lab.max() + 1):
+                q = v[lab == i]; lo, hi = q.min(0), q.max(0)
+                if hi[0] > 20: kind[lab == i] = 9                                        # the waist belt is hidden by the jacket
+                elif hi[0] > 8: kind[lab == i] = 1 if hi[2] < 20 else 2                  # the two straps round the leg
+                elif lo[2] > 36 and key[0] in "sb": kind[lab == i] = 3                   # the strap up to the belt
+            r = v[:, :2] - C; v = np.c_[cen + np.c_[r[:, 0] * ca - r[:, 1] * sa, r[:, 0] * sa + r[:, 1] * ca], v[:, 2] + Z]; got.append([key, m, ratio, shade, o, v, kind])
+        for o in new:
+            if o not in [g[4] for g in got]: bpy.data.objects.remove(o)
+        ang = lambda v: np.arctan2(v[:, 1] - cen[1], v[:, 0] - cen[0]); rad_ = lambda v: np.hypot(v[:, 0] - cen[0], v[:, 1] - cen[1]); N = 48; bins = np.linspace(-math.pi, math.pi, N + 1)[:-1] + math.pi / N
+        sm = lambda a, k: np.convolve(np.r_[a[-k:], a, a[:k]], np.ones(2 * k + 1) / (2 * k + 1), "valid")
+        def leg(z0, z1):                                                                  # how thick his leg is, all the way round
+            R = np.full(N, 0.)
+            for z in np.linspace(z0, z1, 5):
+                for i, q in enumerate(bins):
+                    h = PT.ray_cast(Vector((*cen, z)), Vector((math.cos(q), math.sin(q), 0)), 20)[0]
+                    if h: R[i] = max(R[i], math.hypot(h[0] - cen[0], h[1] - cen[1]))
+            return sm(np.maximum.reduce([np.roll(R, k) for k in (-1, 0, 1)]), 1)
+        hv = next(g[5] for g in got if g[0].startswith("holster")); hq = hv.mean(0)[:2] - cen; ha = math.atan2(hq[1], hq[0]); hd = hq / np.linalg.norm(hq); sv_ = got[0][5]; near_h = abs((ang(sv_) - ha + math.pi) % (2 * math.pi) - math.pi) < .5
+        back = np.percentile((sv_[(got[0][6] == 0) & near_h][:, :2] - cen) @ hd, 1); face = max((np.array(PT.ray_cast(Vector((*cen, z)), Vector((*hd, 0)), 20)[0])[:2] - cen) @ hd for z in np.linspace(61, 84, 10)); push = face + .25 - back; print("HOLSTER push", round(push, 2), "angle", round(math.degrees(ha)))
+        fit = {}
+        for k in (1, 2):
+            q = sv_[got[0][6] == k]; a, r = ang(q), rad_(q); i = ((a + math.pi) / (2 * math.pi) * N).astype(int) % N; inn = np.array([r[i == j].min() if (i == j).any() else np.nan for j in range(N)]); ok = ~np.isnan(inn); inn = np.interp(bins, bins[ok], inn[ok], period=2 * math.pi)
+            d = leg(q[:, 2].min(), q[:, 2].max()) + .55 - inn; off = abs((bins - ha + math.pi) % (2 * math.pi) - math.pi); w = ss(.75, .4, off); m_ = np.maximum(d, d * (1 - w) + push * w); fit[k] = np.maximum(sm(m_, 1), m_)
+        for key, m, ratio, shade, o, v, kind in got:
+            v[kind == 0, :2] += hd * push
+            for k in (1, 2):
+                i = kind == k; a = ang(v[i]); d = np.interp(a, bins, fit[k], period=2 * math.pi)
+                if key[0] == "b": d[:] = np.median(d) + .1
+                v[i, :2] += np.c_[np.cos(a), np.sin(a)] * d[:, None]
+            i = kind == 3; v[i, :2] += hd * push
+            if i.any():                                                                   # leans in so it goes up under the jacket
+                if key[0] == "s": coat = min((np.array(JT.ray_cast(Vector((*(cen - hd * 2), z)), Vector((*hd, 0)), 30)[0])[:2] - cen) @ hd for z in (91.5, 93., 94.5))
+                top = v[i]; top = top[(top[:, 2] > 88) & (top[:, 2] < 95)]; v[i, :2] -= hd * (max(((top[:, :2] - cen) @ hd).max() - coat + .35, 0) * ss(81, 90.5, v[i][:, 2]))[:, None]; kind[i & (v[:, 2] > 95)] = 9
+            me = o.data; me.vertices.foreach_set("co", v.astype(np.float32).ravel()); me.update()
+            import bmesh; bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(kind == 9)[0]], context="VERTS"); bm.to_mesh(me); bm.free()
+            lay = me.uv_layers[0]; lay.name = "UVMap"; uv = np.empty(len(me.loops) * 2, np.float32); lay.data.foreach_get("uv", uv); L = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", L); uv = uv.reshape(-1, 2); V = np.array([x.co for x in me.vertices]); s, n_ = np.array([x.loop_start for x in me.polygons]), np.array([x.loop_total for x in me.polygons]); A3 = np.array([x.area for x in me.polygons]).sum(); x, y = uv[:, 0], uv[:, 1]
+            A2 = sum(abs(np.dot(x[a:a + c], np.roll(y[a:a + c], -1)) - np.dot(y[a:a + c], np.roll(x[a:a + c], -1))) / 2 for a, c in zip(s, n_)); lay.data.foreach_set("uv", (uv * math.sqrt(A3 / max(A2, 1e-6)) / (10 if m is LT else 5)).astype(np.float32).ravel())
+            bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
+            if ratio < 1: d = o.modifiers.new("D", "DECIMATE"); d.ratio = ratio; bpy.ops.object.modifier_apply(modifier="D")
+            me = o.data; V = np.array([x.co for x in me.vertices]); n = np.array([x.normal for x in me.vertices]); me.calc_loop_triangles(); T_ = np.array([x.vertices for x in me.loop_triangles]); L = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", L)
+            col = (hollow(V, T_, n) ** 2 * shade)[:, None] * (.75 + .5 * noise(V, 7, 9)[:, None]) * np.array([1, .97, .92]); q = np.ones((len(L), 4), np.float32); q[:, :3] = np.clip(col, 0, 1)[L]; me.color_attributes.new("Col", "BYTE_COLOR", "CORNER").data.foreach_set("color", q.ravel())
+            me.materials.clear(); me.materials.append(m); me.polygons.foreach_set("material_index", np.zeros(len(me.polygons), np.int32)); me.shade_smooth(); w = near(*P_, V)
+            a, b = (pw[(pv[:, 0] * s > 4) & (pv[:, 2] < 80)].mean(0) for s in (1, -1)); w[:, (a > .01) & (b < .01)] = 0; w /= w.sum(1)[:, None]      # only his right leg moves it
+            if key[0] not in "sb": w[:] = w.mean(0)
+            if key[0] == "b":                                                             # hard plastic does not bend
+                _, lab = connected_components(coo_matrix((np.ones(len(me.edges)), np.array([x.vertices for x in me.edges]).T), (len(V),) * 2))
+                for k in range(lab.max() + 1): w[lab == k] = w[lab == k].mean(0)
+            res.append((o, w)); print("  ", key, len(T_), V.min(0).round(1), V.max(0).round(1))
+    PL = M("Plastic", None, .45, two=True)
+    if rig: real_holster()
+    else:                                                                                 # the plain one, made here
+        cx = -8.7
+        for k, z in enumerate((77.5, 67.)):
+            p, o = ring(PT, z, cx, 1.5, .6, .3); strip(f"LegStrap{k}", p, o, 3.3, WB, P_, loop=True, shade=.95)
+        hd = np.array((1, .30, 0)); hd /= np.linalg.norm(hd); hp = np.array((cx, 1.5, 0)); r = np.array((-hd[1], hd[0], 0)); up = np.array((0, 0, 1.))
+        sf = min(((cast(PT, hp + up * z + r * a - hd * 16, hd) - hp) @ hd) for z in (66, 70, 74, 78) for a in (-3, 0, 3)) - .35
+        flat = lambda a, z, d: hp + hd * (sf - d) + r * a + up * z
+        def shell(name, rows, m, n=20, tile=10, shade=1., inner=True):
+            """rows of (height, half width, back, front, side slide): a rounded box"""
+            a = np.linspace(0, 2 * math.pi, n + 1)[:-1]; c, s = np.cos(a), np.sin(a); q = lambda x: np.sign(x) * abs(x) ** .45; G = np.stack([np.stack([flat(sl + w * q(c[i]), z, (b + f) / 2 + (f - b) / 2 * q(s[i])) for i in range(n)]) for z, w, b, f, sl in rows]); grid(name, G, m, P_, tile, shade if np.ndim(shade) == 0 else np.repeat(shade, n), close=True, rigid=True)
+        shell("Plate", [(61.9, 5.0, -.2, .3, 0), (62, 5.2, -.3, .45, 0), (63.5, 5.8, -.3, .55, 0), (72, 5.9, -.3, .55, 0), (80, 5.0, -.3, .55, 0), (82.5, 3.4, -.3, .5, 0), (82.6, .1, -.1, .3, 0)], LT, shade=.9)
+        shell("HolsterCase", [(63.2, .1, .5, 2., 1.), (63.2, 1.9, .5, 2.4, 1.), (64.2, 2.3, .5, 2.9, .9), (70, 2.7, .5, 3.3, .5), (75, 3.5, .5, 3.6, .1), (79, 3.9, .5, 3.7, 0), (80.2, 3.9, .5, 3.7, 0), (80.2, 3.5, .8, 3.35, 0), (77, 3.3, .8, 3.2, 0), (72, 2.6, .9, 2.9, 0), (72, .1, 1.5, 2., 0)], LT, shade=np.array([.8, .9, 1, 1, 1, 1.05, 1.4, 1., .3, .12, .1]))
+        shell("HolsterTrim", [(78.1, 4.0, .45, 3.8, 0), (78.1, 4.12, .4, 3.95, 0), (78.9, 4.12, .4, 3.95, 0), (78.9, 4.0, .45, 3.8, 0)], WB, shade=1.5)
+        strip("RetainStrap", [flat(-4.1, 77.5, 1.2), flat(-3.9, 80.3, 1.6), flat(-2, 82.4, 2.1), flat(0, 82.9, 2.1), flat(2, 82.4, 2.1), flat(3.9, 80.3, 1.6), flat(4.1, 77.5, 1.2)], [-r, -r * .7 + up * .7, up, up, up, r * .7 + up * .7, r], 1.7, WB, P_, .15, shade=1.2)
+        for a, z, dpt in ((-4.6, 64.6, .5), (4.8, 66, .5), (-4.6, 79, .5), (4.6, 79, .5), (0, 70, 3.35)):
+            q = np.linspace(0, 2 * math.pi, 9)[:-1]; grid("Rivet", np.stack([np.stack([flat(a + math.cos(t) * s, z + math.sin(t) * s, dpt + h) for t in q]) for h, s in ((0, .45), (.22, .42), (.3, .2), (.3, .001))]), MT, P_, 5, .35, close=True, rigid=True)
+        pts = [cast(PT, hp + up * z + r * 0 - hd * 18, hd) for z in np.linspace(97, 83, 10)] + [flat(0, 81.5, .6), flat(0, 80, .6)]; strip("Hanger", pts, np.tile(-hd, (len(pts), 1)), 3.4, WB, P_, .3)
+        shell("Buckle", [(85.6, .1, .5, 1., 0), (85.6, 2.2, .3, 1.35, 0), (88.4, 2.2, .3, 1.35, 0), (88.4, .1, .5, 1., 0)], MT, n=12, shade=.12)
 
     # ---- jacket: collar, zipper, pockets
     _, b = edges(jt); u = np.unique(b); q = jv[u]; nk = q[(q[:, 2] > 138) & (abs(np.hypot(q[:, 0] / 9.3, (q[:, 1] - 3.5) / 9.9) - 1) < .2)]
