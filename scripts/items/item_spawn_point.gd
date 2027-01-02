@@ -7,9 +7,9 @@ extends Marker3D
 		"crowbar", "flare", "medkit", "bandage", "antiseptic", "gas_mask", "walkie", "reel_tape",
 		"pouch", "backpack",
 		"car_battery", "fuel_can", "ammo_38", "ammo_9mm", "ammo_12ga",
-		"ammo_308", "ammo_dart",
+		"ammo_308", "ammo_556", "ammo_dart",
 		"weapon_revolver", "weapon_pistol", "weapon_suppressed_9mm",
-		"weapon_shotgun", "weapon_smg", "weapon_rifle", "weapon_tranq",
+		"weapon_shotgun", "weapon_smg", "weapon_rifle", "weapon_carbine", "weapon_tranq",
 		"weapon_improvised_axe", "weapon_machete", "weapon_gear_axe", "reinforced_pipe", "floppy_disk", "brass_key", "brake_handle") var item_id := "battery"
 ## For reel tapes: which lore entry is recorded on it (lore/<id>.tres).
 @export var lore_id := ""

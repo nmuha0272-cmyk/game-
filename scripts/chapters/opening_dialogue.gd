@@ -601,7 +601,7 @@ func _take_pistols() -> void:
 ## The two pistols waiting in the trunk: the real pistol model (lying on its
 ## side) instead of the plain boxes the level has, when there is one.
 func _real_trunk_pistols() -> void:
-	if not Weapons.MODELS.has("pistol") or not ResourceLoader.exists(Weapons.MODELS["pistol"][0]):
+	if not ResourceLoader.exists(Weapons.PACK["pistol"]) and not ResourceLoader.exists(Weapons.MODELS["pistol"][0]):
 		return
 	var car := get_node_or_null("../Exterior/TeamCar") as Node3D
 	if car == null:

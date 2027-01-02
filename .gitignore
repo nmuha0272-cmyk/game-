@@ -60,3 +60,7 @@ assets/models/enemies/
 /assets/models/warehouse/
 /assets/models/weapons/fire_axe*
 /assets/models/weapons/zombie_weapon*
+
+# The weapon and ammo models the team sent (licence not known yet). Without them: our own guns and ammo.
+/assets/models/weapons/pack_*
+/assets/models/ammo/

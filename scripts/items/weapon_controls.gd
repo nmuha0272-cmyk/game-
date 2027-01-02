@@ -51,18 +51,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		if is_melee:
 			_request_swing()
 		else:
+			if int(item.get("loaded", 0)) <= 0:
+				_hand().play_sound("gun_empty", -8.0)
 			_request_fire()
 
 
 func _process(_delta: float) -> void:
+	# (First, and for everybody: the host keeps the time for the other players' weapons too.)
+	_cooldown = maxf(0.0, _cooldown - _delta)
 	if inventory.player.is_multiplayer_authority() and _drawn != _was_out:
 		_was_out = _drawn
 		_swap_light()
 	if not inventory.player.is_multiplayer_authority() or inventory.player.is_downed:
 		return
-
-	if _cooldown > 0.0:
-		_cooldown -= _delta
 
 	var item := inventory.get_active_quick()
 	if item.is_empty() or not item.has("weapon") or not _drawn:
@@ -71,8 +72,11 @@ func _process(_delta: float) -> void:
 	var is_melee := Items.is_melee(item)
 	if not is_melee:
 		# Full-auto guns
-		if item.get("auto", false) and Input.is_action_pressed("use_item"):
+		if Weapons.get_info(Items.weapon_id(item)).get("auto", false) and Input.is_action_pressed("use_item") \
+				and _cooldown <= 0.0 and int(item.get("loaded", 0)) > 0:
 			_request_fire()
+			if not multiplayer.is_server():
+				_cooldown = float(Weapons.get_info(Items.weapon_id(item)).fire_delay)
 
 
 func _on_inventory_changed() -> void:
@@ -230,6 +234,7 @@ func _server_fire() -> void:
 	item.loaded = loaded
 	_fire_shot(data)
 	_sync_item(item)
+	_show.rpc("shot", Items.weapon_id(item))
 
 
 func _server_swing() -> void:
@@ -279,6 +284,7 @@ func _server_reload() -> void:
 	item.loaded = loaded
 	item.reserve = reserve
 	_sync_item(item)
+	_show.rpc("reload", weapon_id)
 
 
 ## Host only: drop the gun/melee weapon in the active quick slot (going down).
@@ -299,6 +305,21 @@ func _server_drop() -> void:
 
 
 # ------------------------------------------------------------- Helpers
+
+func _hand() -> Node3D:
+	return inventory.player.get_node("Head/Camera3D/WeaponHand")
+
+
+## The host tells everybody that this player fired or reloaded: they all see and hear it.
+@rpc("any_peer", "call_local", "reliable")
+func _show(what: String, weapon_id: String) -> void:
+	if multiplayer.get_remote_sender_id() != 1:
+		return
+	if what == "shot":
+		_hand().fired(weapon_id)
+	else:
+		_hand().play_sound("gun_reload", -6.0)
+
 
 func _fire_shot(data: Dictionary) -> void:
 	var camera := inventory.player.get_node_or_null("Head/Camera3D") as Camera3D

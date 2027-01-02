@@ -151,13 +151,13 @@ const INFO := {
 		"hint": "Fuel for the power room generator.",
 	},
 	"ammo_38": {
-		"name": ".38 Speedloader", "shape": "box", "size": Vector3(0.04, 0.11, 0.04),
+		"name": ".38 Rounds", "shape": "box", "size": Vector3(0.04, 0.11, 0.04),
 		"color": Color(0.75, 0.65, 0.3), "shiny": true,
 		"hint": "Reloads your .38 Revolver. Click to add to your gun.",
 		"extra": {"ammo_type": "38", "rounds": 6},
 	},
 	"ammo_9mm": {
-		"name": "9mm Mag", "shape": "box", "size": Vector3(0.035, 0.13, 0.025),
+		"name": "9mm Rounds", "shape": "box", "size": Vector3(0.035, 0.13, 0.025),
 		"color": Color(0.6, 0.6, 0.62), "shiny": true,
 		"hint": "Reloads 9mm weapons. Click to add to your gun.",
 		"extra": {"ammo_type": "9mm", "rounds": 15},
@@ -169,10 +169,16 @@ const INFO := {
 		"extra": {"ammo_type": "12ga", "rounds": 6},
 	},
 	"ammo_308": {
-		"name": ".308 Stripper Clip", "shape": "box", "size": Vector3(0.02, 0.12, 0.02),
+		"name": ".308 Rounds", "shape": "box", "size": Vector3(0.02, 0.12, 0.02),
 		"color": Color(0.7, 0.55, 0.25), "shiny": true,
 		"hint": "Reloads the bolt-action rifle. Click to add to your gun.",
 		"extra": {"ammo_type": "308", "rounds": 5},
+	},
+	"ammo_556": {
+		"name": "5.56 Rounds", "shape": "box", "size": Vector3(0.03, 0.16, 0.05),
+		"color": Color(0.35, 0.36, 0.25),
+		"hint": "Reloads the carbine. Click to add to your gun.",
+		"extra": {"ammo_type": "556", "rounds": 20},
 	},
 	"ammo_dart": {
 		"name": "Tranq Dart", "shape": "cylinder", "size": Vector3(0.015, 0.12, 0),
@@ -223,6 +229,12 @@ const INFO := {
 		"color": Color(0.26, 0.2, 0.14),
 		"hint": "High damage at range. C takes it out (your light goes away).",
 		"extra": {"weapon": "rifle", "loaded": 5, "reserve": {"308": 5}},
+	},
+	"weapon_carbine": {
+		"name": "Carbine", "shape": "box", "size": Vector3(0.6, 0.2, 0.06),
+		"color": Color(0.16, 0.16, 0.17),
+		"hint": "Full auto, and very loud. C takes it out (your light goes away).",
+		"extra": {"weapon": "carbine", "loaded": 20, "reserve": {"556": 20}},
 	},
 	"weapon_tranq": {
 		"name": "Tranquilizer Gun", "shape": "box", "size": Vector3(0.28, 0.14, 0.05),
@@ -572,6 +584,9 @@ static func fit_model(path: String, bounds: Vector3, turn := Vector3.ZERO, tint 
 ## Size of a box that fits around the item (used for its collision shape).
 static func get_bounds(id: String) -> Vector3:
 	var info: Dictionary = INFO[id]
+	var ammo := id.trim_prefix("ammo_")
+	if id.begins_with("ammo_") and not Weapons.ammo_model(ammo, "box").is_empty():
+		return Weapons.AMMO_MODELS[ammo][1]
 	if info.shape == "cylinder":
 		return Vector3(info.size.x * 2.0, info.size.y, info.size.x * 2.0)
 	return info.size

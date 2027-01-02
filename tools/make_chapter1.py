@@ -1487,6 +1487,14 @@ item("ammo_9mm",(28.9,-8.85,-61.8)); item("ammo_38",(28.0,-8.05,-65.35))
 item("ammo_308",(28.48,-8.05,-65.4)); item("medkit",(26.6,-8.05,-65.45))
 item("ammo_12ga",(28.8,-7.9,-58.0)); item("flare",(25.9,-8.2,-58.1)); item("battery",(28.85,-7.95,-59.35))
 
+# boxes of bullets for guns nobody has any more, loose rounds, and where the guard made his stand (private models)
+def ammo_box(name,kind,half,pos,yaw): sc.node(name,"Node3D",U,transform=xform((pos[0],pos[1]+half,pos[2]),yaw),script=ER(SC("res://scripts/environment/model_prop.gd")),model=S(f"res://assets/models/ammo/box_{kind}.glb"),only_model="true")
+def loose(name,model,pos,n,sx,sz,thick): sc.node(name,"Node3D",U,transform=xform(pos),script=ER(SC("res://scripts/environment/loose_rounds.gd")),model=S(f"res://assets/models/ammo/{model}.glb"),count=str(n),spread=f"Vector2({sx}, {sz})",thick=str(thick))
+for k,(kind,half,x,y,z,yaw) in enumerate([("762nato",0.063,29.17,-9,-60.05,-88),("762x39",0.046,29.2,-9,-60.27,-70),("45acp",0.018,29.15,-9,-60.5,-96),("45acp",0.018,29.16,-8.965,-60.51,-84),("40sw",0.017,29.0,-9,-60.66,-60),("338lm",0.016,29.15,-9,-60.85,-92),("22lr",0.015,28.97,-9,-61.0,-130)]): ammo_box(f"AmmoBox{k}",kind,half,(x,y,z),yaw)
+loose("LooseNATO","round_762nato",(28.9,-9,-60.2),7,0.14,0.2,0.006); loose("Loose45","round_45acp",(28.85,-9,-60.62),9,0.13,0.12,0.006); loose("Loose22","round_22lr",(28.85,-9,-61.02),12,0.1,0.1,0.0036)
+loose("Spent9","case_9mm",(27.2,-9,-62.9),17,0.75,0.5,0.0046); loose("Spent12","case_12x70",(26.7,-9,-63.9),5,0.5,0.45,0.0131); loose("Spent38","case_357mag",(28.3,-9,-64.3),6,0.35,0.3,0.0056)
+loose("SpentHall","case_9mm",(84.9,-9,-24.2),14,0.6,1.1,0.0046); loose("SpentHall2","case_556x45",(81.6,-9,-26.6),21,0.7,0.7,0.0056)
+
 # ============================================================ THE OBSERVATION WING (new co-op puzzle)
 # Off the north side of the elevator room: a winding corridor to Observation
 # Booth 2 and the Specimen Vault.
@@ -2099,7 +2107,7 @@ for k,(x,z) in enumerate([(89.5,-42.5),(89.4,-38.8),(82.4,-30.8),(92.5,-31.2),(8
 sc.node("WardFight","Node","Puzzles",node_paths=["enemies","spots"],script=ER(SC("res://scripts/puzzles/ward_fight.gd")),enemies="["+", ".join(NP(f"../../Monsters/WardEnemies/WardEnemy{k}") for k in range(1,6))+"]",spots=NP("../../Monsters/WardSpots"))
 # Something to fight with, if you come in with empty hands.
 item("weapon_machete",(87.88,-7.85,-54.1),yaw=70); item("weapon_pistol",(81.3,-8.8,-55.9),yaw=40); item("ammo_9mm",(88.0,-7.9,-53.0)); item("ammo_9mm",(85.0,-8.85,-38.2)); item("ammo_9mm",(84.9,-8.85,-22.6))
-item("ammo_9mm",(86.0,-8.0,-10.8)); item("ammo_38",(66.6,-8.85,-17.2)); item("ammo_12ga",(85.1,-8.85,-26.4)); item("bandage",(76.0,-8.85,-18.3)); item("antiseptic",(61.2,-8.85,-14.2)); item("medkit",(81.9,-8.85,-28.0))
+item("weapon_carbine",(81.3,-8.85,-27.3),yaw=62); item("ammo_556",(81.5,-8.85,-21.3)); item("ammo_556",(87.9,-8.85,-31.2)); item("ammo_9mm",(86.0,-8.0,-10.8)); item("ammo_38",(66.6,-8.85,-17.2)); item("ammo_12ga",(85.1,-8.85,-26.4)); item("bandage",(76.0,-8.85,-18.3)); item("antiseptic",(61.2,-8.85,-14.2)); item("medkit",(81.9,-8.85,-28.0))
 # --- where the handle goes
 inst("fuse","BrakeSlot","Puzzles",(41.4,-7.6,-59.05),180,item_id=S("brake_handle"),insert_time="1.0",engineer_insert_time="1.0",label_text=S("BRAKE HANDLE"))
 sc.node("BrakeSign","Label3D",U,transform=xform((41.4,-6.5,-59.05),180),pixel_size="0.0028",text=S("NO BRAKE HANDLE, NO ELEVATOR\n(OLD HOSPITAL - PAST WARD ZERO)"),font_size="32",modulate=col(1,0.8,0.4))

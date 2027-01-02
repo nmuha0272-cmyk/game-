@@ -65,6 +65,9 @@ func _ready() -> void:
 	elif Items.INFO[item.id].get("lies", false):  # a long thing lies down, it doesn't stand on its end
 		mesh.rotation_degrees = Vector3(90, 0, 0)
 		collision.rotation_degrees = Vector3(90, 0, 0)
+	elif str(item.id).begins_with("ammo_"):  # a box of bullets stays the right way up
+		axis_lock_angular_x = true
+		axis_lock_angular_z = true
 	_body = collision
 	_body_size = shape.size
 	_last = global_position

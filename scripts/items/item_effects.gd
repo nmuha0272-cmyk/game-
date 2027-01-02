@@ -45,7 +45,7 @@ static func server_use(item: Dictionary, player: Player, target_id: int) -> bool
 			_radio_call(player)
 		"eli_phone":
 			_read_phone(player)
-		"ammo_38", "ammo_9mm", "ammo_12ga", "ammo_308", "ammo_dart", "ammo_flare_shell":
+		"ammo_38", "ammo_9mm", "ammo_12ga", "ammo_308", "ammo_556", "ammo_dart", "ammo_flare_shell":
 			# The rounds go into the spare ammo of a gun you carry that takes them.
 			var gun: Dictionary = player.inventory.find_gun_for_ammo(str(item.ammo_type))
 			if gun.is_empty():

@@ -32,6 +32,11 @@ const INFO := {
 		"noise": 36.0, "fire_delay": 1.2, "reload_time": 3.0, "auto": false,
 		"pellets": 1, "hint": "High damage at range. Very loud.",
 	},
+	"carbine": {
+		"name": "Carbine", "ammo": "556", "capacity": 20, "damage": 20.0,
+		"noise": 35.0, "fire_delay": 0.11, "reload_time": 2.3, "auto": true,
+		"pellets": 1, "hint": "Full auto. Hits hard, and everything hears it.",
+	},
 	"tranq": {
 		"name": "Tranquilizer Gun", "ammo": "dart", "capacity": 1, "damage": 0.0,
 		"stun": 5.0, "noise": 4.0, "fire_delay": 1.0, "reload_time": 2.2,
@@ -71,10 +76,11 @@ const INFO := {
 
 ## Ammo types and their display names.
 const AMMO := {
-	"38": {"name": ".38 Speedloader"},
-	"9mm": {"name": "9mm Mag"},
-	"12ga": {"name": "12ga Shell"},
-	"308": {"name": ".308 Stripper Clip"},
+	"38": {"name": ".38 Rounds"},
+	"9mm": {"name": "9mm Rounds"},
+	"12ga": {"name": "12ga Shells"},
+	"308": {"name": ".308 Rounds"},
+	"556": {"name": "5.56 Rounds"},
 	"dart": {"name": "Tranq Dart"},
 	"flare_shell": {"name": "Flare Shell"},
 }
@@ -110,6 +116,35 @@ const MODELS := {
 	"pistol": ["res://assets/models/weapons/cgtrader_optimized_Glock17.fbx", 0.22],  # Nasir's Glock 17
 }
 
+## The guns the team sent (tools/blender/make_weapon_pack.py). Private files: looked at first,
+## and without them the lists below are used.
+const PACK := {
+	"pistol": "res://assets/models/weapons/pack_pistol.glb",
+	"smg": "res://assets/models/weapons/pack_smg.glb",
+	"carbine": "res://assets/models/weapons/pack_carbine.glb",
+	"shotgun": "res://assets/models/weapons/pack_shotgun.glb",
+}
+
+## The sent ammo: the calibre's name in assets/models/ammo/, and how big its box is.
+const AMMO_MODELS := {
+	"38": ["357mag", Vector3(0.064, 0.045, 0.141)],
+	"9mm": ["9mm", Vector3(0.071, 0.031, 0.122)],
+	"12ga": ["12x70", Vector3(0.109, 0.169, 0.125)],
+	"308": ["308win", Vector3(0.160, 0.125, 0.123)],
+	"556": ["556x45", Vector3(0.125, 0.034, 0.090)],
+}
+## These guns throw out the empty casing (after so many seconds: a pump or a bolt takes a moment).
+const THROWS_CASING := {"pistol": 0.0, "suppressed_9mm": 0.0, "smg": 0.0, "carbine": 0.0, "shotgun": 0.38, "rifle": 0.55}
+
+
+## "box", "round" or "case" of an ammo type: the path of its model, or "" when it isn't there.
+static func ammo_model(type: String, what: String) -> String:
+	if not AMMO_MODELS.has(type):
+		return ""
+	var path := "res://assets/models/ammo/%s_%s.glb" % [what, AMMO_MODELS[type][0]]
+	return path if ResourceLoader.exists(path) else ""
+
+
 ## Deepwell's own weapons, made in Blender by tools/blender/make_weapons.py.
 ## They are already the right size, and held at their middle point (0, 0, 0).
 ## To use another model instead, put it in MODELS: that list is looked at first.
@@ -139,6 +174,10 @@ const TAPE := Color(0.52, 0.53, 0.55)
 ## The weapon's look: its real model if it has one (MODELS), or built from simple shapes.
 ## The muzzle (or the blade) points to -Z, the top is up.
 static func make_mesh(id: String) -> Node3D:
+	if PACK.has(id) and ResourceLoader.exists(PACK[id]):
+		return (load(PACK[id]) as PackedScene).instantiate()
+	if id == "carbine":
+		id = "smg"
 	if MODELS.has(id) and ResourceLoader.exists(MODELS[id][0]):
 		var length: float = MODELS[id][1]
 		var model := Items.fit_model(MODELS[id][0], Vector3(0.05, 0.14, length))
@@ -230,8 +269,13 @@ static func make_melee_mesh(id: String) -> Node3D:
 ## They stand up, like their sizes in Items.INFO.
 static func make_small_thing(id: String) -> Node3D:
 	var brass := Color(0.72, 0.52, 0.2)
+	var box := ammo_model(id.trim_prefix("ammo_"), "box")
+	if not box.is_empty():
+		return (load(box) as PackedScene).instantiate()
 	var thing := Node3D.new()
 	match id:
+		"ammo_556":
+			_add(thing, [_part(Vector3(0.022, 0.15, 0.05), Vector3.ZERO, STEEL), _tube(0.004, 0.05, Vector3(0, 0.078, 0), brass)])
 		"ammo_38":
 			_add(thing, [_up(0.021, 0.014, Vector3(0, -0.012, 0), BLACK)])
 			for i in 6:
