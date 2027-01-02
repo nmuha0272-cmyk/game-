@@ -74,3 +74,5 @@ assets/models/enemies/
 
 # Captions hold the answers to the puzzle posts
 /social/Captions.txt
+/social/videos/
+/social/Video_Captions.txt
