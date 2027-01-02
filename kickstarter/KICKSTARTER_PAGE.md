@@ -85,43 +85,51 @@ We are **Deep Static Games**, a small team making our first big game. [Write two
 
 ## 3. Rewards
 
-**The five items** (make these first)
+**The nine items** (make these first)
 
 | Item name | Which rewards have it |
 |---|---|
 | Thank-you message and every project update | All six |
+| Deepwell wallpapers for phone and PC (digital) | All six |
 | Your name in the game credits | All except Flashlight |
+| Search team ID card with your name (digital) | All except Flashlight (quantity 4 for Four Flashlights) |
 | Deepwell: Chapter One (digital PC game) | The Game, Early Door, Four Flashlights (quantity 4), Missing Poster |
-| Early access to the test version (PC) | Early Door |
+| Early access to the test version (PC) | Early Door, Missing Poster |
+| Your team name on the sign-in sheet in the game | Four Flashlights |
 | Your name on a missing poster in the game | Missing Poster |
+| Your missing poster to print (digital) | Missing Poster |
 
 No add-ons.
 
-**The six rewards**
+**The six rewards** (each has its own picture, R1 to R6)
 
-**$1: Flashlight** (no limit)
+**$1: Flashlight** (no limit) Picture: `R1_FLASHLIGHT.png`
 
-> Every light helps down there. You get our thanks and every update as we build the game.
+> Somebody left a light on in the station. Now it's on your screen too. You get Deepwell wallpapers for your phone and PC, our thanks, and every update as we build the game.
 
-**$5: Your Name** (no limit)
+**$5: Your Name** (no limit) Picture: `R2_YOUR_NAME.png`
 
-> Leave your mark on the station. Your name goes in the game's credits, and you get every update.
+> You're on the search team now. You get a digital ID card with your name on it. It says you're cleared to go all the way down. Your name also goes in the game's credits. Includes everything in Flashlight.
 
-**$15: The Game** (no limit)
+**$15: The Game** (no limit) Picture: `R3_THE_GAME.png`
 
-> Go in and find out what happened. You get a digital copy of Deepwell: Chapter One on PC, your name in the credits, and every update.
+> Eight people went in. Go and find out why nobody came out. You get a digital copy of Deepwell: Chapter One on PC. Play it alone or with up to three friends who have the game. Includes everything in Your Name.
 
-**$25: Early Door** (200 only)
+**$25: Early Door** (200 only) Picture: `R4_EARLY_DOOR.png`
 
-> Get in before everyone else. You play the test version first and tell us what scared you and what broke. You also get the full Chapter One when it comes out, your name in the credits, and every update. Test versions have bugs!
+> The door opens early, but only for a few people. You play the test version before everyone else, and you tell us what scared you and what broke. Your ID card gets a red TESTER stamp. Includes everything in The Game. Test versions have bugs!
 
-**$45: Four Flashlights** (no limit)
+**$45: Four Flashlights** (100 only) Picture: `R5_FOUR_FLASHLIGHTS.png`
 
-> Nobody should go in alone. You get four digital copies of Chapter One on PC, one for you and three to give to friends. Your name goes in the credits, and you get every update.
+> Nobody should go in alone. Bring your team. You get four digital copies of Chapter One on PC and four ID cards, one for each of you. Your team name goes on the sign-in sheet inside the game. Nobody has signed out yet. All four names go in the credits. You also get the wallpapers and every update.
 
-**$100: Missing Poster** (20 only)
+**$100: Missing Poster** (20 only) Picture: `R6_MISSING_POSTER.png`
 
-> Some people never came back. Now you're one of them. Your name goes on a missing poster inside the station, where every player can find it. You also get Chapter One on PC, your name in the credits, and every update. We can say no to rude names or other people's names.
+> Some people never came back. Now you're one of them. Your name goes on a missing poster inside the game, where every player can find it. You also get a digital copy of your poster to print and put on your wall. Includes everything in Early Door.
+
+**Put this at the bottom of Your Name, Four Flashlights and Missing Poster:**
+
+> Please use a first name or a nickname. We can say no to rude names or other people's names.
 
 Everything is digital on purpose. T-shirts and boxes cost a lot to make and mail, and that is how many small projects run out of money.
 
