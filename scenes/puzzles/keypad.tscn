@@ -1,35 +1,15 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/materials/rusty_metal.tres" id="rusty_metal"]
+[ext_resource type="PackedScene" path="res://assets/models/station/keypad.glb" id="m_keypad"]
+[ext_resource type="PackedScene" path="res://assets/models/station/keypad_key.glb" id="m_key"]
 [ext_resource type="Script" path="res://scripts/puzzles/keypad.gd" id="1_x"]
 [ext_resource type="Script" path="res://scripts/puzzles/keypad_key.gd" id="2_x"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3"]
-albedo_color = Color(0.22, 0.23, 0.21, 1)
-metallic = 0.6
-roughness = 0.7
-
-[sub_resource type="BoxMesh" id="BoxMesh_4"]
-size = Vector3(0.36, 0.5, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5"]
-albedo_color = Color(0.7, 0.7, 0.65, 1)
-metallic = 0.3
-roughness = 0.7
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6"]
 size = Vector3(0.08, 0.07, 0.04)
 
-[sub_resource type="BoxMesh" id="BoxMesh_7"]
-size = Vector3(0.075, 0.06, 0.02)
-
 [node name="Keypad" type="Node3D"]
 script = ExtResource("1_x")
-
-[node name="Panel" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
-mesh = SubResource("BoxMesh_4")
-surface_material_override/0 = ExtResource("rusty_metal")
 
 [node name="Display" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0.045)
@@ -46,9 +26,8 @@ key = "1"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Key1"]
 shape = SubResource("BoxShape3D_6")
 
-[node name="Mesh" type="MeshInstance3D" parent="Key1"]
-mesh = SubResource("BoxMesh_7")
-surface_material_override/0 = SubResource("StandardMaterial3D_5")
+[node name="Mesh" parent="Key1" instance=ExtResource("m_key")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
 
 [node name="Label" type="Label3D" parent="Key1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
@@ -66,9 +45,8 @@ key = "2"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Key2"]
 shape = SubResource("BoxShape3D_6")
 
-[node name="Mesh" type="MeshInstance3D" parent="Key2"]
-mesh = SubResource("BoxMesh_7")
-surface_material_override/0 = SubResource("StandardMaterial3D_5")
+[node name="Mesh" parent="Key2" instance=ExtResource("m_key")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
 
 [node name="Label" type="Label3D" parent="Key2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
@@ -86,9 +64,8 @@ key = "3"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Key3"]
 shape = SubResource("BoxShape3D_6")
 
-[node name="Mesh" type="MeshInstance3D" parent="Key3"]
-mesh = SubResource("BoxMesh_7")
-surface_material_override/0 = SubResource("StandardMaterial3D_5")
+[node name="Mesh" parent="Key3" instance=ExtResource("m_key")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
 
 [node name="Label" type="Label3D" parent="Key3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
@@ -106,9 +83,8 @@ key = "4"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Key4"]
 shape = SubResource("BoxShape3D_6")
 
-[node name="Mesh" type="MeshInstance3D" parent="Key4"]
-mesh = SubResource("BoxMesh_7")
-surface_material_override/0 = SubResource("StandardMaterial3D_5")
+[node name="Mesh" parent="Key4" instance=ExtResource("m_key")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
 
 [node name="Label" type="Label3D" parent="Key4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
@@ -126,9 +102,8 @@ key = "5"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Key5"]
 shape = SubResource("BoxShape3D_6")
 
-[node name="Mesh" type="MeshInstance3D" parent="Key5"]
-mesh = SubResource("BoxMesh_7")
-surface_material_override/0 = SubResource("StandardMaterial3D_5")
+[node name="Mesh" parent="Key5" instance=ExtResource("m_key")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
 
 [node name="Label" type="Label3D" parent="Key5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
@@ -146,9 +121,8 @@ key = "6"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Key6"]
 shape = SubResource("BoxShape3D_6")
 
-[node name="Mesh" type="MeshInstance3D" parent="Key6"]
-mesh = SubResource("BoxMesh_7")
-surface_material_override/0 = SubResource("StandardMaterial3D_5")
+[node name="Mesh" parent="Key6" instance=ExtResource("m_key")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
 
 [node name="Label" type="Label3D" parent="Key6"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
@@ -166,9 +140,8 @@ key = "7"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Key7"]
 shape = SubResource("BoxShape3D_6")
 
-[node name="Mesh" type="MeshInstance3D" parent="Key7"]
-mesh = SubResource("BoxMesh_7")
-surface_material_override/0 = SubResource("StandardMaterial3D_5")
+[node name="Mesh" parent="Key7" instance=ExtResource("m_key")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
 
 [node name="Label" type="Label3D" parent="Key7"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
@@ -186,9 +159,8 @@ key = "8"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Key8"]
 shape = SubResource("BoxShape3D_6")
 
-[node name="Mesh" type="MeshInstance3D" parent="Key8"]
-mesh = SubResource("BoxMesh_7")
-surface_material_override/0 = SubResource("StandardMaterial3D_5")
+[node name="Mesh" parent="Key8" instance=ExtResource("m_key")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
 
 [node name="Label" type="Label3D" parent="Key8"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
@@ -206,9 +178,8 @@ key = "9"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Key9"]
 shape = SubResource("BoxShape3D_6")
 
-[node name="Mesh" type="MeshInstance3D" parent="Key9"]
-mesh = SubResource("BoxMesh_7")
-surface_material_override/0 = SubResource("StandardMaterial3D_5")
+[node name="Mesh" parent="Key9" instance=ExtResource("m_key")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
 
 [node name="Label" type="Label3D" parent="Key9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
@@ -226,9 +197,8 @@ key = "CLR"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="KeyCLR"]
 shape = SubResource("BoxShape3D_6")
 
-[node name="Mesh" type="MeshInstance3D" parent="KeyCLR"]
-mesh = SubResource("BoxMesh_7")
-surface_material_override/0 = SubResource("StandardMaterial3D_5")
+[node name="Mesh" parent="KeyCLR" instance=ExtResource("m_key")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
 
 [node name="Label" type="Label3D" parent="KeyCLR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
@@ -246,9 +216,8 @@ key = "0"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Key0"]
 shape = SubResource("BoxShape3D_6")
 
-[node name="Mesh" type="MeshInstance3D" parent="Key0"]
-mesh = SubResource("BoxMesh_7")
-surface_material_override/0 = SubResource("StandardMaterial3D_5")
+[node name="Mesh" parent="Key0" instance=ExtResource("m_key")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
 
 [node name="Label" type="Label3D" parent="Key0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
@@ -266,9 +235,8 @@ key = "ENT"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="KeyENT"]
 shape = SubResource("BoxShape3D_6")
 
-[node name="Mesh" type="MeshInstance3D" parent="KeyENT"]
-mesh = SubResource("BoxMesh_7")
-surface_material_override/0 = SubResource("StandardMaterial3D_5")
+[node name="Mesh" parent="KeyENT" instance=ExtResource("m_key")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
 
 [node name="Label" type="Label3D" parent="KeyENT"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
@@ -277,3 +245,6 @@ text = "ENT"
 font_size = 18
 modulate = Color(0.1, 0.1, 0.1, 1)
 outline_size = 0
+
+[node name="Case" parent="." instance=ExtResource("m_keypad")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)

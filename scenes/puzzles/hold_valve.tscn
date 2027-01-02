@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/station/valve_base.glb" id="m_valve_base"]
+[ext_resource type="PackedScene" path="res://assets/models/station/valve_wheel.glb" id="m_valve_wheel"]
+[ext_resource type="Script" path="res://scripts/puzzles/hold_switch.gd" id="1_x"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(0.35, 0.45, 0.25)
+
+[sub_resource type="SphereMesh" id="SphereMesh_7"]
+radius = 0.03
+height = 0.06
+
+[node name="HoldSwitch" type="StaticBody3D" node_paths=PackedStringArray("moving_part", "lamp")]
+script = ExtResource("1_x")
+prompt_text = "Hold the valve open"
+moving_part = NodePath("Pivot")
+active_rotation = Vector3(0, 0, -160)
+lamp = NodePath("Lamp")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Pivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.155)
+
+[node name="Lamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.1, 0.03)
+mesh = SubResource("SphereMesh_7")
+cast_shadow = 0
+
+[node name="Pipe" parent="." instance=ExtResource("m_valve_base")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)
+
+[node name="Wheel" parent="Pivot" instance=ExtResource("m_valve_wheel")]
+transform = Transform3D(0, 0, -10, 0, 10, 0, 10, 0, 0, 0, 0, 0)

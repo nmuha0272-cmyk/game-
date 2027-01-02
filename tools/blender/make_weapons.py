@@ -14,7 +14,7 @@ PARTS = []
 # ---------------------------------------------------------------- materials
 def material(name, a, b, metal=0.0, rough=(.4, .6), wear=None, wear_amount=0.0, grain=None, scale=90.0, bump=.15,
              rust=0.0, scratches=0.0, blood=None, upright=False):
-    """a/b: two colours that mix in patches. wear: colour on rubbed edges. grain: wood lines along Y.
+    """a/b: two colours that mix in patches. wear: colour on rubbed edges. grain: wood lines along Y (upright: along Z, or 'X').
     blood: (from y, to y) - more and more of it toward `to`."""
     m = bpy.data.materials.new(name); m.use_nodes = True
     N, L = m.node_tree.nodes, m.node_tree.links
@@ -47,7 +47,7 @@ def material(name, a, b, metal=0.0, rough=(.4, .6), wear=None, wear_amount=0.0, 
     roughness = math_('ADD', math_('MULTIPLY', patches, rough[1] - rough[0]), rough[0])
     metallic = math_('ADD', metal, 0.0); height = fine
     if grain:
-        lines = noise(1.0, (420, 190, 12) if upright else (420, 9, 420), 3.0); wide = noise(1.0, (110, 60, 7) if upright else (110, 4, 110), 4.0)
+        lines = noise(1.0, (9, 420, 420) if upright == 'X' else (420, 190, 12) if upright else (420, 9, 420), 3.0); wide = noise(1.0, (4, 110, 110) if upright == 'X' else (110, 60, 7) if upright else (110, 4, 110), 4.0)
         colour = mix(ramp(lines, .42, .62), colour, grain); colour = mix(math_('MULTIPLY', ramp(wide, .5, .7), .6), colour, tuple(c * .35 for c in grain))
         height = math_('ADD', math_('MULTIPLY', lines, .8), math_('MULTIPLY', fine, .2))
     if scratches:

@@ -12,7 +12,7 @@ X=dict(
  door=P("res://scenes/interactables/door.tscn"), gen=P("res://scenes/interactables/generator.tscn"), cab=P("res://scenes/interactables/filing_cabinet.tscn"),
  drag=P("res://scenes/interactables/evidence_drag_marks.tscn"), mphoto=P("res://scenes/interactables/evidence_monster_photo.tscn"),
  longman=P("res://scenes/monsters/long_man.tscn"), wardenemy=P("res://scenes/monsters/ward_enemy.tscn"), lfile=P("res://scenes/lore/lore_file.tscn"), lposter=P("res://scenes/lore/lore_poster.tscn"),
- locker=P("res://scenes/interactables/hiding_locker.tscn"), plate=P("res://scenes/puzzles/pressure_plate.tscn"),
+ locker=P("res://scenes/interactables/hiding_locker.tscn"), valve=P("res://scenes/puzzles/hold_valve.tscn"), plate=P("res://scenes/puzzles/pressure_plate.tscn"),
  lpersonal=P("res://scenes/lore/lore_personal.tscn"), lpaper=P("res://scenes/lore/lore_paper.tscn"), tape=P("res://scenes/lore/tape_machine.tscn"), etape=P("res://scenes/lore/ethan_tape.tscn"),
 )
 SC=lambda k: sc.ext("Script",k)
@@ -96,13 +96,20 @@ def sxform(pos,yaw=0,scale=(1,1,1),pitch=0,roll=0):
     for r in range(3):
         for c in range(3): v[r*3+c]*=scale[c]
     return "Transform3D("+", ".join(f"{x:g}" for x in v)+")"
+STATION={"barrel":"drum","crate":"crate"}
+def old_prop_mesh(me,model,scale,mat):
+    m=ER(sc.ext("ArrayMesh",f"res://assets/models/prop_{model}.obj"))
+    sc.node("Mesh","MeshInstance3D",me,transform=sxform((0,0,0),0,scale),mesh=m,**{"surface_material_override/0":mat or METAL})
 def prop(name,parent,model,pos,yaw=0,scale=(1,1,1),mat=None,collide=None,roll=0):
     """A sculpted prop (tools/make_props.py) with a simple invisible collision shape.
     collide: ("box", size, center) or ("cyl", radius, height, center) in the prop's own space, or None."""
     sc.node(name,"StaticBody3D",parent,transform=xform(pos,yaw,0,roll))
     me=f"{parent}/{name}"
-    m=ER(sc.ext("ArrayMesh",f"res://assets/models/prop_{model}.obj"))
-    sc.node("Mesh","MeshInstance3D",me,transform=sxform((0,0,0),0,scale),mesh=m,**{"surface_material_override/0":mat or METAL})
+    if model in STATION:  # our own Blender models (tools/blender/make_station.py), ten times too small in the file
+        k=scale[0]*10
+        sc.node("Model",None,me,instance=sc.ext("PackedScene",f"res://assets/models/station/{STATION[model]}.glb"),transform=sxform((0,0,0),0,(k,k,k)))
+    else:
+        old_prop_mesh(me,model,scale,mat)
     if collide:
         if collide[0]=="box":
             sh=sc.sub("BoxShape3D",size=v3(*collide[1])); c=collide[2]
@@ -135,6 +142,13 @@ STEEL=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.52,0.55,0.57),roughness=
 FOLDERS=[SR(sc.sub("StandardMaterial3D",albedo_color=col(*c),roughness="0.95",cull_mode="2")) for c in [(0.62,0.50,0.30),(0.45,0.40,0.27),(0.34,0.13,0.10),(0.28,0.33,0.30),(0.55,0.52,0.45)]]
 BOXFILE=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.42,0.31,0.19),roughness="1.0")); SHEETS=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.72,0.69,0.58),roughness="1.0",cull_mode="2"))
 RUBBLE_M=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.34,0.33,0.31),roughness="1.0")); WIRES=SR(sc.sub("StandardMaterial3D",albedo_color=col(0.03,0.03,0.035),roughness="0.5"))
+def model3d(name,model,parent,pos,yaw=0,size=1.0,collide=None):
+    """One of our own Blender models (tools/blender/make_station.py; yaw 0 = its front looks along +x).
+    size: a number, or (deep, high, wide). collide = (size, center) of a box you bump into."""
+    k=size if isinstance(size,tuple) else (size,)*3
+    sc.node(name,"StaticBody3D" if collide else "Node3D",parent,transform=xform(pos,yaw))
+    sc.node("Model",None,f"{parent}/{name}",instance=sc.ext("PackedScene",f"res://assets/models/station/{model}.glb"),transform=sxform((0,0,0),0,tuple(10*c for c in k)))
+    if collide: sc.node("CollisionShape3D","CollisionShape3D",f"{parent}/{name}",transform=xform(collide[1]),shape=SR(sc.sub("BoxShape3D",size=v3(*collide[0]))))
 def barrel(name,parent,x,y,z):
     prop(name,parent,"barrel",(x,y,z),random.uniform(0,360),collide=("cyl",0.32,0.9,(0,0.45,0)))
 def crate(name,parent,x,y,z,size,yaw=0):
@@ -1045,7 +1059,7 @@ for r,(z,gaps) in enumerate([(-86.5,[(70.5,72.5)]),(-89.5,[(66,68),(76,78)]),(-9
                         roll_=random.random(); at=(a+(q+0.5)*step,y,z+(0.15 if side==0 else -0.15))
                         if roll_<0.12: continue
                         if roll_<0.3: setp(f"BoxFile{r}_{k}_{q}{j}{side}",[("box_file",BOXFILE,(-0.24,0,0),random.uniform(-8,8)),("box_file",BOXFILE,(0.2,0,0),random.uniform(-8,8))],at,0 if side==0 else 180,scale=0.82,shadow=False)
-                        else: setp(f"Folders{r}_{k}_{q}{j}{side}",[(f"folders_{random.randrange(3)}",random.choice(FOLDERS))],at,0 if side==0 else 180,scale=min(1.0,(step-0.06)/0.98),shadow=False)
+                        else: model3d(f"Folders{r}_{k}_{q}{j}{side}",random.choice(["files_a","files_b"]),U,at,(0 if side==0 else 180)-90,min(1.0,(step-0.06)/0.98))
 BX("KeyDesk",U,71,73,-9,-8.1,-95.6,-94.6,DWOOD)
 item("keycard_red",(72,-8.0,-95.1))
 inst("lpersonal","FatherLetter","Lore",(71.4,-8.1,-95),10,entry=ER(LORE("personal_son_father_letter")))
@@ -1425,39 +1439,33 @@ light("ArmoryHallTube","Lights",(22.2,-6.5,-64.4),color=(0.82,0.95,0.88),energy=
 pipe("ArmoryHallPipe",(19.1,-6.75,-65.15),(24.0,-6.75,-65.15))
 # furniture: weapon cabinet, table, gun rack, crates, a barrel
 prop("WeaponCabinet",NPROP,"cabinet",(25.05,-9,-58.6),90,collide=("box",(0.6,1.35,0.65),(0,0.675,0)))
-BX("ArmoryTable",NPROP,26.0,28.2,-9,-8.25,-62.0,-60.8,METAL)
-BX("ArmoryRack",U,29.1,29.38,-9,-6.5,-64.8,-61.6,METAL,collide=False)
+model3d("ArmoryTable","bench",NPROP,(27.1,-9,-61.4),-90,(1.2,0.9375,1.0),collide=((1.2,0.75,2.2),(0,0.375,0)))
+model3d("ArmoryRack0","gun_rack",U,(29.39,-8.15,-64.0),180,1.0); model3d("ArmoryRack1","gun_rack",U,(29.39,-8.15,-62.35),180,1.0)
 crate("ArmCrate0",NPROP,28.7,-9,-58.0,0.7,8); barrel("ArmBarrel0",NPROP,25.3,-9,-65.2)
 light("ArmoryLight1","Lights",(27,-6.6,-59.5),color=(1,0.9,0.72),energy=0.9,rng=7,flicker=0.25)
 light("ArmoryLight2","Lights",(27,-6.6,-64),color=(1,0.88,0.7),energy=0.7,rng=6,flicker=0.4)
 light("ArmoryAlarm","Lights",(25.2,-6.6,-57.9),color=(1,0.1,0.05),energy=0.6,rng=5,pulse=True,shadow=False)
 # sandbags along the north end
-for k,(x,z) in enumerate([(25.6,-58.1),(26.4,-58.1),(27.2,-58.1),(26.0,-58.12),(26.8,-58.12)]):
-    mi(f"Sandbag{k}",NPROP,(x,-8.82 if k<3 else -8.47,z),mesh("CapsuleMesh",radius="0.18",height="0.8",radial_segments="8",rings="2"),BURLAP,roll=90)
-BX("SandbagWall",NPROP,25.2,27.6,-9,-8.3,-58.35,-57.85,BURLAP)
+model3d("SandbagWall","sandbags",NPROP,(26.4,-9,-58.0),-90,(1.0,1.2,1.0),collide=((0.6,0.75,2.4),(0,0.375,0)))
 # wall rack of display rifles on the west wall
-BX("RifleRackW",U,24.75,24.85,-8.3,-7.0,-61.6,-60.1,DWOOD,collide=False)
-for k in range(4):
-    z=-60.3-k*0.38
-    mi(f"RackRifle{k}",U,(24.92,-7.65,z),mesh("BoxMesh",size=v3(0.05,1.05,0.09)),GUNMETAL,roll=6,shadow=False)
-    mi(f"RackStock{k}",U,(24.92,-8.12,z),mesh("BoxMesh",size=v3(0.06,0.3,0.12)),DWOOD,shadow=False)
+model3d("RifleRackW","gun_rack",U,(24.71,-8.3,-60.85),0,1.0)
 label("RackSign",U,(24.87,-6.85,-60.85),90,"RIFLES - SIGNED OUT",size=0.0025,font=28,color=(0.9,0.85,0.6))
 # ammo cans on the table, a stack of ammo crates, a cleaning bench
 for k,(x,z) in enumerate([(26.3,-61.7),(26.75,-61.75),(27.9,-61.1)]):
-    mi(f"AmmoCan{k}",U,(x,-8.13,z),mesh("BoxMesh",size=v3(0.3,0.24,0.16)),OLIVE,yaw=random.uniform(-15,15))
+    model3d(f"AmmoCan{k}","ammo_can",U,(x,-8.25,z),random.uniform(-25,25))
 for k in range(3):
-    BX(f"AmmoCrateStack{k}",NPROP,28.5,29.2,-9+k*0.32,-8.7+k*0.32,-59.6,-59.1,OLIVE)
-BX("CleanBench",NPROP,26.4,28.6,-9,-8.15,-65.75,-65.25,METAL)
+    model3d(f"AmmoStack{k}","ammo_can",U,(28.95,-9+k*0.2,-59.1),random.uniform(-5,5)); model3d(f"AmmoStackB{k}","ammo_can",U,(28.75,-9+k*0.2,-59.55) if k<2 else (28.5,-9,-58.9),random.uniform(-6,6) if k<2 else 62)
+model3d("CleanBench","bench",NPROP,(27.5,-9,-65.5),-90,(0.5,1.0625,1.0),collide=((0.5,0.85,2.2),(0,0.425,0)))
 mi("BenchRag",U,(27.0,-8.13,-65.5),mesh("BoxMesh",size=v3(0.3,0.01,0.2)),PAPER,yaw=20,shadow=False)
-mi("BenchPistol",U,(27.7,-8.12,-65.5),mesh("BoxMesh",size=v3(0.22,0.04,0.14)),GUNMETAL,yaw=-30,shadow=False)
+# (the pistol that lay here is gone)
 # paper target on the north wall, a map of Level B on the east wall
 mi("TargetPaper",U,(27.9,-7.4,-57.43),mesh("BoxMesh",size=v3(0.6,0.8,0.01)),PAPER,shadow=False)
 label("TargetRings",U,(27.9,-7.4,-57.45),180,"(  (  ( O )  )  )\n.  .   .",size=0.004,font=40,color=(0.1,0.1,0.1),outline="0")
 mi("MapBoard",U,(29.37,-7.3,-60.2),mesh("BoxMesh",size=v3(0.02,0.9,1.3)),PAPER,shadow=False)
 label("MapText",U,(29.35,-7.3,-60.2),-90,"LEVEL B\n[STAIRS]---[TUNNEL]---[CELL]\n     |       |\n [DORM]  [ARMORY]  [ELEVATOR]---[LAB]\n                       |\n                 [OBSERVATION]",size=0.0022,font=28,color=(0.15,0.15,0.4),outline="0")
 # a dead security guard, and the sidearm he never got to use
-BX("GuardTorso",U,27.4,28.0,-8.72,-8.34,-63.9,-62.8,BLACK,collide=False)
-mi("GuardHead",U,(27.7,-8.55,-62.55),mesh("SphereMesh",radius="0.12",height="0.24",radial_segments="10",rings="5"),BLACK,shadow=False)
+setp("GuardBody",[("body_sheet",SHEET)],(27.7,-8.99,-63.45),188)
+# (somebody covered the guard)
 label("GuardNote",U,(27.7,-8.2,-63.3),0,"GUARD - KIA",size=0.0025,font=28,color=(0.6,0.5,0.45),outline="0")
 inst("lfile","ArmorySignout","Lore",(27.4,-8.25,-61.1),-15,entry=ER(LORE("file_armory_signout")))
 # the guns and ammo (spread out so several people can arm up)
@@ -1609,18 +1617,26 @@ for k,(x,z,w,d) in enumerate([(42.5,-82,1.2,1.8),(35,-84.9,1.8,1.2),(32.9,-91,1.
     sc.node(f"BoilerPuddle{k}","MeshInstance3D",U,transform=sxform((x,-8.985,z),(k*67)%360,(max(w,d)*1.25,1,min(w,d)*1.35) if k%2 else (min(w,d)*1.35,1,max(w,d)*1.2)),mesh=ER(sc.ext("ArrayMesh","res://assets/models/set/puddle.obj")),cast_shadow="0",**{"surface_material_override/0":WATER})
 # two big boilers with pipes to the ceiling
 for k,z in enumerate([-90.3,-94.6]):
-    sc.node(f"Boiler{k}","CSGCylinder3D",NPROP,transform=xform((40.4,-7.6,z)),radius="1.15",height="2.8",sides="16",use_collision="true",material=RUST)
-    pipe(f"BoilerStack{k}",(40.4,-6.2,z),(40.4,-5.0,z),0.2)
-label("BoilerPlateLabel",U,(41.57,-7.6,-94.6),90,"B-2",size=0.004,font=40,color=(0.8,0.7,0.4))
+    sc.node(f"Boiler{k}","StaticBody3D",NPROP,transform=xform((40.4,-9,z)))
+    sc.node("Model",None,f"{NPROP}/Boiler{k}",instance=sc.ext("PackedScene","res://assets/models/station/boiler.glb"),transform=sxform((0,0,0),0,(10,10,10)))
+    sc.node("Round","CollisionShape3D",f"{NPROP}/Boiler{k}",transform=xform((0,1.5,0)),shape=SR(sc.sub("CylinderShape3D",radius="1.17",height="3.0")))
+    sc.node("Front","CollisionShape3D",f"{NPROP}/Boiler{k}",transform=xform((1.0,0.67,0)),shape=SR(sc.sub("BoxShape3D",size=v3(0.66,1.34,1.06))))
+    pipe(f"BoilerStack{k}",(40.4,-5.98,z),(40.4,-5.0,z),0.2)
+pipe("BoilerWall1",(38.2,-5.75,-96.6),(38.2,-5.75,-87.4),0.12,RUST); pipe("BoilerWall2",(38.16,-6.1,-96.6),(38.16,-6.1,-87.4),0.06)
+pipe("BoilerWall3",(38.4,-5.9,-96.8),(44.2,-5.9,-96.8),0.09,RUST)
+sc.node("CoalHeap","StaticBody3D",NPROP,transform=xform((47.45,-9,-93.3)))
+sc.node("Shape","CollisionShape3D",NPROP+"/CoalHeap",transform=xform((0,0.32,0)),shape=SR(sc.sub("BoxShape3D",size=v3(1.1,0.64,1.7))))
+sc.node("BoilerRoomLook","Node3D",U,script=ER(SC("res://scripts/environment/boiler_room.gd")))
+label("BoilerPlateLabel",U,(41.712,-7.853,-94.6),90,"No. 2",size=0.0018,font=40,color=(0.05,0.04,0.02),outline="0"); label("BoilerPlateLabel1",U,(41.712,-7.853,-90.3),90,"No. 1",size=0.0018,font=40,color=(0.05,0.04,0.02),outline="0")
 inst("lpersonal","BoilerPlate","Lore",(41.7,-8.9,-93.4),90,entry=ER(LORE("personal_engineer_boiler_plate")))
 # steam, hiss and knocking
-sc.node("BoilerSteam","FogVolume","Lights",transform=xform((40.4,-7.4,-92.4)),size=v3(3,2.5,7),material=SR(sc.sub("FogMaterial", density="0.6", albedo=col(0.85,0.85,0.85))))
+sc.node("BoilerSteam","FogVolume","Lights",transform=xform((40.4,-7.4,-92.4)),size=v3(3,2.5,7),material=SR(sc.sub("FogMaterial", density="0.07", albedo=col(0.85,0.85,0.85))))
 sc.node("BoilerHiss","AudioStreamPlayer3D","Sound",transform=xform((40.4,-7.5,-92.4)),stream=ER(A("flare_hiss.wav")),volume_db="-8.0",unit_size="5.0",autoplay="true")
 sc.node("BoilerKnocks","AudioStreamPlayer3D","Sound",transform=xform((43,-7,-92)),unit_size="7.0",script=ER(S_RAND),
         sounds=f'Array[AudioStream]([{ER(CLANK)}, {ER(CLANK)}, {ER(CREAK)}, {ER(DRIP)}])',area_size=v3(9,2,9),min_delay="3.0",max_delay="7.0")
 # the two relief valves
-inst("hold","ValveBoiler","Puzzles",(38.05,-8.0,-92.4),90,prompt_text=S("Hold the relief valve open"))
-inst("hold","ValveGauge","Puzzles",(26.55,-8.0,-91),90,prompt_text=S("Hold the relief valve open"))
+inst("valve","ValveBoiler","Puzzles",(38.05,-8.0,-92.4),90,prompt_text=S("Hold the relief valve open"))
+inst("valve","ValveGauge","Puzzles",(26.55,-8.0,-91),90,prompt_text=S("Hold the relief valve open"))
 label("ValveSignA",U,(38.05,-7.3,-92.4),90,"RELIEF VALVE A\nHOLD WITH VALVE B",size=0.0025,font=28,color=(0.95,0.8,0.3))
 label("ValveSignB",U,(26.55,-7.3,-91),90,"RELIEF VALVE B\nHOLD WITH VALVE A",size=0.0025,font=28,color=(0.95,0.8,0.3))
 for k in range(3):
@@ -1914,7 +1930,7 @@ def pack(name,model,pos,yaw=0,pitch=0,roll=0,size=1.0):
         nums=[float(x) for x in vals[len("Transform3D("):-1].split(",")]; vals="Transform3D("+", ".join(f"{x*size:g}" for x in nums[:9])+", "+", ".join(f"{x:g}" for x in nums[9:])+")"
     sc.node(name,None,U,instance=P(f"res://assets/models/item_pack/{model}.glb"),transform=vals)
 pack("LighterEthan","lighter_chrome",(27.3,-8.99,-45.55),25); pack("UsbEthan","usb_red",(27.95,-8.995,-45.6),-30)
-pack("WheelA","valve",(38.2,-7.72,-91.85),0,0,-90); pack("WheelB","valve",(26.7,-7.72,-90.45),0,0,-90); pack("WheelC","valve",(24.35,-8.3,-76.4),0,0,90,1.2)
+pack("WheelC","valve",(24.35,-8.3,-76.4),0,0,90,1.2)
 pack("GearPump","gear",(17.3,-8.96,-74.6),20,0,0,1.6); pack("CrankPower","crank",(17.6,-8.98,-46.2),70); pack("GearPower","gear",(18.0,-8.96,-46.5),0)
 pack("LighterDorm","lighter_brass",(16.07,-8.38,-54.0),10); pack("UsbObs","usb_blue",(47.3,-8.19,-54.6),40)
 pack("CardObs","keycard_security",(47.6,-8.19,-54.45),-20)
@@ -2104,7 +2120,7 @@ for tex,pos,w,h,side,spin in [
     
     ("blood_splat_b",(38,-9,-61),2.2,2.2,"floor",15),("blood_drag",(38,-9,-59.4),1.1,2.4,"floor",4),("blood_drip",(35.2,-7.4,-59),1.7,2.1,"-z",0),
     ("blood_splat_a",(56,-9,-66.2),1.4,1.4,"floor",50),("blood_drip",(61,-7.6,-67),1.4,1.9,"+z",0),("blood_splat_b",(74,-9,-70),2.0,2.0,"floor",120),
-    ("blood_drip",(64,-7.6,-71.5),1.8,2.2,"+x",0),("blood_splat_a",(53.5,-7.98,-84.3),0.75,0.75,"floor",70),("blood_splat_b",(53.95,-9,-84.0),1.1,1.1,"floor",0),("blood_drag",(55.3,-9,-85.6),0.9,2.4,"floor",70)]:
+    ("blood_drip",(64,-7.6,-71.5),1.8,2.2,"+x",0),("blood_soak",(53.5,-7.9,-84.15),0.8,0.95,"floor",70),("blood_soak",(27.7,-8.75,-63.3),0.85,1.0,"floor",20),("blood_splat_b",(53.95,-9,-84.0),1.1,1.1,"floor",0),("blood_drag",(55.3,-9,-85.6),0.9,2.4,"floor",70)]:
     decal(tex,pos,w,h,side,spin)
 # JANITOR_BLOOD: the fresh trail in the office, from the director's door to the stairwell door.
 FRESH=(0.62,0.4,0.4)
