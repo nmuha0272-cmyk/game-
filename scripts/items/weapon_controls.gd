@@ -251,8 +251,9 @@ func _server_swing() -> void:
 	if not data:
 		return
 
-	_cooldown = float(data.get("speed", 1.0)) * 0.8  # swing speed based on weapon speed
-	_swing_melee(data, weapon_id, item)
+	# "speed" 2.0 is twice as fast as 1.0
+	_cooldown = Weapons.swing_time(weapon_id)
+	_show.rpc("swing_" + _swing_melee(data, weapon_id, item), weapon_id)
 
 
 func _server_reload() -> void:
@@ -310,13 +311,15 @@ func _hand() -> Node3D:
 	return inventory.player.get_node("Head/Camera3D/WeaponHand")
 
 
-## The host tells everybody that this player fired or reloaded: they all see and hear it.
+## The host tells everybody that this player fired, swung or reloaded: they all see and hear it.
 @rpc("any_peer", "call_local", "reliable")
 func _show(what: String, weapon_id: String) -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
 	if what == "shot":
 		_hand().fired(weapon_id)
+	elif what.begins_with("swing_"):
+		_hand().swung(weapon_id, what.trim_prefix("swing_"))
 	else:
 		_hand().play_sound("gun_reload", -6.0)
 
@@ -351,10 +354,10 @@ func _fire_shot(data: Dictionary) -> void:
 	inventory.player.get_tree().call_group("monsters", "hear_noise", origin, float(data.get("noise", 20.0)))
 
 
-func _swing_melee(data: Dictionary, weapon_id: String, item: Dictionary) -> void:
+func _swing_melee(data: Dictionary, weapon_id: String, item: Dictionary) -> String:
 	var camera := inventory.player.get_node_or_null("Head/Camera3D") as Camera3D
 	if camera == null:
-		return
+		return "miss"
 	var origin := camera.global_position
 	var basis := camera.global_transform.basis
 	var forward := -basis.z
@@ -363,15 +366,17 @@ func _swing_melee(data: Dictionary, weapon_id: String, item: Dictionary) -> void
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + forward * reach)
 	query.exclude = [inventory.player.get_rid()]
 	var hit := space.intersect_ray(query)
+	var result := "miss"
 	if not hit.is_empty():
 		var monster := hit.get("collider") as Monster
+		result = "hit" if monster else "wall"
 		if monster:
 			var damage := float(data.get("damage", 25.0))
 			if data.has("armor_pierce"):
 				monster.take_damage(damage, inventory.player, float(data.armor_pierce))
 			else:
 				monster.take_damage(damage, inventory.player)
-			if Upgrades.has("blade") and monster is WardEnemy:
+			if (Upgrades.has("blade") or data.get("knocks_back", false)) and monster is WardEnemy:
 				(monster as WardEnemy).server_knock_back(origin)
 			# Bleed chance
 			if data.has("bleed_chance") and randf() < float(data.bleed_chance):
@@ -395,6 +400,7 @@ func _swing_melee(data: Dictionary, weapon_id: String, item: Dictionary) -> void
 		inventory.server_remove(true, inventory.active_quick)
 		_drawn = false
 		_sync_drawn(false)
+	return result
 
 
 ## The bullets in the gun that is out, for the bottom right corner of the screen:

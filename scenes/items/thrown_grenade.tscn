@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/thrown_grenade.gd" id="1_grenade"]
+
+[sub_resource type="CylinderShape3D" id="Shape_grenade"]
+height = 0.36
+radius = 0.032
+
+[sub_resource type="SceneReplicationConfig" id="Replication"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+
+[sub_resource type="PhysicsMaterial" id="Phys_grenade"]
+friction = 0.8
+bounce = 0.25
+
+[node name="ThrownGrenade" type="RigidBody3D"]
+mass = 0.6
+physics_material_override = SubResource("Phys_grenade")
+continuous_cd = true
+angular_damp = 1.5
+script = ExtResource("1_grenade")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_grenade")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("Replication")

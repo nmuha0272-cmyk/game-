@@ -6,6 +6,7 @@ extends MultiplayerSpawner
 ## removes them for everyone when they're picked up.
 
 const WORLD_ITEM_SCENE := preload("res://scenes/items/world_item.tscn")
+const GRENADE_SCENE := preload("res://scenes/items/thrown_grenade.tscn")
 const FLARE_SCENE := preload("res://scenes/items/thrown_flare.tscn")
 
 ## A node whose ItemSpawnPoint children say which items go where.
@@ -49,11 +50,21 @@ func server_throw_flare(player: Player) -> void:
 			"velocity": forward * 9.0 + Vector3.UP * 2.0 + player.velocity * 0.5})
 
 
+## Host only: throw a grenade from a player's hand.
+func server_throw_grenade(player: Player) -> void:
+	var camera: Camera3D = player.get_node("Head/Camera3D")
+	var forward := -camera.global_basis.z
+	spawn({"kind": "grenade", "position": camera.global_position + forward * 0.5,
+			"velocity": forward * 10.0 + Vector3.UP * 2.5 + player.velocity * 0.5})
+
+
 ## Runs on every computer to build what the host spawned.
 func _create(data: Dictionary) -> Node:
 	var node: RigidBody3D
 	if data.kind == "flare":
 		node = FLARE_SCENE.instantiate()
+	elif data.kind == "grenade":
+		node = GRENADE_SCENE.instantiate()
 	else:
 		node = WORLD_ITEM_SCENE.instantiate()
 		node.item = data.item

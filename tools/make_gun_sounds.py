@@ -42,3 +42,10 @@ if __name__ == "__main__":
     n = int(.6 * R); x = np.zeros(n)
     for at, a in ((0, 1), (.11, .55), (.19, .35), (.245, .2), (.28, .12)): put(x, click(n, (4300 + 60 * a, 6900, 9800), .045, a), at)
     save("gun_casing", x, .5)
+    # blades and clubs, and the grenade
+    n = int(.34 * R); t = np.arange(n) / n; w = band(n, 250, 900) * np.sin(np.pi * t) ** 3 + .7 * band(n, 900, 3800) * np.exp(-((t - .5) / .13) ** 2); save("melee_swing", w, .5)
+    n = int(.4 * R); t = np.arange(n) / R; x = np.sin(2 * np.pi * (78 * t - 90 * t * t)) * np.exp(-t / .05) + .8 * band(n, 120, 900) * np.exp(-t / .022) + .5 * band(n, 900, 3200) * np.exp(-((t - .03) / .03) ** 2); save("melee_hit", x, .85)
+    n = int(.5 * R); x = .9 * click(n, (510, 1270, 2290, 3710), .06); t = np.arange(n) / R; x += .9 * band(n, 120, 1400) * np.exp(-t / .02); save("melee_wall", room(x, .5, .2), .7)
+    n = int(1.2 * R); t = np.arange(n) / R
+    x = 1.6 * band(n, 25, 260) * np.exp(-t / .22) + 1.3 * band(n, 200, 2500) * np.exp(-t / .06) + .8 * band(n, 2500, 9000) * np.exp(-t / .02) + 1.8 * np.sin(2 * np.pi * (34 * t + 3.2 * (1 - np.exp(-t / .05)))) * np.exp(-t / .25)
+    x[:12] *= np.linspace(0, 1, 12); save("grenade_boom", np.tanh(room(np.tanh(2.5 * x), 2.6, .6) * 1.3), .98)

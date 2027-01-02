@@ -39,9 +39,14 @@ const INFO := {
 		"hint": "An old 3.5\" disk, labeled RECORDS. Old computers can still read it.",
 	},
 	"crowbar": {
-		"name": "Crowbar", "shape": "box", "size": Vector3(0.1, 0.6, 0.03),
-		"color": Color(0.55, 0.12, 0.08), "model": "res://assets/models/item_pack/crowbar.glb", "lies": true, "hand_turn": Vector3(-16, 32, -14), "hand_move": Vector3(-0.03, -0.12, -0.1),
+		"name": "Crowbar", "shape": "box", "size": Vector3(0.13, 0.62, 0.038),
+		"color": Color(0.55, 0.12, 0.08), "best_model": "res://assets/models/weapons/pack_crowbar.glb", "model": "res://assets/models/item_pack/crowbar.glb", "lies": true, "hand_turn": Vector3(-16, 32, -14), "hand_move": Vector3(-0.03, -0.12, -0.1),
 		"hint": "Pries open jammed doors (breaks after one use).",
+	},
+	"grenade": {
+		"name": "Stick Grenade", "shape": "cylinder", "size": Vector3(0.031, 0.37, 0),
+		"color": Color(0.2, 0.21, 0.12), "model": "res://assets/models/weapons/pack_grenade.glb", "lies": true, "hand_turn": Vector3(-20, 0, 14),
+		"hint": "Old war stock. Click to throw: it goes off after 3 seconds. Stay away from it, and from each other.",
 	},
 	"flare": {
 		"name": "Flare", "shape": "cylinder", "size": Vector3(0.02, 0.22, 0),
@@ -262,6 +267,36 @@ const INFO := {
 		"hint": "Fast, causes bleeding. C takes it out (your light goes away).",
 		"extra": {"weapon": "machete", "durability": 120, "max_durability": 120},
 	},
+	"weapon_knife": {
+		"name": "Survival Knife", "shape": "box", "size": Vector3(0.31, 0.07, 0.035),
+		"color": Color(0.3, 0.3, 0.3),
+		"hint": "Very fast and quiet. C takes it out (your light goes away).",
+		"extra": {"weapon": "knife", "durability": 170, "max_durability": 170},
+	},
+	"weapon_bayonet": {
+		"name": "Bayonet", "shape": "box", "size": Vector3(0.33, 0.08, 0.035),
+		"color": Color(0.3, 0.3, 0.3),
+		"hint": "Fast and quiet. C takes it out (your light goes away).",
+		"extra": {"weapon": "bayonet", "durability": 150, "max_durability": 150},
+	},
+	"weapon_dagger": {
+		"name": "Old Dagger", "shape": "box", "size": Vector3(0.33, 0.1, 0.03),
+		"color": Color(0.3, 0.3, 0.3),
+		"hint": "What it cuts keeps bleeding. It won't last long. C takes it out (your light goes away).",
+		"extra": {"weapon": "dagger", "durability": 90, "max_durability": 90},
+	},
+	"weapon_shovel": {
+		"name": "Trench Shovel", "shape": "box", "size": Vector3(0.64, 0.18, 0.05),
+		"color": Color(0.3, 0.3, 0.3),
+		"hint": "Knocks them back. Loud. C takes it out (your light goes away).",
+		"extra": {"weapon": "shovel", "durability": 190, "max_durability": 190},
+	},
+	"weapon_hatchet": {
+		"name": "Hatchet", "shape": "box", "size": Vector3(0.62, 0.19, 0.06),
+		"color": Color(0.3, 0.3, 0.3),
+		"hint": "Hits hard, and quicker than the fire axe. C takes it out (your light goes away).",
+		"extra": {"weapon": "hatchet", "durability": 140, "max_durability": 140},
+	},
 	"weapon_gear_axe": {
 		"name": "Gear Axe", "shape": "box", "size": Vector3(0.7, 0.22, 0.1),
 		"color": Color(0.3, 0.3, 0.35),
@@ -435,7 +470,7 @@ const RECIPES := [
 	{"makes": "medkit", "needs": ["bandage", "antiseptic"], "seconds": 3.0},
 ]
 
-const USABLE := ["battery", "medkit", "flare", "pouch", "backpack", "walkie", "eli_phone"]
+const USABLE := ["battery", "medkit", "flare", "grenade", "pouch", "backpack", "walkie", "eli_phone"]
 
 
 ## Does something happen when you use it? (The rest you just carry: keys, fuses...)
@@ -445,7 +480,7 @@ static func can_use(item: Dictionary) -> bool:
 
 ## Things you want in your hand in a hurry.
 static func wants_hand(item: Dictionary) -> bool:
-	return is_weapon(item) or str(item.get("id", "")) in ["flare", "medkit", "film_camera"]
+	return is_weapon(item) or str(item.get("id", "")) in ["flare", "grenade", "medkit", "film_camera"]
 
 
 ## What's left in it, in words ("" if it doesn't count anything).
@@ -517,8 +552,12 @@ static func make_mesh(id: String, layers := 1) -> Node3D:
 	var weapon := str(info.get("weapon", info.get("extra", {}).get("weapon", "")))
 	if not weapon.is_empty():
 		return Weapons.make_mesh(weapon)
-	if info.has("model") and ResourceLoader.exists(info.model):
-		var model := fit_model(info.model, get_bounds(id), info.get("model_turn", Vector3.ZERO), info.get("tint", Color.WHITE))
+	# ("best_model": a private file that is used when it's there)
+	var path: String = info.get("best_model", "")
+	if path.is_empty() or not ResourceLoader.exists(path):
+		path = info.get("model", "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var model := fit_model(path, get_bounds(id), info.get("model_turn", Vector3.ZERO), info.get("tint", Color.WHITE))
 		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 			part.layers = layers
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

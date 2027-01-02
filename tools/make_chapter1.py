@@ -1493,6 +1493,10 @@ def loose(name,model,pos,n,sx,sz,thick): sc.node(name,"Node3D",U,transform=xform
 for k,(kind,half,x,y,z,yaw) in enumerate([("762nato",0.063,29.17,-9,-60.05,-88),("762x39",0.046,29.2,-9,-60.27,-70),("45acp",0.018,29.15,-9,-60.5,-96),("45acp",0.018,29.16,-8.965,-60.51,-84),("40sw",0.017,29.0,-9,-60.66,-60),("338lm",0.016,29.15,-9,-60.85,-92),("22lr",0.015,28.97,-9,-61.0,-130)]): ammo_box(f"AmmoBox{k}",kind,half,(x,y,z),yaw)
 loose("LooseNATO","round_762nato",(28.9,-9,-60.2),7,0.14,0.2,0.006); loose("Loose45","round_45acp",(28.85,-9,-60.62),9,0.13,0.12,0.006); loose("Loose22","round_22lr",(28.85,-9,-61.02),12,0.1,0.1,0.0036)
 loose("Spent9","case_9mm",(27.2,-9,-62.9),17,0.75,0.5,0.0046); loose("Spent12","case_12x70",(26.7,-9,-63.9),5,0.5,0.45,0.0131); loose("Spent38","case_357mag",(28.3,-9,-64.3),6,0.35,0.3,0.0056)
+item("weapon_knife",(26.95,-8.15,-60.98),yaw=82); item("weapon_bayonet",(27.95,-8.9,-63.1),yaw=35); item("grenade",(28.75,-8.85,-60.0),yaw=20)
+# dead torches beside the ones who carried them
+def torch(name,pos,yaw): sc.node(name,"Node3D",U,transform=xform(pos,yaw),script=ER(SC("res://scripts/environment/model_prop.gd")),model=S("res://assets/models/weapons/pack_torch.glb"),only_model="true")
+torch("TorchGuard",(26.3,-8.967,-63.4),-40); torch("TorchHall",(84.25,-8.967,-25.6),115); torch("TorchChapel",(66.9,-8.967,-14.9),20)
 loose("SpentHall","case_9mm",(84.9,-9,-24.2),14,0.6,1.1,0.0046); loose("SpentHall2","case_556x45",(81.6,-9,-26.6),21,0.7,0.7,0.0056)
 
 # ============================================================ THE OBSERVATION WING (new co-op puzzle)
@@ -1892,6 +1896,8 @@ item("weapon_improvised_axe",(27.7,-8.85,-46.6),yaw=35)                         
 item("ammo_9mm",(39.2,-8.05,-78.9)); item("ammo_12ga",(37.9,-8.85,-79.6))           # the safe room by the elevator
 item("weapon_rifle",(45.9,-8.9,-98.3),yaw=80)                                              # behind the boilers
 item("weapon_tranq",(57.0,-8.9,-92.3),yaw=-40); item("ammo_dart",(57.6,-8.9,-92.5))          # the cold room
+item("weapon_shovel",(47.3,-8.85,-98.9),yaw=70); item("weapon_hatchet",(74.4,-8.85,-79.5),yaw=-20); item("weapon_dagger",(68.9,-8.85,-27.5),yaw=70)   # coal shovel by the boilers; the ward; the chapel
+item("grenade",(60.1,-8.85,-37.5),yaw=60); item("grenade",(86.6,-8.85,-27.9),yaw=-15)
 item("weapon_smg",(61.3,-8.8,-37.9),yaw=65)                                                # the vault
 item("reinforced_pipe",(9.2,-3.85,-26.2),yaw=50)                                           # the hidden stairwell
 item("weapon_gear_axe",(78.0,-8.85,-39.8),yaw=-35)                                          # the antenna room, by the mast

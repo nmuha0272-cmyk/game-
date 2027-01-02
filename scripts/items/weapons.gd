@@ -48,6 +48,36 @@ const INFO := {
 		"noise": 30.0, "fire_delay": 1.0, "reload_time": 2.4, "auto": false,
 		"pellets": 1, "hint": "Lights the area and draws monsters. Loud.",
 	},
+	"knife": {
+		"name": "Survival Knife", "type": "melee", "damage": 20.0, "speed": 2.0,
+		"reach": 1.7, "max_durability": 170, "noise": 2.0,
+		"bleed_chance": 0.25, "stab": true,
+		"hint": "Very fast and quiet. You have to get close.",
+	},
+	"bayonet": {
+		"name": "Bayonet", "type": "melee", "damage": 25.0, "speed": 1.7,
+		"reach": 1.9, "max_durability": 150, "noise": 2.5,
+		"bleed_chance": 0.25, "stab": true,
+		"hint": "Fast and quiet, a little longer than a knife.",
+	},
+	"dagger": {
+		"name": "Old Dagger", "type": "melee", "damage": 23.0, "speed": 1.8,
+		"reach": 1.7, "max_durability": 90, "noise": 2.0,
+		"bleed_chance": 0.7, "stab": true,
+		"hint": "What it cuts keeps bleeding. It is old: it won't last.",
+	},
+	"shovel": {
+		"name": "Trench Shovel", "type": "melee", "damage": 32.0, "speed": 0.95,
+		"reach": 2.2, "max_durability": 190, "noise": 7.0,
+		"knocks_back": true,
+		"hint": "Hard enough to knock them back. Loud.",
+	},
+	"hatchet": {
+		"name": "Hatchet", "type": "melee", "damage": 38.0, "speed": 1.0,
+		"reach": 2.0, "max_durability": 140, "noise": 5.0,
+		"bleed_chance": 0.2,
+		"hint": "Lighter than the fire axe, and quicker.",
+	},
 	"reinforced_pipe": {
 		"name": "Reinforced Pipe", "type": "melee", "damage": 30.0, "speed": 0.9,
 		"reach": 2.2, "max_durability": 200, "noise": 4.0,
@@ -105,6 +135,11 @@ static func get_info(id: String) -> Dictionary:
 	return INFO.get(id, {})
 
 
+## Seconds from one swing to the next.
+static func swing_time(id: String) -> float:
+	return 0.8 / maxf(float(INFO.get(id, {}).get("speed", 1.0)), 0.1)
+
+
 ## Get full info dict for a melee weapon.
 static func get_melee_info(id: String) -> Dictionary:
 	return INFO.get(id, {})
@@ -123,6 +158,12 @@ const PACK := {
 	"smg": "res://assets/models/weapons/pack_smg.glb",
 	"carbine": "res://assets/models/weapons/pack_carbine.glb",
 	"shotgun": "res://assets/models/weapons/pack_shotgun.glb",
+	# (the blades and tools: tools/blender/make_melee_pack.py)
+	"knife": "res://assets/models/weapons/pack_knife.glb",
+	"bayonet": "res://assets/models/weapons/pack_bayonet.glb",
+	"dagger": "res://assets/models/weapons/pack_dagger.glb",
+	"shovel": "res://assets/models/weapons/pack_shovel.glb",
+	"hatchet": "res://assets/models/weapons/pack_hatchet.glb",
 }
 
 ## The sent ammo: the calibre's name in assets/models/ammo/, and how big its box is.
@@ -247,6 +288,13 @@ static func make_melee_mesh(id: String) -> Node3D:
 				_part(Vector3(0.03, 0.05, 0.012), Vector3(0, 0, -0.022), BLACK)])
 			for z: float in [0.01, 0.045, 0.08]:
 				holder.add_child(_part(Vector3(0.029, 0.008, 0.008), Vector3(0, 0, z), WORN))
+		"knife", "bayonet", "dagger":
+			_add(holder, [_part(Vector3(0.004, 0.032, 0.19), Vector3(0, 0, -0.11), WORN), _part(Vector3(0.014, 0.07, 0.01), Vector3(0, 0, -0.01), STEEL),
+				_part(Vector3(0.024, 0.03, 0.11), Vector3(0, 0, 0.05), BLACK)])
+		"shovel":
+			_add(holder, [_tube(0.016, 0.42, Vector3(0, 0, 0.0), WOOD), _part(Vector3(0.006, 0.16, 0.2), Vector3(0, 0, -0.29), STEEL)])
+		"hatchet":
+			_add(holder, [_tube(0.016, 0.55, Vector3(0, 0, -0.05), WOOD), _part(Vector3(0.02, 0.17, 0.08), Vector3(0, -0.06, -0.29), STEEL)])
 		"gear_axe":
 			_add(holder, [_tube(0.017, 0.68, Vector3(0, 0, -0.08), STEEL), _tube(0.021, 0.16, Vector3(0, 0, 0.17), BLACK)])
 			var gear := _tube(0.085, 0.028, Vector3(0, 0.05, -0.36), WORN)

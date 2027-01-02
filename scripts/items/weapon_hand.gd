@@ -12,6 +12,11 @@ const GUN_HOLD := [Vector3(-0.02, 0.05, 0.06), Vector3(3, 25, 0)]
 const HOLD := {
 	"machete": [Vector3(0.02, 0.0, 0.1), Vector3(38, 62, 8)],
 	"improvised_axe": [Vector3(0.04, -0.04, 0.02), Vector3(50, 58, 10)],
+	"knife": [Vector3(-0.02, 0.03, 0.02), Vector3(32, 48, 6)],
+	"bayonet": [Vector3(-0.02, 0.03, 0.02), Vector3(32, 48, 6)],
+	"dagger": [Vector3(-0.02, 0.03, 0.02), Vector3(32, 48, 6)],
+	"shovel": [Vector3(0.03, -0.02, 0.06), Vector3(48, 56, 62)],
+	"hatchet": [Vector3(0.03, -0.02, 0.06), Vector3(50, 58, 10)],
 	"reinforced_pipe": [Vector3(0.04, -0.04, 0.02), Vector3(50, 58, 10)],
 	"gear_axe": [Vector3(0.04, -0.06, 0.0), Vector3(50, 58, 10)],
 	"shotgun": [Vector3(-0.05, 0.04, 0.16), Vector3(4, 27, 0)],
@@ -28,6 +33,9 @@ var _base_position := Vector3.ZERO
 var _weapon: Node3D
 var _hold: Array = GUN_HOLD
 var _kick := 0.0  # 1 right after a shot, back to 0 in a moment
+var _swing := 1.0  # a swing goes from 0 to 1
+var _swing_time := 0.5
+var _stab := false
 var _flash: OmniLight3D
 var _flash_left := 0.0
 var _fire: MeshInstance3D
@@ -43,6 +51,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_move_kick(_delta)
+	_move_swing(_delta)
 	# Drawing/holstering doesn't change the inventory, so check each frame
 	# (cheap: it only rebuilds when the answer changes).
 	_refresh()
@@ -87,6 +96,7 @@ func _refresh() -> void:
 	var hold: Array = HOLD.get(id, GUN_HOLD)
 	_hold = hold
 	_kick = 0.0
+	_swing = 1.0
 	weapon.position = hold[0]
 	weapon.rotation_degrees = hold[1]
 	weapon.add_child(Weapons.make_mesh(id))
@@ -99,6 +109,40 @@ func _refresh() -> void:
 	glint.omni_range = 0.8
 	glint.position = Vector3(-0.15, 0.3, 0.2)
 	add_child(glint)
+
+
+# ------------------------------------------------------------- Swinging
+
+## Everybody runs this when this player swings. result: "hit" (a monster), "wall" or "miss".
+func swung(id: String, result: String) -> void:
+	_stab = Weapons.INFO.get(id, {}).get("stab", false)
+	_swing_time = minf(Weapons.swing_time(id) * 0.9, 0.75)
+	_swing = 0.0
+	play_sound("melee_swing", -9.0)
+	if result != "miss":
+		await get_tree().create_timer(_swing_time * 0.38).timeout
+		if is_inside_tree():
+			play_sound("melee_hit" if result == "hit" else "melee_wall", -2.0 if result == "hit" else -7.0)
+
+
+## Back a little, then fast through, then home. Each step: [when, moved by, turned by].
+const SLASH := [[0.0, Vector3.ZERO, Vector3.ZERO], [0.2, Vector3(0.07, 0.08, 0.07), Vector3(24, -22, -6)],
+	[0.45, Vector3(-0.3, -0.1, -0.24), Vector3(-72, 34, 12)], [0.6, Vector3(-0.32, -0.16, -0.18), Vector3(-80, 40, 14)], [1.0, Vector3.ZERO, Vector3.ZERO]]
+const STAB := [[0.0, Vector3.ZERO, Vector3.ZERO], [0.18, Vector3(0.04, 0.0, 0.1), Vector3(-10, -22, 0)],
+	[0.42, Vector3(-0.16, 0.05, -0.34), Vector3(-26, -40, 0)], [0.55, Vector3(-0.16, 0.04, -0.3), Vector3(-26, -38, 0)], [1.0, Vector3.ZERO, Vector3.ZERO]]
+
+
+func _move_swing(delta: float) -> void:
+	if _swing >= 1.0 or _weapon == null:
+		return
+	_swing = minf(_swing + delta / _swing_time, 1.0)
+	var steps: Array = STAB if _stab else SLASH
+	for i in range(1, steps.size()):
+		if _swing <= steps[i][0]:
+			var t := smoothstep(0.0, 1.0, inverse_lerp(steps[i - 1][0], steps[i][0], _swing))
+			_weapon.position = _hold[0] + (steps[i - 1][1] as Vector3).lerp(steps[i][1], t)
+			_weapon.rotation_degrees = _hold[1] + (steps[i - 1][2] as Vector3).lerp(steps[i][2], t)
+			return
 
 
 # ------------------------------------------------------------- Shooting

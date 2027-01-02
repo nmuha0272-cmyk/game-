@@ -30,6 +30,9 @@ static func server_use(item: Dictionary, player: Player, target_id: int) -> bool
 		"flare":
 			ItemSpawner.find(player.get_tree()).server_throw_flare(player)
 			return true
+		"grenade":
+			ItemSpawner.find(player.get_tree()).server_throw_grenade(player)
+			return true
 		"pouch", "backpack":
 			# Wearing a pack adds gear slots; the item itself is used up.
 			# (slots are appended, so the slot holding it is still valid after.)
